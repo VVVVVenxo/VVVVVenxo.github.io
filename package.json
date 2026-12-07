@@ -8,7 +8,8 @@
     "server": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "clean": "node -e \"import('fs').then(fs=>fs.rmSync('public',{recursive:true,force:true}))\""
+    "clean": "node -e \"import('fs').then(fs=>fs.rmSync('public',{recursive:true,force:true}))\"",
+    "deploy": "astro build && python tools/deploy_gh_pages.py"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",
