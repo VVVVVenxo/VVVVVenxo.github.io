@@ -39,28 +39,24 @@ const topicList = preferredTopics
 
 const knowledgeTracks = [
   {
-    subtitle: '01 · ENGINE & RUNTIME',
     title: 'Unity 引擎核心与优化',
     description: '从生命周期、协程/多线程、UGUI 源码到 URP 渲染管线、DrawCall 合批、Boehm GC 与 xLua 热更新机制。',
     href: '/categories/Unity/',
     cta: '浏览 Unity 专题',
   },
   {
-    subtitle: '02 · LANGUAGES & MEMORY',
     title: 'C++ 与 C# 语言底层',
     description: '剖析 C++ 对象内存布局、虚函数表（vtable）、右值移动语义、STL 容器底层实现与 .NET CLR 运行时。',
     href: '/categories/C%2B%2B/',
     cta: '浏览语言底层',
   },
   {
-    subtitle: '03 · GRAPHICS & ARCHITECTURE',
     title: '实时渲染与客户端框架',
     description: '现代渲染管线与 Shader 编程（MVP / PBR / GPU 架构）、OpenGL 场景漫游系统与商业级客户端框架设计。',
     href: '/categories/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E6%88%98/',
     cta: '浏览实战与图形',
   },
   {
-    subtitle: '04 · CS CORE & AI',
     title: '计算机基础与 AI 探索',
     description: '数据结构、操作系统、计算机网络、离散数学体系化笔记，以及图论搜索算法与 AI Coding 工程实践。',
     href: '/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/',
@@ -127,7 +123,7 @@ const featuredProjects = [
         </div>
         <figcaption>
           <span>Everything's Alright</span>
-          <span>Nap Mode · ON</span>
+          <span>午后小憩</span>
         </figcaption>
       </figure>
     </section>
@@ -256,8 +252,7 @@ const featuredProjects = [
         {
           knowledgeTracks.map(track => (
             <a href={track.href} class="home-book">
-              <span class="home-book-subtitle">{track.subtitle}</span>
-              <h3 class="mt-2">{track.title}</h3>
+              <h3>{track.title}</h3>
               <p class="home-book-description">{track.description}</p>
               <span class="home-text-link">
                 {track.cta} <span aria-hidden="true">→</span>

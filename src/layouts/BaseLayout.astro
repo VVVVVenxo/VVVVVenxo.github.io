@@ -91,7 +91,7 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
                 <a
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  class={`site-nav-link px-3 py-2 text-sm font-medium transition-colors duration-200 hover:text-[var(--accent)] ${
+                  class={`site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] ${
                     active ? 'text-[var(--accent)]' : 'text-[var(--text-secondary)]'
                   }`}
                 >
@@ -130,7 +130,7 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
           <button
             id="mobile-menu-btn"
             type="button"
-            class="header-action md:hidden"
+            class="header-action flex md:!hidden"
             aria-label="菜单"
             aria-controls="mobile-menu"
             aria-expanded="false"
@@ -215,8 +215,8 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
             </a>
           </div>
 
-          <p class="text-xs text-[var(--text-tertiary)]">
-            © 2024–{new Date().getFullYear()} VVVVVenxo
+          <p class="text-[0.8125rem] text-[var(--text-tertiary)]">
+            © 2024 - {new Date().getFullYear()} VVVVVenxo
           </p>
         </div>
       </div>
@@ -246,9 +246,9 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
           <button
             id="search-close"
             type="button"
-            class="rounded border border-[var(--border-color)] px-2 py-0.5 text-xs text-[var(--text-tertiary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            class="rounded border border-[var(--border-color)] px-2 py-0.5 text-[0.8125rem] text-[var(--text-tertiary)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
-            ESC
+            Esc
           </button>
         </div>
         <div id="search-results" class="max-h-[62vh] overflow-y-auto divide-y divide-[var(--border-subtle)] px-4 py-2 text-sm">
@@ -401,9 +401,9 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
                   <a href="${item.url}" class="block py-3.5 transition-colors hover:text-[var(--accent)]">
                     <div class="flex items-baseline justify-between gap-2">
                       <span class="font-semibold text-[var(--text-primary)]">${escapeHtml(item.title)}</span>
-                      <span class="shrink-0 text-xs text-[var(--text-tertiary)]">${escapeHtml(item.date || '')}</span>
+                      <span class="shrink-0 text-[0.8125rem] text-[var(--text-tertiary)]">${escapeHtml(item.date || '')}</span>
                     </div>
-                    <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">${escapeHtml(snippet)}</p>
+                    <p class="mt-1 line-clamp-2 text-[0.8125rem] leading-relaxed text-[var(--text-secondary)]">${escapeHtml(snippet)}</p>
                   </a>
                 `;
               })

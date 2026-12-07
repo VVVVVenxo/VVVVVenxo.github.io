@@ -27,27 +27,26 @@ const filterCategories = allCategories.filter(c => !['技术笔记', '随笔杂�
 >
   <div class="container py-12 md:py-16">
     <header class="page-heading">
-      <p class="section-kicker">分类归档</p>
-      <h1 class="mt-3 text-4xl font-bold tracking-tight text-[var(--text-primary)] md:text-5xl">
+      <h1 class="text-4xl font-bold tracking-tight text-[var(--text-primary)] md:text-5xl">
         {name}
       </h1>
       <p class="mt-4 max-w-2xl text-base leading-8 text-[var(--text-secondary)]">
         该分类下共收录 {posts.length} 篇文章，按时间倒序排列。
       </p>
 
-      <div class="mt-6 flex flex-wrap gap-2">
-        <a href="/blog" class="tag">全部文章</a>
+      <nav class="filter-tabs mt-5" aria-label="切换分类">
+        <a href="/blog" class="filter-tab">全部文章</a>
         {
           filterCategories.map(cat => (
             <a
               href={`/categories/${encodeURIComponent(cat.slug)}/`}
-              class={`tag ${cat.name === name ? 'tag-active' : ''}`}
+              class={`filter-tab ${cat.name === name ? 'filter-tab-active' : ''}`}
             >
-              {cat.name} ({cat.count})
+              {cat.name} <span class="filter-tab__count">{cat.count}</span>
             </a>
           ))
         }
-      </div>
+      </nav>
     </header>
 
     <div class="post-list">

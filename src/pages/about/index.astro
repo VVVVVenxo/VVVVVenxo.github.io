@@ -19,15 +19,14 @@ const posts = await getAllPosts();
 >
   <div class="container py-12 md:py-16">
     <header class="page-heading">
-      <p class="section-kicker">KNOWLEDGE MAP &amp; ABOUT</p>
-      <h1 class="mt-3 text-4xl font-bold tracking-tight text-[var(--text-primary)] md:text-5xl">
-        知识图谱
+      <h1 class="text-4xl font-bold tracking-tight text-[var(--text-primary)] md:text-5xl">
+        知识图谱与关于
       </h1>
       <p class="mt-4 max-w-2xl text-base leading-8 text-[var(--text-secondary)]">
         全站目前已收录 {posts.length} 篇体系化技术手记，按四大核心方向整理。
       </p>
     </header>
 
-    <div class="prose max-w-none" lang="zh-CN" set:html={html} />
+    <div class="prose about-prose" lang="zh-CN" set:html={html} />
   </div>
 </BaseLayout>

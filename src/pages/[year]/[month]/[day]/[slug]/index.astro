@@ -41,28 +41,21 @@ const { post, prevPost, nextPost } = Astro.props;
       <header class="post-reading-header mb-10 border-b border-[var(--border-color)] pb-8">
         <div class="post-header-grid">
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <a
-                href={`/categories/${encodeURIComponent(toTermSlug(post.categoryBadge))}/`}
-                class="section-kicker hover:underline"
-              >
-                {post.categoryBadge}
-              </a>
-              {post.categories.length > 1 && (
-                <span class="text-xs text-[var(--text-tertiary)]">
-                  / {post.categories.join(' · ')}
-                </span>
-              )}
-            </div>
-
             <h1
               lang="zh-CN"
-              class="mt-3 text-3xl font-bold tracking-tight text-balance text-[var(--text-primary)] md:text-4xl"
+              class="text-3xl font-bold tracking-tight text-balance text-[var(--text-primary)] md:text-4xl"
             >
               {post.cleanTitle}
             </h1>
 
-            <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--text-tertiary)]">
+            <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8125rem] text-[var(--text-tertiary)]">
+              <a
+                href={`/categories/${encodeURIComponent(toTermSlug(post.categoryBadge))}/`}
+                class="font-semibold text-[var(--accent)] hover:underline"
+              >
+                {post.categoryBadge}
+              </a>
+              <span>·</span>
               <time datetime={post.dateStr}>{post.dateFormatted}</time>
               <span>·</span>
               <span>{post.readingMinutes} 分钟阅读</span>
@@ -72,10 +65,10 @@ const { post, prevPost, nextPost } = Astro.props;
 
             {
               post.tags.length > 0 && (
-                <div class="mt-4 flex flex-wrap gap-2">
+                <div class="post-entry-tags mt-3">
                   {post.tags.map(tag => (
-                    <a href={`/tags/${encodeURIComponent(toTermSlug(tag))}/`} class="tag">
-                      {tag}
+                    <a href={`/tags/${encodeURIComponent(toTermSlug(tag))}/`}>
+                      # {tag}
                     </a>
                   ))}
                 </div>
@@ -111,7 +104,7 @@ const { post, prevPost, nextPost } = Astro.props;
                   href={prevPost.url}
                   class="group block rounded border border-transparent p-2 -m-2 transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-secondary)]"
                 >
-                  <span class="text-xs font-semibold tracking-wider text-[var(--text-tertiary)] uppercase">
+                  <span class="text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">
                     ← 新一篇
                   </span>
                   <p class="mt-1.5 font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
@@ -126,7 +119,7 @@ const { post, prevPost, nextPost } = Astro.props;
                   href={nextPost.url}
                   class="group block rounded border border-transparent p-2 -m-2 transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-secondary)]"
                 >
-                  <span class="text-xs font-semibold tracking-wider text-[var(--text-tertiary)] uppercase">
+                  <span class="text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">
                     旧一篇 →
                   </span>
                   <p class="mt-1.5 font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
@@ -143,7 +136,7 @@ const { post, prevPost, nextPost } = Astro.props;
       <section class="mt-14 border-t border-[var(--border-subtle)] pt-8" aria-label="评论区">
         <div class="mb-5 flex items-baseline gap-3">
           <h2 class="text-lg font-semibold text-[var(--text-primary)]">讨论与评论</h2>
-          <span class="text-xs text-[var(--text-tertiary)]">由 GitHub Discussions 驱动</span>
+          <span class="text-[0.8125rem] text-[var(--text-tertiary)]">由 GitHub Discussions 驱动</span>
         </div>
         <div id="giscus-container"></div>
       </section>
@@ -194,7 +187,7 @@ const { post, prevPost, nextPost } = Astro.props;
                   <a
                     href={`#${h.slug}`}
                     class={`toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] ${
-                      h.depth === 3 ? 'pl-6 text-xs' : ''
+                      h.depth === 3 ? 'pl-6 text-[0.8125rem]' : ''
                     }`}
                     data-heading={h.slug}
                     lang="zh-CN"
@@ -209,7 +202,7 @@ const { post, prevPost, nextPost } = Astro.props;
           <!-- Desktop Sticky Right TOC -->
           <nav class="toc hidden lg:block" aria-label="目录">
             <div class="reading-toc sticky top-24">
-              <h4 class="mb-3 pl-2.5 text-xs font-semibold tracking-wider text-[var(--text-tertiary)] uppercase">目录</h4>
+              <h4 class="mb-3 pl-2.5 text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">目录</h4>
               <ul id="desktop-toc-list" class="max-h-[calc(100vh-10rem)] space-y-0.5 overflow-y-auto text-sm">
                 {post.headings.map(h => (
                   <li>
