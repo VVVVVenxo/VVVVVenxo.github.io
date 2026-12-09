@@ -1,45 +1,46 @@
 # VVVVVenxo's Blog - 项目规范
 
-这是一个基于 Hexo + Butterfly 主题的个人博客项目，部署在 GitHub Pages。
+这是一个基于 Astro 5 + Tailwind CSS v4 的个人博客项目（原从 Hexo + Butterfly 迁移而来），部署在 GitHub Pages。
 
 ## 项目结构
 
 ```
 VVVVVenxo.github.io/
+├── src/
+│   ├── layouts/         # 全局布局（BaseLayout.astro：顶栏、页脚、主题切换、Ctrl+K 搜索）
+│   ├── lib/             # Markdown 渲染与文章数据（posts.ts：Marked + Shiki + KaTeX）
+│   ├── pages/           # Astro 页面与静态路由（文章、分类、标签、search.json、atom.xml、sitemap.xml）
+│   └── styles/          # 全局样式（global.css：暖米纸 + 陶土红棕编辑部风格）
+├── static/              # Astro publicDir（静态根文件，如 .nojekyll）
 ├── source/
 │   ├── _posts/          # 文章目录
-│   ├── css/             # 站点定制样式（site-refinement.css、pace-theme-editorial.css）
-│   ├── js/              # 站点定制交互（site-refinement.js：杂志风首页与移动端目录）
-│   ├── img/             # 全局图片（banner、头像、封面）
+│   ├── img/             # 全局图片与文章配图（构建时由 sourceAssetsBridge 同步到 public/img）
 │   │   ├── covers/gen/  # 程序化生成的文章封面与缩略图（勿手动改）
 │   │   └── posts/       # 文章配图
 │   ├── cover-preview/   # 编辑部手记 · 封面与版式预览页
 │   └── about/           # 关于页面
-├── scripts/             # Hexo 构建插件（cover-thumbnails.js、local-search-index.js、seo-feeds.js）
-├── tools/covers/        # 封面生成工具（gen_covers.py、svg2png.py、new-cover.sh）
-├── _config.yml          # Hexo 主配置
-├── _config.butterfly.yml # Butterfly 主题配置
-└── .github/workflows/   # GitHub Actions 自动部署
+├── tools/
+│   ├── covers/          # 封面生成工具（gen_covers.py、svg2png.py、new-cover.sh）
+│   └── deploy_gh_pages.py # 本地一键强推 ./public 至 origin/gh-pages 的发布脚本
+├── astro.config.mjs     # Astro 主配置（outDir: ./public，publicDir: ./static）
+├── package.json         # 脚本与依赖（npm run dev / build / clean / deploy）
+└── .github/workflows/deploy.yml # 仅保留 workflow_dispatch 手动触发，日常不走云端部署
 ```
 
-分支说明：源文件在 `source` 分支（默认分支，在此写作与提交）；`gh-pages` 是 Actions 构建产物，线上服务从它读取，勿手动改。
+> 注：根目录残留的 `scripts/` 与 `_config*.yml` 为历史 Hexo 遗留文件，Astro 构建不会加载它们。
+
+分支说明：源文件在 `source` 分支（默认分支，在此写作与提交）；`gh-pages` 由本地 `npm run deploy`（`tools/deploy_gh_pages.py`）构建并强推生成，线上服务从它读取，勿手动改。
 
 ## 新建文章
 
-```bash
-hexo new "文章标题"
-```
-
-会自动创建：
-- `source/_posts/文章标题.md` - 文章文件
-- `source/_posts/文章标题/` - 同名文件夹，用于存放文章图片
+直接在 `source/_posts/` 下新建 Markdown 文件即可（例如 `source/_posts/【分类】文章标题.md`），并按下方 **Front-matter 模板** 填写元信息。
 
 ## 图片使用
 
 ### 文章内图片
-将图片放在文章同名文件夹中，使用相对路径引用：
+推荐放在 `source/img/posts/` 目录下（可按文章建子目录），构建时会自动同步到 `/img/posts/`，在文章中用绝对路径引用：
 ```markdown
-![描述](图片名.png)
+![描述](/img/posts/图片名.png)
 ```
 
 ### 全局图片
@@ -83,7 +84,7 @@ description: 50-100字的文章摘要，用于 SEO 和文章卡片展示
 
 ## 文章封面（重要）
 
-封面**程序化生成**，采用编辑部技术手记风格（浅灰绿纸面 + 深墨标题 + 青绿主色与暖橙重点）：左侧排版分类、标题与主题说明，右侧根据分类与标题关键词绘制 SVG 技术图解。同时生成 `1200×630` 完整封面（SVG + PNG，用于正文顶部与社交分享）和 `600×360` 仅含图解的 `-thumb.svg` 列表缩略图（由 `scripts/cover-thumbnails.js` 在构建时自动替换）。写文章时 **front-matter 不用写 `cover:`**，交给脚本。
+封面**程序化生成**，采用编辑部技术手记风格（浅灰绿纸面 + 深墨标题 + 青绿主色与暖橙重点）：左侧排版分类、标题与主题说明，右侧根据分类与标题关键词绘制 SVG 技术图解。同时生成 `1200×630` 完整封面（SVG + PNG，用于正文顶部与社交分享）和 `600×360` 仅含图解的 `-thumb.svg` 列表缩略图（由 `src/lib/posts.ts` 在构建时自动映射为列表缩略图）。写文章时 **front-matter 不用写 `cover:`**，交给脚本。
 
 ### 发布流程
 
@@ -93,7 +94,8 @@ description: 50-100字的文章摘要，用于 SEO 和文章卡片展示
 bash tools/covers/new-cover.sh     # 给缺 cover 的文章生成封面（SVG + PNG + thumb.svg），并写回 cover 字段
 git add -A
 git commit -m "新增文章：xxx"
-git push origin source             # 推送后 Actions 自动构建部署
+git push origin source             # 推送源码到 source 分支（不触发云端 Actions）
+npm run deploy                     # 本地 clean + astro build + 强推 origin/gh-pages 上线
 ```
 
 `new-cover.sh` 只处理没有 `cover:` 的文章，已有封面的会跳过（尊重手动指定，如项目实战用真实截图）。
@@ -114,12 +116,12 @@ git push origin source             # 推送后 Actions 自动构建部署
 
 ## 部署
 
-推送到 `source` 分支后，GitHub Actions 会自动构建并部署到 `gh-pages` 分支（线上服务源）。约 30 秒完成。
+日常采用**本地构建 + 直接发布**：在根目录运行 `npm run deploy`，会依次执行 `npm run clean && astro build && python tools/deploy_gh_pages.py`，将 `./public`（含 `.nojekyll`）强推到 `origin/gh-pages` 分支，随后 GitHub Pages 内置的 `pages-build-deployment` 会自动更新线上站点（约 30 秒完成）。`.github/workflows/deploy.yml` 仅保留 `workflow_dispatch` 手动触发，推送 `source` 分支不会触发云端 Actions。
 
 ## 本地预览
 
 ```bash
-hexo server
+npm run dev   # 或 npm run server
 ```
 
-访问 http://localhost:4000
+访问 http://localhost:4321
