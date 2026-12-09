@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>VVVVVenxo&apos;s Blog</title>
+    <link>https://VVVVVenxo.github.io/</link>
+    <description>专注游戏客户端开发，记录 C++、C#、Unity 架构、网络同步、实时渲染与 AI 工程实践。</description>
+    <language>zh-CN</language>
+    <managingEditor>VVVVVenxo</managingEditor>
+    <atom:link href="https://VVVVVenxo.github.io/atom.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>【网络】帧同步与状态同步</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E7%BD%91%E7%BB%9C%E3%80%91%E5%B8%A7%E5%90%8C%E6%AD%A5%E4%B8%8E%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E7%BD%91%E7%BB%9C%E3%80%91%E5%B8%A7%E5%90%8C%E6%AD%A5%E4%B8%8E%E7%8A%B6%E6%80%81%E5%90%8C%E6%AD%A5/</guid>
+      <pubDate>Fri, 27 Nov 2026 23:50:00 GMT</pubDate>
+      <description>系统梳理多人联网游戏的两大核心同步架构：状态同步下的服务端权威运算、属性脏标记增量打包、AOI 九宫格视野裁剪、客户端预测回滚与远端实体插值；以及乐观帧同步下的逻辑/渲染分离、定点数确定性约束、快照加增量断线重连与状态回滚重演机制。</description>
+    </item>
+    <item>
+      <title>【Unity】资源加载与热更新</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90Unity%E3%80%91%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E4%B8%8E%E7%83%AD%E6%9B%B4%E6%96%B0/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90Unity%E3%80%91%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E4%B8%8E%E7%83%AD%E6%9B%B4%E6%96%B0/</guid>
+      <pubDate>Fri, 27 Nov 2026 23:45:00 GMT</pubDate>
+      <description>系统梳理 Unity 资源标识体系（GUID / LocalID）、AssetBundle 二进制结构与 LZ4 分块压缩、隐式依赖冗余拆包、异步加载生命周期防错与引用计数卸载，以及 Lua 与 HybridCLR 原生 C# 热更新架构。</description>
+    </item>
+    <item>
+      <title>【Unity】DrawCall与合批优化</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90Unity%E3%80%91DrawCall%E4%B8%8E%E5%90%88%E6%89%B9%E4%BC%98%E5%8C%96/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90Unity%E3%80%91DrawCall%E4%B8%8E%E5%90%88%E6%89%B9%E4%BC%98%E5%8C%96/</guid>
+      <pubDate>Fri, 27 Nov 2026 23:40:00 GMT</pubDate>
+      <description>系统梳理 Unity 渲染提交瓶颈与四类合批技术：DrawCall 与 SetPass Call 的底层区别，UGUI 深度计算与四级排序合批规则，静态合批、动态合批与 GPU Instancing 多实例渲染对比，以及 URP 下 SRP Batcher 常量缓冲区显存常驻机制。</description>
+    </item>
+    <item>
+      <title>【Unity】ECS数据导向架构与JobSystem实战</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90Unity%E3%80%91ECS%E6%95%B0%E6%8D%AE%E5%AF%BC%E5%90%91%E6%9E%B6%E6%9E%84%E4%B8%8EJobSystem%E5%AE%9E%E6%88%98/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90Unity%E3%80%91ECS%E6%95%B0%E6%8D%AE%E5%AF%BC%E5%90%91%E6%9E%B6%E6%9E%84%E4%B8%8EJobSystem%E5%AE%9E%E6%88%98/</guid>
+      <pubDate>Fri, 27 Nov 2026 23:30:00 GMT</pubDate>
+      <description>系统梳理 Unity DOTS（数据导向型技术栈）核心架构与工程实践：传统 MonoBehaviour 离散堆内存（AoS）与 ECS Archetype 16KB Chunk（SoA）布局对比，结构性变更开销、EntityCommandBuffer 与可开关组件，C# Job System 工作窃取调度与 NativeContainer 安全检查，以及 Burst 编译器 SIMD 向量化与指针别名消除。</description>
+    </item>
+    <item>
+      <title>【C++】多线程并发与C++11内存模型</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90C%2B%2B%E3%80%91%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%B9%B6%E5%8F%91%E4%B8%8EC%2B%2B11%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90C%2B%2B%E3%80%91%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%B9%B6%E5%8F%91%E4%B8%8EC%2B%2B11%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B/</guid>
+      <pubDate>Fri, 27 Nov 2026 23:00:00 GMT</pubDate>
+      <description>系统梳理 C++ 多线程并发与 C++11 内存模型：多核 CPU 缓存一致性（MESI）、Store Buffer 内存乱序与伪共享消除，C++11 六种 std::memory_order 与 Acquire-Release 同步机制，std::atomic CAS 无锁操作与 ABA 问题，以及互斥锁、条件变量与固定工作线程池实现。</description>
+    </item>
+    <item>
+      <title>【C++】模板泛型与现代C++核心特性</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90C%2B%2B%E3%80%91%E6%A8%A1%E6%9D%BF%E6%B3%9B%E5%9E%8B%E4%B8%8E%E7%8E%B0%E4%BB%A3C%2B%2B%E6%A0%B8%E5%BF%83%E7%89%B9%E6%80%A7/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90C%2B%2B%E3%80%91%E6%A8%A1%E6%9D%BF%E6%B3%9B%E5%9E%8B%E4%B8%8E%E7%8E%B0%E4%BB%A3C%2B%2B%E6%A0%B8%E5%BF%83%E7%89%B9%E6%80%A7/</guid>
+      <pubDate>Fri, 27 Nov 2026 22:30:00 GMT</pubDate>
+      <description>系统梳理 C++ 模板与现代泛型编程核心机制：两阶段名称查找与按需编译期实例化、全特化与偏特化匹配规则、引用折叠与 std::forward 完美转发、可变参数模板与 C++17 折叠表达式、SFINAE 向 C++20 Concepts 与 constexpr 的演进、以及 Lambda 匿名闭包类展开与 std::function 类型擦除机制。</description>
+    </item>
+    <item>
+      <title>【AI探索】AI Agent 与 MCP 工具链工程实践</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90AI%E6%8E%A2%E7%B4%A2%E3%80%91AI%20Agent%20%E4%B8%8E%20MCP%20%E5%B7%A5%E5%85%B7%E9%93%BE%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90AI%E6%8E%A2%E7%B4%A2%E3%80%91AI%20Agent%20%E4%B8%8E%20MCP%20%E5%B7%A5%E5%85%B7%E9%93%BE%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/</guid>
+      <pubDate>Fri, 27 Nov 2026 22:00:00 GMT</pubDate>
+      <description>系统梳理现代工程级 Coding Agent 的底层架构：ReAct 推理执行闭环与 CodeMode 沙箱批处理、MCP（Model Context Protocol）三层协议与 BM25 延迟工具发现、Skill 三级渐进式披露与前缀 KV Cache 优化、以及多 Subagent 上下文隔离与读写分离编排纪律。</description>
+    </item>
+    <item>
+      <title>【CSharp】异步编程与高性能内存</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90CSharp%E3%80%91%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E5%86%85%E5%AD%98/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90CSharp%E3%80%91%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B%E4%B8%8E%E9%AB%98%E6%80%A7%E8%83%BD%E5%86%85%E5%AD%98/</guid>
+      <pubDate>Fri, 27 Nov 2026 21:00:00 GMT</pubDate>
+      <description>深入剖析 C# 编译器 async/await 状态机（IAsyncStateMachine）底层展开与堆装箱条件、SynchronizationContext 线程切回与 .Result 死锁成因、Unity UniTask 零 GC 值类型池化与 PlayerLoop 架构、以及 Span&lt;T&gt; / Memory&lt;T&gt; / ArrayPool&lt;T&gt; 高性能内存管理。</description>
+    </item>
+    <item>
+      <title>【图形学】PBR 基于物理的渲染与阴影技术</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E5%9B%BE%E5%BD%A2%E5%AD%A6%E3%80%91PBR%20%E5%9F%BA%E4%BA%8E%E7%89%A9%E7%90%86%E7%9A%84%E6%B8%B2%E6%9F%93%E4%B8%8E%E9%98%B4%E5%BD%B1%E6%8A%80%E6%9C%AF/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E5%9B%BE%E5%BD%A2%E5%AD%A6%E3%80%91PBR%20%E5%9F%BA%E4%BA%8E%E7%89%A9%E7%90%86%E7%9A%84%E6%B8%B2%E6%9F%93%E4%B8%8E%E9%98%B4%E5%BD%B1%E6%8A%80%E6%9C%AF/</guid>
+      <pubDate>Fri, 27 Nov 2026 20:00:00 GMT</pubDate>
+      <description>遵循《Real-Time Rendering (4th Ed.)》与迪士尼/Epic Games PBR 白皮书主线，系统梳理辐射度量学与渲染方程、Cook-Torrance 微表面 BRDF（GGX D / Schlick F / Smith G）、金属度-粗糙度能量守恒、IBL 漫反射辐照度图与镜面 Split-Sum 预滤波，以及 Shadow Map / PCF / PCSS / CSM 级联阴影技术。</description>
+    </item>
+    <item>
+      <title>【C++】STL与容器底层</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90C%2B%2B%E3%80%91STL%E4%B8%8E%E5%AE%B9%E5%99%A8%E5%BA%95%E5%B1%82/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90C%2B%2B%E3%80%91STL%E4%B8%8E%E5%AE%B9%E5%99%A8%E5%BA%95%E5%B1%82/</guid>
+      <pubDate>Fri, 27 Nov 2026 19:00:00 GMT</pubDate>
+      <description>基于《STL 源码剖析》（侯捷著）与 GCC libstdc++ 实现，深入剖析 C++ STL 六大部件、vector 倍增均摊推导、deque 中控器分段连续布局、list 与 map/set 红黑树哨兵节点、unordered_map 全局单链表前驱桶设计、以及全容器复杂度与迭代器失效规则总表。</description>
+    </item>
+    <item>
+      <title>【算法】图与搜索算法</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E7%AE%97%E6%B3%95%E3%80%91%E5%9B%BE%E4%B8%8E%E6%90%9C%E7%B4%A2%E7%AE%97%E6%B3%95/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E7%AE%97%E6%B3%95%E3%80%91%E5%9B%BE%E4%B8%8E%E6%90%9C%E7%B4%A2%E7%AE%97%E6%B3%95/</guid>
+      <pubDate>Fri, 27 Nov 2026 18:00:00 GMT</pubDate>
+      <description>系统梳理游戏开发中的空间搜索、路径规划与 AI 决策核心算法：BFS/Dijkstra/A* 完备性与可采纳性证明、网格启发函数与破平局（Breaking Ties）优化、JPS 跳点搜索强迫邻居剪枝、3D 游戏 Recast NavMesh 体素化烘焙与 Funnel 漏斗拉绳算法、以及 HFSM 分层状态机与行为树架构。</description>
+    </item>
+    <item>
+      <title>【网络】游戏客户端网络基础</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E7%BD%91%E7%BB%9C%E3%80%91%E6%B8%B8%E6%88%8F%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E7%BD%91%E7%BB%9C%E3%80%91%E6%B8%B8%E6%88%8F%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%BD%91%E7%BB%9C%E5%9F%BA%E7%A1%80/</guid>
+      <pubDate>Fri, 27 Nov 2026 17:00:00 GMT</pubDate>
+      <description>系统梳理游戏客户端网络层核心工程架构：TCP 粘包/半包成因与长度前缀拆包、RingBuffer 环形缓冲区零拷贝设计、Protobuf TLV/Varint/ZigZag 编码原理、KCP 可靠 UDP 四大降延迟机制、应用层心跳与静默断线重连状态机、以及网络线程与 Unity 主线程双队列解耦。</description>
+    </item>
+    <item>
+      <title>【计算机基础】线性代数与 3D 数学</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E4%B8%8E%203D%20%E6%95%B0%E5%AD%A6/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E4%B8%8E%203D%20%E6%95%B0%E5%AD%A6/</guid>
+      <pubDate>Fri, 27 Nov 2026 16:00:00 GMT</pubDate>
+      <description>遵循《3D 数学基础：图形与游戏开发》（Fletcher Dunn 著）与《虎书》（Fundamentals of Computer Graphics）主线，系统梳理向量点积/叉积、4×4 齐次变换矩阵与法线逆转置推导、MVP 坐标流水线与 Reversed-Z 深度、欧拉角万向节死锁与四元数旋转、以及空间射线相交与视锥裁剪算法。</description>
+    </item>
+    <item>
+      <title>【计算机基础】编译原理与链接</title>
+      <link>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E4%B8%8E%E9%93%BE%E6%8E%A5/</link>
+      <guid>https://VVVVVenxo.github.io/2026/11/27/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E7%BC%96%E8%AF%91%E5%8E%9F%E7%90%86%E4%B8%8E%E9%93%BE%E6%8E%A5/</guid>
+      <pubDate>Fri, 27 Nov 2026 14:00:00 GMT</pubDate>
+      <description>遵循龙书《编译原理》（Aho 等著）与《程序员的自我修养：链接、装载与库》（俞甲子等著）主线，系统梳理词法/语法/语义分析、IR 与 SSA 编译优化、ELF 目标文件结构、静态重定位、动态链接 PLT/GOT 以及 C++/C#/IL2CPP 编译管线。</description>
+    </item>
+    <item>
+      <title>【计算机基础】计算机组成原理</title>
+      <link>https://VVVVVenxo.github.io/2026/10/28/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/</link>
+      <guid>https://VVVVVenxo.github.io/2026/10/28/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BB%84%E6%88%90%E5%8E%9F%E7%90%86/</guid>
+      <pubDate>Wed, 28 Oct 2026 00:00:00 GMT</pubDate>
+      <description>计算机组成原理核心知识笔记：涵盖冯·诺依曼结构与性能公式、定点数补码与 IEEE 754 浮点数运算、SRAM/DRAM 主存与 Cache 三种映射、指令寻址与 RISC、CPU 五段流水线三大冒险以及总线与 I/O 硬件。</description>
+    </item>
+    <item>
+      <title>【计算机基础】操作系统</title>
+      <link>https://VVVVVenxo.github.io/2026/10/27/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/</link>
+      <guid>https://VVVVVenxo.github.io/2026/10/27/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/</guid>
+      <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
+      <description>操作系统核心知识笔记：涵盖用户态/内核态与中断异常机制、进程与线程调度、信号量同步互斥与死锁银行家算法、页式虚拟内存与页面置换、文件系统 inode 以及设备 I/O 与磁盘调度。</description>
+    </item>
+    <item>
+      <title>【计算机基础】数据结构</title>
+      <link>https://VVVVVenxo.github.io/2026/10/26/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/</link>
+      <guid>https://VVVVVenxo.github.io/2026/10/26/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/</guid>
+      <pubDate>Mon, 26 Oct 2026 00:00:00 GMT</pubDate>
+      <description>数据结构核心知识笔记：涵盖线性表（顺序表与链表）、栈与循环队列、KMP 模式匹配、树与二叉树、图论算法、查找（AVL/红黑树/B+ 树/散列表）及内外部排序体系。</description>
+    </item>
+    <item>
+      <title>【计算机基础】离散数学</title>
+      <link>https://VVVVVenxo.github.io/2026/10/25/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/</link>
+      <guid>https://VVVVVenxo.github.io/2026/10/25/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/</guid>
+      <pubDate>Sun, 25 Oct 2026 00:00:00 GMT</pubDate>
+      <description>基于屈婉玲《离散数学》的系统复习笔记：涵盖数理逻辑（命题与一阶谓词逻辑、范式与推理）、集合与二元关系（关系性质、闭包、等价关系与偏序集哈斯图）、函数、图论及代数结构。</description>
+    </item>
+    <item>
+      <title>【计算机基础】计算机网络</title>
+      <link>https://VVVVVenxo.github.io/2026/10/24/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/</link>
+      <guid>https://VVVVVenxo.github.io/2026/10/24/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/</guid>
+      <pubDate>Sat, 24 Oct 2026 00:00:00 GMT</pubDate>
+      <description>基于《计算机网络（第 7 版）》的复习笔记：围绕五层协议体系结构（物理层、数据链路层、网络层、运输层、应用层），记录各层的核心概念、工作原理与协议机制。</description>
+    </item>
+    <item>
+      <title>【计算机基础】为什么开发云服务器首选 Linux</title>
+      <link>https://VVVVVenxo.github.io/2026/10/23/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%8F%91%E4%BA%91%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%A6%96%E9%80%89Linux/</link>
+      <guid>https://VVVVVenxo.github.io/2026/10/23/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%8F%91%E4%BA%91%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%A6%96%E9%80%89Linux/</guid>
+      <pubDate>Fri, 23 Oct 2026 00:00:00 GMT</pubDate>
+      <description>总结服务端与自动化构建服务器选择 Linux 的核心工程原因：无 GUI 资源开销、进程级热重载与高可用、纯文本配置与 CLI 自动化，以及容器与开源工具链支持。</description>
+    </item>
+    <item>
+      <title>【Unity】URP渲染管线架构与RenderFeature实战</title>
+      <link>https://VVVVVenxo.github.io/2026/10/22/%E3%80%90Unity%E3%80%91URP%E6%B8%B2%E6%9F%93%E7%AE%A1%E7%BA%BF%E6%9E%B6%E6%9E%84%E4%B8%8ERenderFeature%E5%AE%9E%E6%88%98/</link>
+      <guid>https://VVVVVenxo.github.io/2026/10/22/%E3%80%90Unity%E3%80%91URP%E6%B8%B2%E6%9F%93%E7%AE%A1%E7%BA%BF%E6%9E%B6%E6%9E%84%E4%B8%8ERenderFeature%E5%AE%9E%E6%88%98/</guid>
+      <pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
+      <description>记录 Unity URP（通用渲染管线）的核心改进、四个核心类的职责、单帧渲染流程，以及自定义 ScriptableRendererFeature 后处理的代码模板与注意事项。</description>
+    </item>
+    <item>
+      <title>【图形学】现代渲染管线与Shader编程精要</title>
+      <link>https://VVVVVenxo.github.io/2026/10/21/%E3%80%90%E5%9B%BE%E5%BD%A2%E5%AD%A6%E3%80%91%E7%8E%B0%E4%BB%A3%E6%B8%B2%E6%9F%93%E7%AE%A1%E7%BA%BF%E4%B8%8EShader%E7%BC%96%E7%A8%8B%E7%B2%BE%E8%A6%81/</link>
+      <guid>https://VVVVVenxo.github.io/2026/10/21/%E3%80%90%E5%9B%BE%E5%BD%A2%E5%AD%A6%E3%80%91%E7%8E%B0%E4%BB%A3%E6%B8%B2%E6%9F%93%E7%AE%A1%E7%BA%BF%E4%B8%8EShader%E7%BC%96%E7%A8%8B%E7%B2%BE%E8%A6%81/</guid>
+      <pubDate>Wed, 21 Oct 2026 00:00:00 GMT</pubDate>
+      <description>梳理实时渲染管线的完整流程：从 CPU 剔除与渲染排序、MVP 坐标空间变换、光栅化插值与 Early-Z，到 Unity URP HLSL 结构、PBR（Cook-Torrance BRDF）光照实现及 GPU 硬件层面的 Shader 性能优化。</description>
+    </item>
+    <item>
+      <title>【Unity】Lua编程与xLua热更新机制</title>
+      <link>https://VVVVVenxo.github.io/2026/10/20/%E3%80%90Unity%E3%80%91Lua%E7%BC%96%E7%A8%8B%E4%B8%8ExLua%E7%83%AD%E6%9B%B4%E6%96%B0%E6%9C%BA%E5%88%B6/</link>
+      <guid>https://VVVVVenxo.github.io/2026/10/20/%E3%80%90Unity%E3%80%91Lua%E7%BC%96%E7%A8%8B%E4%B8%8ExLua%E7%83%AD%E6%9B%B4%E6%96%B0%E6%9C%BA%E5%88%B6/</guid>
+      <pubDate>Tue, 20 Oct 2026 00:00:00 GMT</pubDate>
+      <description>梳理 Lua 核心语法、Table 底层与标准库、基于 Metatable 的面向对象与 Mixin 模式，以及 xLua 的 Wrap 桥接、延迟注册、跨语言数据传递与热更新机制。</description>
+    </item>
+    <item>
+      <title>【AI探索】给技术博客做一套自动化封面生成系统</title>
+      <link>https://VVVVVenxo.github.io/2026/07/30/%E3%80%90AI%E6%8E%A2%E7%B4%A2%E3%80%91%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B0%81%E9%9D%A2%E7%94%9F%E6%88%90%E7%B3%BB%E7%BB%9F/</link>
+      <guid>https://VVVVVenxo.github.io/2026/07/30/%E3%80%90AI%E6%8E%A2%E7%B4%A2%E3%80%91%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B0%81%E9%9D%A2%E7%94%9F%E6%88%90%E7%B3%BB%E7%BB%9F/</guid>
+      <pubDate>Thu, 30 Jul 2026 22:00:00 GMT</pubDate>
+      <description>介绍博客当前的程序化封面流程：依据标题和分类选择 SVG 主题图解，生成完整封面与列表缩略图，并保留手动指定的项目截图。</description>
+    </item>
+    <item>
+      <title>【AI探索】我如何用 Claude Code 盘活一个荒废的博客</title>
+      <link>https://VVVVVenxo.github.io/2026/07/30/%E3%80%90AI%E6%8E%A2%E7%B4%A2%E3%80%91%E7%94%A8ClaudeCode%E7%BB%B4%E6%8A%A4%E6%8A%80%E6%9C%AF%E5%8D%9A%E5%AE%A2/</link>
+      <guid>https://VVVVVenxo.github.io/2026/07/30/%E3%80%90AI%E6%8E%A2%E7%B4%A2%E3%80%91%E7%94%A8ClaudeCode%E7%BB%B4%E6%8A%A4%E6%8A%80%E6%9C%AF%E5%8D%9A%E5%AE%A2/</guid>
+      <pubDate>Thu, 30 Jul 2026 21:00:00 GMT</pubDate>
+      <description>记录我用 Claude Code 整理 Hexo 博客的过程：找回源分支、筛选旧笔记、清理历史中的个人信息、修复站点问题，并把封面生成流程做成脚本。</description>
+    </item>
+  </channel>
+</rss>

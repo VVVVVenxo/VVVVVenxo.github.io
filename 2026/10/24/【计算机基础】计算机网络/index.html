@@ -1,0 +1,1117 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="Astro v5.18.2"><title>计算机网络 | VVVVVenxo 的博客</title><meta name="description" content="基于《计算机网络（第 7 版）》的复习笔记：围绕五层协议体系结构（物理层、数据链路层、网络层、运输层、应用层），记录各层的核心概念、工作原理与协议机制。"><meta name="keywords" content="VVVVVenxo, 游戏客户端开发, Unity, C++, C#, 图形学, 实时渲染, 网络同步, 算法, AI Agent"><meta name="author" content="VVVVVenxo"><meta name="theme-color" content="#f3f6f3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161f1c" media="(prefers-color-scheme: dark)"><link rel="canonical" href="https://vvvvvenxo.github.io/2026/10/24/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/"><link rel="icon" href="/img/cat.ico"><link rel="alternate" type="application/rss+xml" title="VVVVVenxo 的博客" href="/atom.xml"><meta property="og:type" content="article"><meta property="og:url" content="https://vvvvvenxo.github.io/2026/10/24/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/"><meta property="og:title" content="计算机网络 | VVVVVenxo 的博客"><meta property="og:description" content="基于《计算机网络（第 7 版）》的复习笔记：围绕五层协议体系结构（物理层、数据链路层、网络层、运输层、应用层），记录各层的核心概念、工作原理与协议机制。"><meta property="og:image" content="https://vvvvvenxo.github.io/img/covers/gen/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80-%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C.png"><script>
+      (function () {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.BT6g5jD1.css"></head> <body> <header class="site-header sticky top-0 z-40 w-full border-b border-[var(--border-color)]"> <div class="container flex h-16 items-center justify-between"> <a href="/" aria-label="VVVVVenxo 的博客，返回首页" class="brand-link text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"> <img src="/img/cat.ico" alt="" class="brand-mark" width="30" height="30"> <span class="brand-name">VVVVVenxo</span> <span class="brand-caption">游戏客户端工程手记</span> </a> <nav class="hidden items-center gap-1 md:flex" aria-label="主导航"> <a href="/" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 首页 </a><a href="/blog" aria-current="page" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--accent)]"> 博客 </a><a href="/categories" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 分类 </a><a href="/tags" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 标签 </a><a href="/about" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 关于 </a> </nav> <div class="flex items-center gap-1.5"> <button id="search-btn" type="button" class="header-action" aria-label="搜索 (Ctrl+K)" title="搜索 (Ctrl+K)"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="11" cy="11" r="8"></circle> <line x1="21" y1="21" x2="16.65" y2="16.65"></line> </svg> </button> <button id="theme-toggle" type="button" class="header-action" aria-label="切换主题" title="切换明暗主题"> <svg class="sun-icon hidden dark:block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="5"></circle> <line x1="12" y1="1" x2="12" y2="3"></line> <line x1="12" y1="21" x2="12" y2="23"></line> <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line> <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line> <line x1="1" y1="12" x2="3" y2="12"></line> <line x1="21" y1="12" x2="23" y2="12"></line> <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line> <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line> </svg> <svg class="moon-icon block dark:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" class="header-action flex md:!hidden" aria-label="菜单" aria-controls="mobile-menu" aria-expanded="false"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <line x1="3" y1="6" x2="21" y2="6"></line> <line x1="3" y1="12" x2="21" y2="12"></line> <line x1="3" y1="18" x2="21" y2="18"></line> </svg> </button> </div> </div> <div id="mobile-menu" class="hidden border-t border-[var(--border-subtle)] md:hidden"> <nav class="container py-3" aria-label="移动导航"> <div class="bg-[var(--bg-surface)]"> <a href="/" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 首页 </a><a href="/blog" aria-current="page" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors bg-[var(--bg-muted)] text-[var(--accent)]"> 博客 </a><a href="/categories" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 分类 </a><a href="/tags" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 标签 </a><a href="/about" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 关于 </a> </div> </nav> </div> </header> <main class="flex-1">  <div id="reading-progress" class="reading-progress-bar" aria-hidden="true"></div> <div class="post-reading-shell container-wide flex py-10 md:py-14"> <article class="min-w-0 flex-1"> <header class="post-reading-header mb-10 border-b border-[var(--border-color)] pb-8"> <div class="post-header-grid"> <div> <h1 lang="zh-CN" class="text-3xl font-bold tracking-tight text-balance text-[var(--text-primary)] md:text-4xl"> 计算机网络 </h1> <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8125rem] text-[var(--text-tertiary)]"> <a href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" class="font-semibold text-[var(--accent)] hover:underline"> 计算机基础 </a> <span>·</span> <time datetime="2026-10-24">2026年10月24日</time> <span>·</span> <span>42 分钟阅读</span> <span>·</span> <span>约 13,290 字</span> </div> <div class="post-entry-tags mt-3"> <a href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C/">
+# 计算机网络 </a><a href="/tags/TCP/">
+# TCP </a><a href="/tags/UDP/">
+# UDP </a><a href="/tags/IP/">
+# IP </a><a href="/tags/HTTP/">
+# HTTP </a><a href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/">
+# 操作系统 </a> </div> </div> <div class="post-header-diagram"> <img src="/img/covers/gen/计算机基础-计算机网络-thumb.svg" alt="计算机网络" loading="eager" fetchpriority="high"> </div> </div> </header> <div class="prose max-w-none" lang="zh-CN"><h2 id="第一章-概述">第一章 概述<a class="heading-anchor" href="#第一章-概述" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="11-三种数据交换方式">1.1 三种数据交换方式<a class="heading-anchor" href="#11-三种数据交换方式" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>计算机网络的核心作用是实现主机之间的数据交换，交换方式经历了以下演进：</p>
+<ol>
+<li><strong>电路交换（Circuit Switching）</strong><ul>
+<li><strong>原理</strong>：通信前必须先拨号建立端到端的物理通路（建立连接 → 通话 → 释放连接），通信期间双方始终独占该物理链路。</li>
+<li><strong>局限</strong>：计算机数据具有突发性（传输一阵、静默一阵），静默期间物理线路仍被独占，信道利用率极低。</li>
+</ul>
+</li>
+<li><strong>报文交换（Message Switching）</strong><ul>
+<li><strong>原理</strong>：无需预先建立连接，采用<strong>存储转发</strong>机制，以完整的应用层报文为单位在交换节点间逐跳完整接收、查表并转发。</li>
+<li><strong>局限</strong>：单个报文长度不限，大报文会长时间占用节点缓存与链路，转发时延大。</li>
+</ul>
+</li>
+<li><strong>分组交换（Packet Switching）</strong><ul>
+<li><strong>原理</strong>：同样采用存储转发，但发送前先将长报文切分为固定上限的较小数据块，在每块前加上含地址等控制信息的<strong>首部（Header）<strong>构成</strong>分组（Packet）</strong>。各分组独立选路、在多跳节点间流水线并发转发，到达目的端后去首部重组。</li>
+<li><strong>代价</strong>：每个分组携带首部产生额外开销；分组在路由器等待转发会产生<strong>排队时延</strong>与<strong>丢包</strong>；各分组独立寻路可能导致乱序到达。</li>
+</ul>
+</li>
+</ol>
+<p><img width="860" height="400" src="/img/posts/net-ch1-switching.svg" alt="三种交换方式对比" loading="lazy" decoding="async"></p>
+<table>
+<thead>
+<tr>
+<th align="left">交换方式</th>
+<th align="left">核心机制</th>
+<th align="left">优点</th>
+<th align="left">缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>电路交换</strong></td>
+<td align="left">建立端到端物理专道，比特流直达</td>
+<td align="left">实时性强、无排队时延、按序到达</td>
+<td align="left">建立连接慢，突发数据下信道利用率极低</td>
+</tr>
+<tr>
+<td align="left"><strong>报文交换</strong></td>
+<td align="left">整个报文收齐后逐跳存储转发</td>
+<td align="left">无需建立连接，动态占用链路</td>
+<td align="left">报文过长时转发时延大，占用大量节点缓存</td>
+</tr>
+<tr>
+<td align="left"><strong>分组交换</strong></td>
+<td align="left">拆分为短分组，多跳流水线并发转发</td>
+<td align="left">信道利用率高、转发时延小、单点故障可自动绕行</td>
+<td align="left">首部开销、路由器排队时延、可能丢包或乱序</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="12-网络性能指标与四类时延">1.2 网络性能指标与四类时延<a class="heading-anchor" href="#12-网络性能指标与四类时延" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ol>
+<li><strong>速率、带宽与吞吐量</strong><ul>
+<li><strong>速率</strong>：每秒传送的比特数，单位为 bit/s（bps）。通信速率中的千/兆/吉按十进制换算：1 kb/s = 10^3 bit/s，1 Mb/s = 10^6 bit/s，1 Gb/s = 10^9 bit/s。</li>
+<li><strong>带宽</strong>：数字信道所能传送的最高数据率（单位 bit/s）。</li>
+<li><strong>吞吐量</strong>：单位时间内通过某个网络或接口的实际数据量。</li>
+</ul>
+</li>
+<li><strong>四类时延（总时延 = 发送时延 + 传播时延 + 处理时延 + 排队时延）</strong><ul>
+<li><strong>发送时延（传输时延）</strong>：主机或路由器将分组的全部比特推向通信链路所需的时间，发生在网卡发送器出口。
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>发送时延</mtext><mo>=</mo><mfrac><mtext>数据帧长度 (bit)</mtext><mtext>发送速率 (bit/s)</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{发送时延} = \frac{\text{数据帧长度 (bit)}}{\text{发送速率 (bit/s)}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">发送时延</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">发送速率</span><span class="mord"> (bit/s)</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">数据帧长度</span><span class="mord"> (bit)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div></li>
+<li><strong>传播时延</strong>：电磁波在信道中传播一定物理距离所需的时间，发生在物理传输媒体上（铜线约 2.3 × 10^8 m/s，光纤约 2.0 × 10^8 m/s）。提高带宽只会减小发送时延，不会改变传播时延。
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>传播时延</mtext><mo>=</mo><mfrac><mtext>信道长度 (m)</mtext><mtext>电磁波传播速率 (m/s)</mtext></mfrac></mrow><annotation encoding="application/x-tex">\text{传播时延} = \frac{\text{信道长度 (m)}}{\text{电磁波传播速率 (m/s)}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">传播时延</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">电磁波传播速率</span><span class="mord"> (m/s)</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">信道长度</span><span class="mord"> (m)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div></li>
+<li><strong>处理时延</strong>：主机或路由器收到分组后分析首部、检验差错、查找转发表所需的时间。</li>
+<li><strong>排队时延</strong>：分组在路由器输入/输出队列中等待处理和转发的时间，取决于当时的网络拥塞程度。</li>
+</ul>
+</li>
+<li><strong>时延带宽积与往返时间（RTT）</strong><ul>
+<li><strong>时延带宽积</strong>：<code>时延带宽积 = 传播时延 × 带宽</code>，表示链路管道中正在传输的比特总量。</li>
+<li><strong>往返时间（RTT）</strong>：从发送方发送数据开始，到发送方收到接收方确认报文（ACK）为止所经历的总时间。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="13-网络体系结构与五层模型">1.3 网络体系结构与五层模型<a class="heading-anchor" href="#13-网络体系结构与五层模型" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>为了降低网络设计的复杂度，计算机网络采用<strong>分层体系结构</strong>：每一层只负责解决一类独立问题，在下一层提供服务的基础上实现本层功能，并向上一层提供服务接口。</p>
+<ul>
+<li><strong>OSI 七层模型</strong>：理论参考模型（物理层、数据链路层、网络层、运输层、会话层、表示层、应用层）。</li>
+<li><strong>TCP/IP 四层模型</strong>：工业界实际标准（网络接口层、网际层、运输层、应用层）。</li>
+<li><strong>五层协议体系结构</strong>：综合 OSI 与 TCP/IP 的教学模型，自顶向下依次为应用层、运输层、网络层、数据链路层、物理层。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th align="left">五层体系结构</th>
+<th align="left">OSI 七层</th>
+<th align="left">TCP/IP 四层</th>
+<th align="left">协议数据单元 (PDU)</th>
+<th align="left">核心协议与设备</th>
+<th align="left">核心职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>5. 应用层</strong></td>
+<td align="left">应用层 / 表示层 / 会话层</td>
+<td align="left">应用层</td>
+<td align="left">报文 (Message)</td>
+<td align="left">HTTP, DNS, DHCP</td>
+<td align="left">定义应用进程交互的报文格式与规则</td>
+</tr>
+<tr>
+<td align="left"><strong>4. 运输层</strong></td>
+<td align="left">运输层</td>
+<td align="left">运输层</td>
+<td align="left">报文段 (TCP) / 用户数据报 (UDP)</td>
+<td align="left">TCP, UDP</td>
+<td align="left">通过端口号定位应用进程，提供端到端传输与可靠控制</td>
+</tr>
+<tr>
+<td align="left"><strong>3. 网络层</strong></td>
+<td align="left">网络层</td>
+<td align="left">网际层</td>
+<td align="left">IP 数据报 / 分组 (Packet)</td>
+<td align="left">IP, ICMP, ARP, OSPF（路由器）</td>
+<td align="left">通过 IP 地址实现跨网段主机寻址与路由转发</td>
+</tr>
+<tr>
+<td align="left"><strong>2. 数据链路层</strong></td>
+<td align="left">数据链路层</td>
+<td align="left">网络接口层</td>
+<td align="left">帧 (Frame)</td>
+<td align="left">Ethernet, PPP, VLAN（交换机）</td>
+<td align="left">同一链路相邻节点间的帧定界、差错检测与 MAC 寻址</td>
+</tr>
+<tr>
+<td align="left"><strong>1. 物理层</strong></td>
+<td align="left">物理层</td>
+<td align="left">网络接口层</td>
+<td align="left">比特 (Bit)</td>
+<td align="left">双绞线, 光纤（集线器）</td>
+<td align="left">屏蔽物理媒体差异，透明传输原始比特流 0 和 1</td>
+</tr>
+</tbody></table>
+<p><strong>数据的封装与解封装</strong>：发送方自顶向下逐层附加本层首部（数据链路层还需附加尾部 FCS），最终转为比特流发送；接收方自底向上逐层剥离首部与尾部，还原数据交付应用进程。</p>
+<p><img width="860" height="410" src="/img/posts/net-ch1-encapsulation.svg" alt="五层协议体系结构与数据逐层封装过程" loading="lazy" decoding="async"></p>
+<hr>
+<h2 id="第二章-物理层">第二章 物理层<a class="heading-anchor" href="#第二章-物理层" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="21-物理层的职责与四大特性">2.1 物理层的职责与四大特性<a class="heading-anchor" href="#21-物理层的职责与四大特性" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>物理层用于屏蔽底层传输媒体（双绞线、光纤、无线信道）和通信手段的差异，使上面的数据链路层只需考虑如何传输比特流。物理层接口规程包含四个特性：</p>
+<ol>
+<li><strong>机械特性</strong>：接线器的形状、尺寸、引脚数目与排列。</li>
+<li><strong>电气特性</strong>：接口电缆各条线上出现的电压范围。</li>
+<li><strong>功能特性</strong>：某条线上出现的某一电平电压所表示的意义。</li>
+<li><strong>过程特性</strong>：不同功能的各种可能事件的出现顺序。</li>
+</ol>
+<hr>
+<h3 id="22-交互方式数字编码与带通调制">2.2 交互方式、数字编码与带通调制<a class="heading-anchor" href="#22-交互方式数字编码与带通调制" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ol>
+<li><strong>三种通信交互方式</strong><ul>
+<li><strong>单工通信</strong>：只能单向传输，无反向交互（如广播）。</li>
+<li><strong>半双工通信</strong>：双方均可收发，但不能同时发送（如对讲机、传统集线器共享以太网）。</li>
+<li><strong>全双工通信</strong>：双方可以同时发送和接收（如电话、交换式以太网）。</li>
+</ul>
+</li>
+<li><strong>基带数字信号编码</strong><ul>
+<li><strong>不归零制（NRZ）</strong>：正电平表示 1，负电平表示 0。缺点是传输连续的 1 或 0 时无电平跳变，接收端无法提取时钟同步信号。</li>
+<li><strong>归零制（RZ）</strong>：每个码元中间均归回零电平，占用过多带宽。</li>
+<li><strong>曼彻斯特编码</strong>：将每个码元周期等分为两半，<strong>码元中心必发生一次电平跳变</strong>（中心向下跳变表示 1，向上跳变表示 0，或反之）。中心跳变既表示数据，又直接提供自同步时钟信号（传统 10 Mbps 以太网采用）。</li>
+<li><strong>差分曼彻斯特编码</strong>：码元中心同样必跳变以提供时钟同步；<strong>码元开始边界处有跳变表示 0，无跳变表示 1</strong>，抗干扰性更强。</li>
+</ul>
+</li>
+</ol>
+<p><img width="860" height="390" src="/img/posts/net-ch2-manchester.svg" alt="基带数字信号编码对比" loading="lazy" decoding="async"></p>
+<ol start="3">
+<li><strong>带通调制（数字信号转模拟载波）</strong><ul>
+<li><strong>调幅（ASK）</strong>：载波振幅随基带数字信号变化。</li>
+<li><strong>调频（FSK）</strong>：载波频率随基带数字信号变化。</li>
+<li><strong>调相（PSK）</strong>：载波初始相位随基带数字信号变化。</li>
+<li><strong>正交振幅调制（QAM）</strong>：结合振幅（ASK）与相位（PSK）共同调制。例如 16-QAM 共有 16 种相位与振幅组合状态，每个码元可携带 <code>log2(16) = 4 bit</code> 信息。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="23-信道极限容量奈氏准则与香农公式">2.3 信道极限容量：奈氏准则与香农公式<a class="heading-anchor" href="#23-信道极限容量奈氏准则与香农公式" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ol>
+<li><strong>奈氏准则（限制码元传输速率，防止码间串扰）</strong><ul>
+<li>高频分量衰减会导致脉冲展宽并相互重叠，产生<strong>码间串扰</strong>。在带宽为 W (Hz) 的理想低通信道中，无码间串扰的最高码元传输速率为：
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>最高码元传输速率</mtext><mo>=</mo><mn>2</mn><mi>W</mi><mtext>  </mtext><mo stretchy="false">(</mo><mtext>Baud</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{最高码元传输速率} = 2W \;(\text{Baud})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">最高码元传输速率</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">Baud</span></span><span class="mclose">)</span></span></span></span></span></div></li>
+<li>若每个码元有 V 种离散状态（携带 <code>log2(V)</code> 比特），则理想低通信道下的极限数据传输率为 <code>2W × log2(V) (bit/s)</code>。</li>
+</ul>
+</li>
+<li><strong>香农公式（受限于热噪声的信息速率绝对上限）</strong><ul>
+<li>当信道存在随机高斯白噪声时，码元状态数 V 无法无限细分。带宽为 W (Hz)、信噪比为 S/N 的信道，其无差错极限信息传输速率 C 为：
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mo>=</mo><mi>W</mi><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mn>1</mn><mo>+</mo><mfrac><mi>S</mi><mi>N</mi></mfrac><mo fence="true">)</mo></mrow><mtext>  </mtext><mo stretchy="false">(</mo><mtext>bit/s</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C = W \log_2\!\left(1 + \frac{S}{N}\right) \;(\text{bit/s})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">bit/s</span></span><span class="mclose">)</span></span></span></span></span></div></li>
+<li><strong>信噪比分贝（dB）换算</strong>：<code>信噪比 (dB) = 10 × log10(S / N)</code>。例如信噪比为 30 dB 时，<code>S/N = 10^(30/10) = 1000</code>。</li>
+<li><strong>结论</strong>：信道带宽 W 或信噪比 S/N 越大，极限速率 C 越高；只要实际传输速率低于 C，就一定存在实现无差错传输的编码方法。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="24-传输媒体与信道复用技术">2.4 传输媒体与信道复用技术<a class="heading-anchor" href="#24-传输媒体与信道复用技术" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ol>
+<li><strong>导引型传输媒体</strong><ul>
+<li><strong>双绞线</strong>：两根绝缘铜线相互绞合，利用差分信号抵消外部电磁干扰并减少自身电磁辐射。</li>
+<li><strong>光纤</strong>：利用光脉冲在纤芯内壁发生全反射传输。<strong>多模光纤</strong>纤芯粗，多条光线反射前进易产生色散，适于近距离；<strong>单模光纤</strong>纤芯极细，光线沿直线传播无多次反射，衰减小，适于长途干线。</li>
+</ul>
+</li>
+<li><strong>信道复用技术</strong><ul>
+<li><strong>频分复用（FDM）</strong>：将总频带划分为多个子频带，所有用户在相同时间占用不同频率带宽。</li>
+<li><strong>波分复用（WDM）</strong>：光的频分复用，在一根光纤上同时传输多路不同波长（频率）的光载波。</li>
+<li><strong>时分复用（TDM）</strong>：将时间划分为等长帧，所有用户在固定的不同时间片占用相同频带。缺点是用户无数据时对应时隙依然空置，信道利用率低。</li>
+<li><strong>统计时分复用（STDM）</strong>：使用集中器按需动态分配时隙（有数据才分配，时隙内附带用户地址），消除了空闲时隙。</li>
+</ul>
+</li>
+</ol>
+<p><img width="860" height="350" src="/img/posts/net-ch2-multiplexing.svg" alt="信道复用技术对比" loading="lazy" decoding="async"></p>
+<ol start="3">
+<li><strong>码分复用（CDM / CDMA）与正交码片计算</strong><ul>
+<li>各用户在相同时间、使用相同频带通信，每个站点分配一个唯一的 m 位<strong>码片序列</strong>（将 0 记为 -1，1 记为 +1）。</li>
+<li><strong>发送规则</strong>：发送比特 1 时发出原码片向量 S；发送比特 0 时发出反码向量 -S。</li>
+<li><strong>正交约束</strong>：任意两个不同站点的码片向量 S 与 T 正交，规格化内积为 0；自身规格化内积为 +1：
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="bold">S</mi><mo>⋅</mo><mi mathvariant="bold">T</mi><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msub><mi>S</mi><mi>i</mi></msub><msub><mi>T</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo separator="true">,</mo><mspace width="1em"/><mi mathvariant="bold">S</mi><mo>⋅</mo><mi mathvariant="bold">S</mi><mo>=</mo><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mspace width="1em"/><mi mathvariant="bold">S</mi><mo>⋅</mo><mo stretchy="false">(</mo><mo>−</mo><mi mathvariant="bold">S</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\mathbf{S} \cdot \mathbf{T} = \frac{1}{m}\sum_{i=1}^{m} S_i T_i = 0, \quad \mathbf{S} \cdot \mathbf{S} = +1, \quad \mathbf{S} \cdot (-\mathbf{S}) = -1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6861em;"></span><span class="mord mathbf">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6861em;"></span><span class="mord mathbf">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.9291em;vertical-align:-1.2777em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">m</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6514em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8805em;vertical-align:-0.1944em;"></span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathbf">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6861em;"></span><span class="mord mathbf">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8805em;vertical-align:-0.1944em;"></span><span class="mord">+</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:1em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathbf">S</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord mathbf">S</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span></span></div></li>
+<li><strong>接收端分离计算</strong>：设信道总叠加信号为 X，接收端想提取 S 站的数据，只需计算规格化内积 <code>S · X</code>：<ul>
+<li>结果为 <strong>+1</strong> → S 站发送了比特 <strong>1</strong>；</li>
+<li>结果为 <strong>-1</strong> → S 站发送了比特 <strong>0</strong>；</li>
+<li>结果为 <strong>0</strong> → S 站未发送数据。</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="第三章-数据链路层">第三章 数据链路层<a class="heading-anchor" href="#第三章-数据链路层" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="31-数据链路层的三个基本问题">3.1 数据链路层的三个基本问题<a class="heading-anchor" href="#31-数据链路层的三个基本问题" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>数据链路层在物理层提供的比特流服务基础上，通过规程控制将有差错的物理线路改造为对网络层无差错的数据链路。其核心任务是将网络层交下来的 IP 数据报组装成<strong>帧（Frame）</strong>，并在同一链路的相邻节点之间传输。所有数据链路层协议都必须解决以下三个基本问题：</p>
+<ol>
+<li><strong>封装成帧（Framing）</strong><ul>
+<li>在一段数据的前后分别添加<strong>首部（Header）<strong>和</strong>尾部（Trailer）</strong>，构成一个帧。首部和尾部包含帧定界符（如控制字符 SOH 表示帧首，EOT 表示帧尾），用于让接收端从连续的比特流中识别出帧的开始与结束位置。</li>
+<li><strong>最大传送单元（MTU）</strong>：规定帧的数据部分长度上限（以太网 MTU 默认为 <strong>1500 字节</strong>）。</li>
+</ul>
+</li>
+<li><strong>透明传输（Transparent Transmission）</strong><ul>
+<li>如果数据部分恰好出现了与帧定界符相同的二进制编码，接收端会误认为帧已提前结束而截断丢弃。<strong>透明传输</strong>即无论数据中出现何种比特组合，都必须能原封不动地在链路上传输：</li>
+<li><strong>字节填充（字符填充）</strong>：面向字节的链路使用。发送端扫描数据部分，若数据中出现控制字符 SOH 或 EOT，则在其前面插入一个转义字符 ESC；若数据中本身出现了 ESC，同样在前面插入一个 ESC。接收端收到连续两个 ESC 时删除前一个，收到 ESC + EOT 时删除 ESC 并将其视为普通数据。</li>
+<li><strong>零比特填充</strong>：面向比特的链路（如 HDLC、同步 PPP）使用，以 <code>01111110</code>（连续 6 个 1）作为帧定界标志。发送端扫描数据比特流，<strong>每当发现连续 5 个 1 时，立即在后面强制插入一个 0</strong>，从而保证数据部分绝对不会出现连续 6 个 1；接收端收到连续 5 个 1 后自动删除紧跟的 0。</li>
+</ul>
+</li>
+<li><strong>差错检测（Error Detection）</strong><ul>
+<li>广泛采用<strong>循环冗余检验（CRC）</strong>计算帧检验序列（FCS）：</li>
+<li><strong>发送端计算</strong>：设待发数据为 k 位，收发双方事先约定一个 (n + 1) 位的除数多项式 P。在数据后面补 n 个 0，然后用模 2 除法（按位异或，不进位不借位）除以 P，得到的 <strong>n 位余数即为冗余码 FCS</strong>，将其拼接到原始数据末尾发出。</li>
+<li><strong>接收端检验</strong>：将收到的整帧（含 FCS）用相同的除数 P 做模 2 除法。若余数为 0，判定该帧无差错并接受；若余数不为 0，判定该帧出错并<strong>直接静默丢弃</strong>。</li>
+<li><strong>注意</strong>：数据链路层的 CRC 仅实现<strong>无比特差错接受</strong>（检错丢弃），不包含重传机制；帧丢失、帧重复、帧失序属于可靠传输范畴，由上层（如 TCP）负责。</li>
+</ul>
+</li>
+</ol>
+<p><img width="860" height="390" src="/img/posts/net-ch3-framing.svg" alt="透明传输字节填充与以太网V2的MAC帧格式" loading="lazy" decoding="async"></p>
+<hr>
+<h3 id="32-点对点协议-ppp">3.2 点对点协议 PPP<a class="heading-anchor" href="#32-点对点协议-ppp" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>用户计算机拨号接入 ISP 或路由器间点对点专线直连时，数据链路层通常使用 <strong>PPP（Point-to-Point Protocol）</strong>。</p>
+<ol>
+<li><strong>PPP 的组成</strong>：<ul>
+<li>一个将 IP 数据报封装到串行链路的方法；</li>
+<li><strong>链路控制协议（LCP）</strong>：用于建立、配置和测试数据链路连接；</li>
+<li><strong>网络控制协议（NCP）</strong>：用于协商网络层不同协议的参数。</li>
+</ul>
+</li>
+<li><strong>PPP 的设计特点</strong>：因为点对点链路不存在多点竞争碰撞，PPP <strong>不需要 MAC 地址</strong>（地址字段固定填充 <code>0xFF</code>），也<strong>不提供序号与确认重传机制</strong>，仅通过尾部 2 字节 FCS 做 CRC 差错检验；异步传输时使用字节填充，同步 SONET/SDH 链路传输时使用零比特填充。</li>
+</ol>
+<hr>
+<h3 id="33-广播信道与-csmacd-协议">3.3 广播信道与 CSMA/CD 协议<a class="heading-anchor" href="#33-广播信道与-csmacd-协议" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>早期的传统以太网将多台主机连接在同一根共享总线上（广播信道）。当多台主机同时发送帧时，信号会在总线上叠加产生<strong>碰撞（冲突）</strong>，导致数据全部损坏。为此传统半双工以太网采用 <strong>CSMA/CD（载波监听多点接入 / 碰撞检测）</strong> 协议：</p>
+<ol>
+<li><strong>CSMA/CD 四大工作要点</strong><ul>
+<li><strong>多点接入</strong>：多台计算机以多点接入方式连接在一根总线上（总线型网络）。</li>
+<li><strong>载波监听（先听后发）</strong>：发送数据前先检测总线上是否有其他计算机正在发送信号；若有则暂时等待，直到信道空闲满帧间最小间隔（9.6 μs）后再发送。</li>
+<li><strong>碰撞检测（边发边听）</strong>：发送过程中适配器边发送边检测信道上的信号电压摆动值。若摆动值超过门限，说明总线上至少有两台主机同时在发，发生了碰撞。</li>
+<li><strong>强化碰撞与二进制指数退避（冲突停发、随机重传）</strong>：一旦检测到碰撞，立即停止发送数据，并发出人为干扰信号通知所有站点；随后执行<strong>截断二进制指数退避算法</strong>——在第 k 次重传失败后（k = min(重传次数, 10)），从离散集合 [0, 1, ..., 2^k - 1] 中随机取一个数 r，等待 r × 争用期的时间后再重新尝试；若连续重传 16 次仍失败则丢弃该帧并向高层报错。</li>
+</ul>
+</li>
+<li><strong>争用期与最短有效帧长（64 字节）</strong><ul>
+<li><strong>争用期（碰撞窗口）</strong>：设信号在总线最远两端之间的单程传播时延为 τ，则发送站发出帧后，最迟需要经过 <strong>2τ</strong>（信号传到最远端发生碰撞、碰撞信号再传回发送端）才能得知是否发生碰撞。这 2τ 即为争用期（10 Mbps 以太网规定争用期 2τ = 51.2 μs）。</li>
+<li><strong>最短有效帧长推导</strong>：CSMA/CD 必须在整帧发送完毕之前检测到可能发生的碰撞；若帧过短，在碰撞信号传回前（&lt; 2τ）发送端已发完该帧并停止检测，将无法获知碰撞发生。因此<strong>帧的发送时延必须不小于争用期 2τ</strong>。在 10 Mbps 以太网中，51.2 μs 可发送 10 × 10^6 bit/s × 51.2 × 10^-6 s = 512 bit = <strong>64 字节</strong>。</li>
+<li><strong>规定</strong>：以太网最短有效帧长为 <strong>64 字节</strong>。若数据加上 18 字节帧首尾不足 64 字节，必须在数据字段后填充字节补足至 64 字节；任何长度小于 64 字节的帧均视为冲突碎片帧直接丢弃。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="34-以太网-mac-层交换机与-vlan">3.4 以太网 MAC 层、交换机与 VLAN<a class="heading-anchor" href="#34-以太网-mac-层交换机与-vlan" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ol>
+<li><strong>MAC 地址（硬件地址 / 物理地址）</strong><ul>
+<li>固化在网卡 ROM 中的 48 位（6 字节）全球唯一标识符（前 24 位为组织唯一标识符 OUI，后 24 位由厂家指派），用于在局域网（数据链路层）内标识收发节点。</li>
+</ul>
+</li>
+<li><strong>以太网 V2 的 MAC 帧格式</strong><ul>
+<li>组成：<strong>目的地址（6B）+ 源地址（6B）+ 类型（2B，指明上层协议，如 0x0800 为 IP 数据报）+ 数据（46～1500B）+ FCS（4B）</strong>。</li>
+<li>帧首部（14B）与帧尾部（4B）合计 <strong>18 字节</strong>。由于最短有效帧长为 64 字节，数据字段最短为 64 - 18 = <strong>46 字节</strong>；物理层在帧前额外插入 8 字节前同步码以实现位同步。</li>
+</ul>
+</li>
+<li><strong>以太网交换机（Switch）与自学习算法</strong><ul>
+<li>传统<strong>集线器（Hub）<strong>工作在物理层，只做信号放大转发，所有接口处于同一个</strong>冲突域</strong>，同一时刻只能有一台主机发送。</li>
+<li><strong>以太网交换机</strong>工作在数据链路层（多接口网桥），每个接口与所连主机形成独立的冲突域，支持<strong>全双工无碰撞传输</strong>（不再需要 CSMA/CD）。</li>
+<li><strong>交换机自学习过程</strong>：交换机内部维护一张空的 <strong>MAC 地址表（转发表）</strong>。每当从某个接口收到一个帧：<ol>
+<li><strong>登记源地址</strong>：读取帧的<strong>源 MAC 地址</strong>和进入接口号，写入或更新转发表（附带有效时间戳，超时自动删除以适应拓扑变化）；</li>
+<li><strong>查找目的地址</strong>：读取帧的<strong>目的 MAC 地址</strong>查询转发表——若表中找到对应接口，则直接从该接口<strong>单播转发</strong>（若对应接口就是进入接口则直接丢弃）；若表中找不到，则向除进入接口外的所有其他接口<strong>广播（泛洪）</strong>。</li>
+</ol>
+</li>
+<li><strong>生成树协议（STP）</strong>：当多台交换机互连存在物理环路以提供冗余时，广播帧会在环路中无限循环引发<strong>广播风暴</strong>。STP 通过逻辑阻塞部分冗余端口，将物理有环网路修剪成无环的树状拓扑。</li>
+</ul>
+</li>
+</ol>
+<p><img width="860" height="340" src="/img/posts/net-ch3-switch.svg" alt="以太网交换机自学习与转发流程" loading="lazy" decoding="async"></p>
+<ol start="4">
+<li><strong>虚拟局域网（VLAN）</strong><ul>
+<li>交换机隔离了冲突域，但整个二层交换网络仍然属于同一个<strong>广播域</strong>（一旦发送 ARP 广播或未知目的 MAC 帧，全网主机都会收到）。</li>
+<li><strong>VLAN（IEEE 802.1Q）</strong>通过在标准以太网帧的源 MAC 地址与类型字段之间插入 <strong>4 字节的 VLAN 标记（其中含 12 位 VLAN 标识符 VID）</strong>，将一台或多台物理交换机上的端口在逻辑上划分为多个互不相通的独立广播域，限制广播风暴范围并提高安全性。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="第四章-网络层">第四章 网络层<a class="heading-anchor" href="#第四章-网络层" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="41-网络层的设计思路虚电路-vs-数据报">4.1 网络层的设计思路：虚电路 vs 数据报<a class="heading-anchor" href="#41-网络层的设计思路虚电路-vs-数据报" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>数据链路层只解决同一个局域网内部的帧传输，而<strong>网络层</strong>负责在不同网段（异构网络）之间通过路由器实现主机到主机的分组转发。网络层向上提供何种服务曾有两种设计路线：</p>
+<table>
+<thead>
+<tr>
+<th align="left">对比维度</th>
+<th align="left">虚电路服务（Virtual Circuit，电信网思路）</th>
+<th align="left">数据报服务（Datagram，因特网 IP 采用）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>设计理念</strong></td>
+<td align="left">可靠传输由<strong>网络核心（交换节点）</strong>负责</td>
+<td align="left">网络核心保持简单，可靠传输由<strong>端系统（主机运输层）</strong>负责</td>
+</tr>
+<tr>
+<td align="left"><strong>连接建立</strong></td>
+<td align="left">通信前必须先建立逻辑连接（虚电路 VC），沿途路由器预留资源</td>
+<td align="left"><strong>无连接</strong>，随时可直接发送分组</td>
+</tr>
+<tr>
+<td align="left"><strong>寻址与路由</strong></td>
+<td align="left">仅在建立连接时寻路，后续分组只携带简短的虚电路号，按固定路径转发</td>
+<td align="left">每个分组必须携带完整的<strong>源 IP 与目的 IP 地址</strong>，路由器对每个分组独立查表选路</td>
+</tr>
+<tr>
+<td align="left"><strong>服务质量</strong></td>
+<td align="left">保证按序、可靠交付；但路由器一旦故障，经过它的所有虚电路全部中断</td>
+<td align="left"><strong>尽最大努力交付（Best-Effort）</strong>，不保证不丢失、不乱序；但某台路由器故障时后续分组可自动绕行其他路径</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="42-ipv4-地址演进分类编址-子网划分-无分类编址-cidr">4.2 IPv4 地址演进：分类编址 → 子网划分 → 无分类编址 CIDR<a class="heading-anchor" href="#42-ipv4-地址演进分类编址-子网划分-无分类编址-cidr" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>IPv4 地址是由 <strong>32 位二进制数</strong>（4 字节，通常写成点分十进制如 <code>192.168.1.1</code>）组成的全网唯一逻辑地址，其结构始终遵循 <code>&lt;网络号, 主机号&gt;</code> 的两级或三级层次，经历了三个发展阶段：</p>
+<ol>
+<li><strong>第一阶段：分类的 IP 地址</strong><ul>
+<li><strong>A 类</strong>：前 8 位为网络号（首位固定为 0），网络号范围 1 ～ 126（0 表示本网络，127 用于本地环回测试 <code>127.0.0.1</code>），每个网络可容纳 2^24 - 2 台主机。</li>
+<li><strong>B 类</strong>：前 16 位为网络号（前 2 位固定为 10），首字节范围 128 ～ 191，每个网络可容纳 2^16 - 2 = 65534 台主机。</li>
+<li><strong>C 类</strong>：前 24 位为网络号（前 3 位固定为 110），首字节范围 192 ～ 223，每个网络可容纳 2^8 - 2 = 254 台主机。</li>
+<li><strong>特殊地址</strong>：主机号<strong>全 0</strong> 代表本网络的网络地址，主机号<strong>全 1</strong> 代表本网络的直接广播地址，因此可用主机数均需减 2。</li>
+<li><strong>局限</strong>：地址块粒度固定，B 类地址过大易造成大量 IP 闲置浪费，C 类地址过小不够中型机构使用。</li>
+</ul>
+</li>
+<li><strong>第二阶段：划分子网（Subnetting）与子网掩码</strong><ul>
+<li><strong>原理</strong>：从原本的主机号字段中借用若干位作为<strong>子网号</strong>，使 IP 地址变为 <code>&lt;网络号, 子网号, 主机号&gt;</code> 三级结构。</li>
+<li><strong>子网掩码</strong>：32 位二进制数，对应网络号与子网号的位置全部填 <strong>1</strong>，对应主机号的位置全部填 <strong>0</strong>。</li>
+<li><strong>子网地址计算</strong>：将 <strong>IP 地址</strong> 与 <strong>子网掩码</strong> 做<strong>逐位逻辑与（AND）运算</strong>，即可得出该主机所在的子网网络地址。</li>
+</ul>
+</li>
+<li><strong>第三阶段：无分类编址 CIDR（构造超网）与路由聚合</strong><ul>
+<li><strong>原理</strong>：取消 A/B/C 分类，采用<strong>斜线记法</strong>（如 <code>128.14.32.0/20</code>），表示前 20 位为<strong>网络前缀</strong>（对应掩码 <code>255.255.240.0</code>），后 12 位为主机号。</li>
+<li><strong>路由聚合</strong>：将多个连续子网合并为一个更大的 CIDR 地址块，在路由表中用一条汇总记录代替多条子网记录，缩减路由表规模。</li>
+<li><strong>最长前缀匹配原则</strong>：使用 CIDR 后，若路由表中存在多条匹配目的 IP 的记录，路由器必须选择<strong>网络前缀最长（最具体）</strong>的那条路由进行转发。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="43-arp-地址解析协议与跨网段转发过程">4.3 ARP 地址解析协议与跨网段转发过程<a class="heading-anchor" href="#43-arp-地址解析协议与跨网段转发过程" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>网络层使用 32 位 IP 地址寻路，而在局域网链路上发送帧时必须填写下一跳的 48 位 MAC 地址。<strong>ARP（Address Resolution Protocol）</strong> 用于<strong>根据已知的 IP 地址解析出对应的 MAC 地址</strong>。</p>
+<ol>
+<li><strong>ARP 工作原理（同网段内）</strong><ul>
+<li>每台主机维护一张 <strong>ARP 高速缓存表</strong>（记录本网段 <code>&lt;IP 地址, MAC 地址&gt;</code> 映射）。</li>
+<li>主机 A 向本网段主机 B 发送数据时，先查 ARP 缓存；若命中则直接填入 B 的 MAC 地址封装成帧。</li>
+<li>若未命中，主机 A 发送 <strong>ARP 请求广播帧</strong>（目的 MAC 为全 1 广播地址 <code>FF-FF-FF-FF-FF-FF</code>），询问目标 IP 对应的 MAC 地址；本网段只有目标主机 B 识别出该 IP，记录 A 的映射关系后，向 A 单播返回 <strong>ARP 响应帧</strong>告知自己的 MAC 地址。</li>
+</ul>
+</li>
+<li><strong>跨网段转发时的地址变化规律</strong><ul>
+<li>若目的 IP 与源 IP 不在同一网段，源主机先通过 ARP 解析出本网段<strong>默认网关（路由器接口）</strong>的 MAC 地址，将帧发送给默认网关。</li>
+<li><strong>核心规律</strong>：在跨越多个路由器的整个转发过程中，IP 数据报首部中的<strong>源 IP 地址和目的 IP 地址全程保持不变</strong>（未启用 NAT 时）；而 MAC 帧首部中的<strong>源 MAC 地址和目的 MAC 地址在每经过一台路由器时都会被剥离，并替换为当前跳发送接口 MAC 与下一跳接收接口 MAC</strong>。</li>
+</ul>
+</li>
+</ol>
+<p><img width="860" height="360" src="/img/posts/net-ch4-arp-routing.svg" alt="跨网段路由转发过程中IP地址与MAC地址的变化" loading="lazy" decoding="async"></p>
+<hr>
+<h3 id="44-ip-数据报首部格式与分片计算">4.4 IP 数据报首部格式与分片计算<a class="heading-anchor" href="#44-ip-数据报首部格式与分片计算" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>IPv4 数据报由<strong>首部</strong>和<strong>数据</strong>两部分组成，首部固定部分为 <strong>20 字节</strong>。</p>
+<ol>
+<li><strong>20 字节固定首部关键字段</strong><ul>
+<li><strong>版本（4 位）</strong>：IPv4 固定为 4。</li>
+<li><strong>首部长度（4 位）</strong>：以 <strong>4 字节</strong>为单位，最小值为 5（即 20 字节），最大值为 15（即 60 字节）。</li>
+<li><strong>总长度（16 位）</strong>：首部加数据的总长度，以<strong>字节</strong>为单位（最大 65535 字节）。</li>
+<li><strong>标识（16 位）、标志（3 位）、片偏移（13 位）</strong>：用于数据报分片与重组。</li>
+<li><strong>生存时间 TTL（8 位）</strong>：数据报可经过的路由器跳数上限。每经过一台路由器 TTL 减 1；减至 0 时路由器丢弃该包并返回 ICMP 超时差错报文，防止路由环路导致数据包无限循环。</li>
+<li><strong>协议（8 位）</strong>：指明数据部分交付给哪个运输层协议（6 为 TCP，17 为 UDP，1 为 ICMP）。</li>
+<li><strong>首部检验和（16 位）</strong>：<strong>仅检验 IP 数据报首部，不检验数据部分</strong>，每经过一台路由器需重新计算。</li>
+<li><strong>源地址（32 位）与目的地址（32 位）</strong>：发送方与接收方的 IPv4 地址。</li>
+</ul>
+</li>
+<li><strong>IP 数据报分片与片偏移计算</strong><ul>
+<li>当 IP 数据报总长度超过下一段链路的 <strong>MTU</strong> 时，需切分为多个分片独立转发，到达<strong>最终目的主机</strong>后才重组。</li>
+<li><strong>标识</strong>：同一原始数据报的所有分片具有相同的标识值。</li>
+<li><strong>标志（低 2 位）</strong>：DF = 0 表示允许分片；<strong>MF = 1 表示后面还有分片，MF = 0 表示这是最后一个分片</strong>。</li>
+<li><strong>片偏移（13 位）</strong>：表示本分片数据在原始数据报数据区中的相对起始位置，<strong>以 8 字节为偏移单位</strong>（因此除最后一个分片外，每个分片的数据长度必须是 8 字节的整数倍）：</li>
+</ul>
+</li>
+</ol>
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>片偏移值</mtext><mo>=</mo><mfrac><mtext>当前分片数据在原始数据区中的起始字节号</mtext><mn>8</mn></mfrac></mrow><annotation encoding="application/x-tex">\text{片偏移值} = \frac{\text{当前分片数据在原始数据区中的起始字节号}}{8}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">片偏移值</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">8</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">当前分片数据在原始数据区中的起始字节号</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<p><img width="860" height="360" src="/img/posts/net-ch4-fragmentation.svg" alt="IP数据报分片与片偏移计算示例" loading="lazy" decoding="async"></p>
+<hr>
+<h3 id="45-icmp-协议路由选择协议与-nat">4.5 ICMP 协议、路由选择协议与 NAT<a class="heading-anchor" href="#45-icmp-协议路由选择协议与-nat" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ol>
+<li><strong>网际控制报文协议 ICMP</strong><ul>
+<li>封装在 IP 数据报内部传输（网络层协议），用于报告差错情况和探测网络状态。</li>
+<li><strong>分类</strong>：<strong>ICMP 差错报告报文</strong>（终点不可达、时间超过、参数问题、改变路由）与 <strong>ICMP 询问报文</strong>（回送请求和回答、时间戳请求和回答）。</li>
+<li><strong>典型应用</strong>：<ul>
+<li><strong><code>ping</code></strong>：直接发送 ICMP 回送请求与回送回答报文测试连通性，不经过 TCP/UDP。</li>
+<li><strong><code>traceroute</code></strong>：先后发送 TTL = 1, 2, 3... 的探测包，利用沿途路由器丢包发回的 <strong>ICMP 时间超过</strong> 报文逐跳获取路径上各路由器的 IP 地址。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>路由选择协议（IGP 与 EGP）</strong><ul>
+<li>因特网划分为多个<strong>自治系统（AS）</strong>，分为自治系统内部的<strong>内部网关协议（IGP，如 RIP、OSPF）<strong>和自治系统之间的</strong>外部网关协议（EGP，如 BGP-4）</strong>：</li>
+</ul>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th align="left">对比维度</th>
+<th align="left">RIP（路由信息协议）</th>
+<th align="left">OSPF（开放最短路径优先）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>核心算法</strong></td>
+<td align="left">距离向量算法（Bellman-Ford）</td>
+<td align="left">链路状态算法（Dijkstra 最短路径）</td>
+</tr>
+<tr>
+<td align="left"><strong>度量标准</strong></td>
+<td align="left">跳数（最大 15 跳，<strong>16 表示不可达</strong>，仅适于小型网络）</td>
+<td align="left">带宽、时延等综合费用（Cost），适用于大型网络</td>
+</tr>
+<tr>
+<td align="left"><strong>交换内容</strong></td>
+<td align="left">当前已知的<strong>整张路由表</strong></td>
+<td align="left">本路由器相邻的所有<strong>链路状态</strong></td>
+</tr>
+<tr>
+<td align="left"><strong>交换对象与时机</strong></td>
+<td align="left">仅与<strong>相邻路由器</strong>按 30 秒固定周期交换</td>
+<td align="left">用<strong>洪泛法</strong>向本 AS 内<strong>所有路由器</strong>发送；链路变化时触发</td>
+</tr>
+<tr>
+<td align="left"><strong>传输封装</strong></td>
+<td align="left">使用 <strong>UDP</strong>（端口 520）封装</td>
+<td align="left">直接使用 <strong>IP 数据报</strong>（协议号 89）封装</td>
+</tr>
+<tr>
+<td align="left"><strong>收敛特性</strong></td>
+<td align="left">收敛慢，存在“坏消息传得慢”（无穷计数路由环路问题）</td>
+<td align="left">全网拓扑一致，收敛快、无路由环路</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>外部网关协议 BGP-4</strong>：在不同 AS 的边界路由器之间使用 <strong>TCP</strong>（端口 179）交换网络可达性信息和自治系统路径向量（AS-PATH），目标是寻找一条无环且符合策略的可达路由。</li>
+</ul>
+<ol start="3">
+<li><strong>专用地址与网络地址转换 NAT</strong><ul>
+<li><strong>专用地址（私有 IP，公网不予路由）</strong>：<code>10.0.0.0/8</code>、<code>172.16.0.0/12</code>（172.16.0.0 ～ 172.31.255.255）、<code>192.168.0.0/16</code>。</li>
+<li><strong>NAPT（网络地址与端口号转换）原理</strong>：NAT 路由器将内网外出数据报的 <code>&lt;源内网 IP : 源端口&gt;</code> 替换为 <code>&lt;路由器公网 IP : 新分配端口号&gt;</code> 并记录转换表；外网响应返回时查表还原为 <code>&lt;内网 IP : 源端口&gt;</code> 转发，使多台内网主机共享一个公网 IP 通信。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="第五章-运输层">第五章 运输层<a class="heading-anchor" href="#第五章-运输层" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="51-运输层职责端口号与-udptcp-对比">5.1 运输层职责、端口号与 UDP/TCP 对比<a class="heading-anchor" href="#51-运输层职责端口号与-udptcp-对比" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>网络层虽然能把分组送到目的主机（按 IP 地址寻址），但真正进行通信的实体是位于两台主机中的<strong>应用程序进程</strong>。<strong>运输层（Transport Layer）<strong>负责向应用层提供</strong>端到端的进程间逻辑通信</strong>。</p>
+<ol>
+<li><strong>复用、分用与端口号（Port，16 位，范围 0 ～ 65535）</strong><ul>
+<li><strong>复用</strong>：发送方不同的应用进程都可以使用同一个运输层协议传送数据。</li>
+<li><strong>分用</strong>：接收方的运输层剥去报文首部后，根据<strong>目的端口号</strong>将数据正确交付给对应的目的应用进程。</li>
+<li><strong>端口分类</strong>：<ul>
+<li><strong>熟知端口号（0 ～ 1023）</strong>：指派给最重要应用协议（如 FTP: 21、SSH: 22、DNS: 53、HTTP: 80、HTTPS: 443）。</li>
+<li><strong>登记端口号（1024 ～ 49151）</strong>：供没有熟知端口的应用程序使用。</li>
+<li><strong>短暂端口号（49152 ～ 65535）</strong>：客户进程运行时由操作系统动态分配，通信结束后回收。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>UDP 与 TCP 核心特性对比</strong></li>
+</ol>
+<table>
+<thead>
+<tr>
+<th align="left">对比维度</th>
+<th align="left">UDP（用户数据报协议）</th>
+<th align="left">TCP（传输控制协议）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>是否建立连接</strong></td>
+<td align="left"><strong>无连接</strong>，发送数据前无需握手</td>
+<td align="left"><strong>面向连接</strong>，通信前必须经过三次握手建立连接</td>
+</tr>
+<tr>
+<td align="left"><strong>可靠性保证</strong></td>
+<td align="left"><strong>尽最大努力交付</strong>，无确认、无重传、不保证按序到达</td>
+<td align="left"><strong>可靠交付</strong>，通过确认、超时重传、序号机制保证无差错、不丢失、不重复且按序到达</td>
+</tr>
+<tr>
+<td align="left"><strong>数据传输单位</strong></td>
+<td align="left"><strong>面向报文</strong>，对应用层交下来的报文既不合并也不拆分，保留报文边界</td>
+<td align="left"><strong>面向字节流</strong>，将应用层数据看作无结构的连续字节流，按窗口与 MSS 自行切分报文段</td>
+</tr>
+<tr>
+<td align="left"><strong>拥塞与流量控制</strong></td>
+<td align="left"><strong>无拥塞控制</strong>，网络拥塞时发送速率不变（实时性好）</td>
+<td align="left"><strong>有流量控制与拥塞控制</strong></td>
+</tr>
+<tr>
+<td align="left"><strong>通信端点关系</strong></td>
+<td align="left">支持一对一、一对多、多对一和多对多（支持广播/多播）</td>
+<td align="left">仅支持<strong>点对点一对一</strong>通信（每条 TCP 连接唯一由套接字四元组 <code>&lt;源IP, 源端口, 目的IP, 目的端口&gt;</code> 标识）</td>
+</tr>
+<tr>
+<td align="left"><strong>首部开销</strong></td>
+<td align="left">固定 <strong>8 字节</strong>（源端口 2B + 目的端口 2B + 长度 2B + 检验和 2B）</td>
+<td align="left">最小 <strong>20 字节</strong>，最大 60 字节</td>
+</tr>
+<tr>
+<td align="left"><strong>典型应用场景</strong></td>
+<td align="left">DNS、DHCP、实时音视频、多人实时动作游戏状态同步</td>
+<td align="left">HTTP/HTTPS、FTP、文件传输、金融交易、游戏登录与结算</td>
+</tr>
+</tbody></table>
+<hr>
+<h3 id="52-可靠传输原理与-tcp-报文段首部">5.2 可靠传输原理与 TCP 报文段首部<a class="heading-anchor" href="#52-可靠传输原理与-tcp-报文段首部" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ol>
+<li><strong>可靠传输的演进：停止等待协议 → 连续 ARQ 与滑动窗口</strong><ul>
+<li><strong>停止等待协议</strong>：每发送完一个分组就停止发送，等待对方确认（ACK），收到确认后再发下一个分组；若超时未收到确认则重传（超时重传时间 RTO 略大于往返时间 RTT）。缺点是等待期间信道完全闲置，信道利用率极低。</li>
+<li><strong>连续 ARQ（自动重传请求）与滑动窗口</strong>：发送方维持一个<strong>发送窗口</strong>，位于发送窗口内的多个分组无需等待确认即可<strong>连续流水线发出</strong>；接收方采用<strong>累积确认</strong>方式——不必对收到的每个分组逐一确认，而是对<strong>按序到达的最后一个分组</strong>发送确认，表示到这个分组为止的所有数据均已正确收齐。</li>
+</ul>
+</li>
+<li><strong>TCP 报文段 20 字节固定首部的关键字段</strong><ul>
+<li><strong>源端口（2B）与目的端口（2B）</strong>：标识发送端与接收端的应用进程。</li>
+<li><strong>序号 seq（4B，Sequence Number）</strong>：TCP 是面向字节流的，连接传送的每一个字节都按顺序编号。首部中的序号字段值是<strong>本报文段所发送数据的第一个字节的序号</strong>。</li>
+<li><strong>确认号 ack（4B，Acknowledgment Number）</strong>：<strong>期望收到对方下一个报文段的第一个数据字节的序号</strong>。若确认号 ack = N，则表明到序号 N - 1 为止的所有字节都已正确收到（累积确认）。</li>
+<li><strong>数据偏移（4 位）</strong>：即 TCP 首部长度，以 <strong>4 字节</strong>为单位（最小为 5 即 20 字节，最大为 15 即 60 字节）。</li>
+<li><strong>6 个控制标志位</strong>：<ul>
+<li><strong>ACK</strong>：ACK = 1 时确认号字段才有效（连接建立后所有传送的报文段都必须把 ACK 置 1）。</li>
+<li><strong>SYN</strong>：在连接建立时用来同步序号（SYN = 1, ACK = 0 为连接请求，SYN = 1, ACK = 1 为连接接受）。</li>
+<li><strong>FIN</strong>：FIN = 1 表示发送方数据已发完，要求释放单向连接。</li>
+<li><strong>RST</strong>：RST = 1 表示连接出现严重差错，必须强制释放重连。</li>
+<li><strong>PSH</strong>：提示接收端尽快将数据交付应用进程，不必等缓存填满。</li>
+<li><strong>URG</strong>：紧急指针有效。</li>
+</ul>
+</li>
+<li><strong>窗口 rwnd（2B）</strong>：填写<strong>接收方自己当前接收缓存还能容纳的字节数</strong>（接收窗口），用于通知发送方控制发送速率。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="53-tcp-滑动窗口与流量控制">5.3 TCP 滑动窗口与流量控制<a class="heading-anchor" href="#53-tcp-滑动窗口与流量控制" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ol>
+<li><strong>以字节为单位的滑动窗口</strong><ul>
+<li>发送方的发送窗口由三个指针（P1、P2、P3）将字节序列划分为四部分：<ul>
+<li><strong>P1 之前</strong>：已发送并已收到确认的字节（已从发送缓存移除）；</li>
+<li><strong>P1 到 P2</strong>：已发送但尚未收到确认的字节（暂存在发送缓存中，等待 ACK 或超时重传）；</li>
+<li><strong>P2 到 P3</strong>：允许立即发送但尚未发送的字节（称为<strong>可用窗口</strong>）；</li>
+<li><strong>P3 之后</strong>：超出发送窗口范围，暂不允许发送。</li>
+</ul>
+</li>
+<li>当发送方收到接收方发来的确认号 ack 时，窗口后沿 P1 向右移动到 ack 位置；同时根据报文中的窗口值重新确定窗口前沿 P3。</li>
+<li><strong>选择确认（SACK，Selective ACK）</strong>：若中间某个报文段丢失，但后续报文段已乱序到达接收缓存，接收方可通过 TCP 首部选项中的 SACK 告知发送方哪些不连续字节块已经收妥，使发送方<strong>只重传真正丢失的空缺字节块</strong>，而不必重传后面已经正确到达的数据。</li>
+</ul>
+</li>
+</ol>
+<p><img width="860" height="350" src="/img/posts/net-ch5-sliding-window.svg" alt="TCP以字节为单位的发送滑动窗口结构" loading="lazy" decoding="async"></p>
+<ol start="2">
+<li><strong>TCP 流量控制（Flow Control）</strong><ul>
+<li><strong>目的</strong>：让发送方的发送速率不要太快，防止接收方来不及读取而导致<strong>接收方缓存溢出丢包</strong>（属于端到端的速率匹配）。</li>
+<li><strong>实现机制</strong>：接收方在每次返回的确认报文段首部中，将<strong>窗口字段（rwnd）</strong>设为当前自身接收缓存的剩余空闲字节数，动态调整发送方的发送窗口上限。</li>
+<li><strong>零窗口死锁与持续计时器（Persistence Timer）</strong>：当接收方缓存已满，返回 rwnd = 0 的零窗口通知后，发送方暂停发送；之后若接收方腾出空间发出的非零窗口通知报文在网络中丢失，双方会陷入互相等待的死锁。为此，发送方收到零窗口通知时必须启动<strong>持续计时器</strong>，到期后发送一个仅含 1 字节数据的<strong>零窗口探测报文段</strong>，使接收方在回应中重新通告当前窗口大小。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="54-tcp-拥塞控制四大算法">5.4 TCP 拥塞控制（四大算法）<a class="heading-anchor" href="#54-tcp-拥塞控制四大算法" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ul>
+<li><strong>拥塞控制与流量控制的区别</strong>：流量控制解决点对点接收端缓存不足问题；<strong>拥塞控制（Congestion Control）</strong>防止过多数据注入网络导致互联网中的路由器队列与链路过载。</li>
+<li><strong>发送窗口上限</strong>：发送方维护一个状态变量<strong>拥塞窗口（cwnd）</strong>，发送窗口上限同时受接收方窗口和网络拥塞程度制约：</li>
+</ul>
+<div class="math-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>发送窗口上限</mtext><mo>=</mo><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mtext>rwnd</mtext><mo separator="true">,</mo><mtext>  </mtext><mtext>cwnd</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\text{发送窗口上限} = \min(\text{rwnd},\; \text{cwnd})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord cjk_fallback">发送窗口上限</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord text"><span class="mord">rwnd</span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">cwnd</span></span><span class="mclose">)</span></span></span></span></span></div>
+<p>TCP 拥塞控制由以下四个核心算法组成（常以最大报文段长度 MSS 的个数为单位描述 cwnd）：</p>
+<ol>
+<li><strong>慢开始（Slow Start）</strong><ul>
+<li><strong>触发条件</strong>：连接刚建立或发生超时重传后，当 cwnd &lt; ssthresh（慢开始门限）时使用。</li>
+<li><strong>增长规律</strong>：初始设 cwnd = 1；每收到一个对新报文段的确认，cwnd 加 1。因此<strong>每经过一个传输轮次（一个 RTT），拥塞窗口 cwnd 翻倍（指数增长：1 → 2 → 4 → 8 → 16...）</strong>。</li>
+</ul>
+</li>
+<li><strong>拥塞避免（Congestion Avoidance）</strong><ul>
+<li><strong>触发条件</strong>：当 cwnd &gt;= ssthresh 时切换为拥塞避免算法。</li>
+<li><strong>增长规律</strong>：<strong>加法增大</strong>——<strong>每经过一个传输轮次（RTT），拥塞窗口 cwnd 仅线性加 1</strong>，使窗口缓慢增长。</li>
+</ul>
+</li>
+<li><strong>发生超时（Timeout）时的处理</strong><ul>
+<li>重传计时器超时说明网络已发生严重拥塞：<ol>
+<li>将慢开始门限更新为当前拥塞窗口的一半：<code>ssthresh = max(cwnd / 2, 2)</code>（<strong>乘法减小</strong>）；</li>
+<li>将拥塞窗口直接重置为 <strong>cwnd = 1</strong>；</li>
+<li>重新执行<strong>慢开始</strong>算法。</li>
+</ol>
+</li>
+</ul>
+</li>
+<li><strong>快重传（Fast Retransmit）与快恢复（Fast Recovery）</strong><ul>
+<li><strong>快重传</strong>：接收方每收到一个失序报文段，立即发出对已按序收到的最后一个字节的<strong>重复确认（Duplicate ACK）</strong>。一旦发送方<strong>连续收到 3 个重复确认</strong>，不必等待重传计时器超时，<strong>立即重传对方尚未收到的报文段</strong>。</li>
+<li><strong>快恢复</strong>：连续收到 3 个重复 ACK 说明网络仍有一定传输能力，因此不将 cwnd 降为 1，而是：<ol>
+<li>将慢开始门限减半：<code>ssthresh = cwnd / 2</code>；</li>
+<li>将拥塞窗口设为减半后的新门限：<strong>cwnd = ssthresh</strong>；</li>
+<li>直接执行<strong>拥塞避免</strong>算法（每轮线性加 1）。</li>
+</ol>
+</li>
+</ul>
+</li>
+</ol>
+<p><img width="860" height="390" src="/img/posts/net-ch5-congestion.svg" alt="TCP拥塞控制cwnd变化曲线" loading="lazy" decoding="async"></p>
+<hr>
+<h3 id="55-tcp-连接管理三次握手与四次挥手">5.5 TCP 连接管理：三次握手与四次挥手<a class="heading-anchor" href="#55-tcp-连接管理三次握手与四次挥手" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p><img width="860" height="410" src="/img/posts/net-ch5-handshake.svg" alt="TCP三次握手建立连接与四次挥手释放连接时序图" loading="lazy" decoding="async"></p>
+<ol>
+<li><strong>三次握手建立连接</strong><ul>
+<li><strong>第 1 次握手</strong>：客户端发送连接请求报文段（<code>SYN = 1, seq = x</code>），不携带数据但<strong>消耗一个序号</strong>，进入 <code>SYN-SENT</code> 状态。</li>
+<li><strong>第 2 次握手</strong>：服务器若同意连接，发回确认报文段（<code>SYN = 1, ACK = 1, seq = y, ack = x + 1</code>），不携带数据但<strong>消耗一个序号</strong>，进入 <code>SYN-RCVD</code> 状态。</li>
+<li><strong>第 3 次握手</strong>：客户端发回确认报文段（<code>ACK = 1, seq = x + 1, ack = y + 1</code>），不携带数据时不消耗序号；双方进入 <code>ESTABLISHED</code> 状态。</li>
+<li><strong>三次握手的原因</strong>：<strong>防止已失效的历史连接请求报文段突然传送到服务器而产生错误</strong>。若采用两次握手，滞留在网络中的历史连接请求到达服务器后，服务器发出确认即进入已建立连接状态并一直空等客户端数据，浪费服务器资源；三次握手下客户端不会对历史报文的确认发出第三次握手，服务器便不会建立无效连接。</li>
+</ul>
+</li>
+<li><strong>四次挥手释放连接</strong><ul>
+<li><strong>第 1 次挥手</strong>：客户端发送连接释放报文段（<code>FIN = 1, seq = u</code>），停止发送数据，进入 <code>FIN-WAIT-1</code> 状态。</li>
+<li><strong>第 2 次挥手</strong>：服务器发回确认（<code>ACK = 1, seq = v, ack = u + 1</code>），进入 <code>CLOSE-WAIT</code>（半关闭）状态；客户端收到后进入 <code>FIN-WAIT-2</code> 状态。<ul>
+<li><strong>需要四次挥手的原因</strong>：TCP 是全双工通道，客户端发 <code>FIN</code> 仅代表客户端不再发送数据，但此时<strong>服务器可能还有剩余数据未发送完毕</strong>，因此服务器需先回 <code>ACK</code>，待剩余数据全部发完后再单独发送 <code>FIN</code>。</li>
+</ul>
+</li>
+<li><strong>第 3 次挥手</strong>：服务器数据发送完毕，发出连接释放报文段（<code>FIN = 1, ACK = 1, seq = w, ack = u + 1</code>），进入 <code>LAST-ACK</code> 状态。</li>
+<li><strong>第 4 次挥手</strong>：客户端发回最后一次确认（<code>ACK = 1, seq = u + 1, ack = w + 1</code>），进入 <strong><code>TIME-WAIT</code> 状态</strong>；服务器收到后立即关闭，客户端则必须等待 <strong>2MSL（两倍最长报文段寿命）</strong> 后才进入 <code>CLOSED</code> 状态。</li>
+<li><strong>等待 2MSL 的原因</strong>：<ol>
+<li><strong>保证客户端发送的最后一个 ACK 能到达服务器</strong>：若该 ACK 丢失，服务器会超时重传 <code>FIN + ACK</code>，客户端可在 2MSL 内收到并重传 ACK。</li>
+<li><strong>消除本连接的残留报文</strong>：经过 2MSL 后，本次连接产生的所有报文段均已在网络中消失，不会干扰后续复用相同端口的新连接。</li>
+</ol>
+</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="第六章-应用层">第六章 应用层<a class="heading-anchor" href="#第六章-应用层" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="61-域名系统-dnsdomain-name-system">6.1 域名系统 DNS（Domain Name System）<a class="heading-anchor" href="#61-域名系统-dnsdomain-name-system" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>应用层定义了应用进程间通信的报文规范。互联网核心采用 IP 地址寻址，但数字难以记忆，<strong>DNS</strong> 负责将人类易读的<strong>域名（如 <code>www.example.com</code>）解析转换为机器使用的 IP 地址</strong>，使用运输层 <strong>UDP 协议（端口 53）</strong> 传输以降低握手时延。</p>
+<ol>
+<li><strong>层次树状域名空间与四类域名服务器</strong><ul>
+<li>域名结构<strong>由右向左级别递减</strong>：<code>... . 三级域名 . 二级域名 . 顶级域名</code>（如 <code>.com</code>、<code>.cn</code> 为顶级域名）。</li>
+<li>四类域名服务器：<strong>根域名服务器</strong>（全球共 13 套逻辑根集群，知道所有顶级域名服务器的地址）→ <strong>顶级域名服务器（TLD）</strong> → <strong>权限域名服务器</strong>（负责某个具体区如 <code>example.com</code> 的最终解析）+ <strong>本地域名服务器（Local DNS，ISP 提供）</strong>。</li>
+</ul>
+</li>
+<li><strong>递归查询与迭代查询（常考区分）</strong><ul>
+<li><strong>主机向本地域名服务器的查询</strong>：一般采用<strong>递归查询（Recursive Query）</strong>——主机只发一次请求给本地域名服务器；若本地域名服务器没有缓存，就以 DNS 客户的身份替主机去查，直到拿到最终 IP 再返回给主机。</li>
+<li><strong>本地域名服务器向根/顶级/权限域名服务器的查询</strong>：通常采用<strong>迭代查询（Iterative Query）</strong>——根域名服务器收到请求后，不替它往下查，而是直接告诉本地域名服务器：“下一步你应该去问哪个顶级域名服务器”；本地域名服务器再自己依次去问顶级域名服务器和权限域名服务器，最终查出目标 IP。</li>
+</ul>
+</li>
+</ol>
+<p><img width="860" height="360" src="/img/posts/net-ch6-dns-http.svg" alt="DNS递归查询与迭代查询完整流程" loading="lazy" decoding="async"></p>
+<hr>
+<h3 id="62-万维网http-与-https">6.2 万维网、HTTP 与 HTTPS<a class="heading-anchor" href="#62-万维网http-与-https" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ol>
+<li><strong>HTTP（超文本传输协议，基于 TCP 端口 80）</strong><ul>
+<li><strong>无状态性（Stateless）</strong>：HTTP 服务器默认不记录哪个客户端曾访问过它。为了在电商购物车、登录态中跟踪用户状态，引入了 <strong>Cookie</strong>（保存在客户端浏览器的小文本，每次请求自动在首部携带）与 <strong>Session</strong>（保存在服务端内存/数据库中的会话记录，通过 Cookie 中的 Session ID 关联）。</li>
+<li><strong>连接方式演进</strong>：<ul>
+<li><strong>HTTP/1.0（非持续连接）</strong>：每请求一个文档或图片都要重新建立一次 TCP 连接（耗费 <code>2 × RTT</code>：1 个 RTT 用于 TCP 三次握手，1 个 RTT 用于 HTTP 请求与响应），开销极大。</li>
+<li><strong>HTTP/1.1（持续连接 Persistent Connection）</strong>：默认开启 <code>Connection: keep-alive</code>，服务器发送响应后保持该 TCP 连接一段时间，后续多个页面元素可在同一条连接上连续传输（支持流水线方式）。</li>
+<li><strong>HTTP/2</strong>：引入二进制分帧、多路复用、首部压缩，解决应用层队头阻塞。</li>
+</ul>
+</li>
+<li><strong>HTTP 报文结构与状态码</strong>：<ul>
+<li>请求方法：<code>GET</code>（请求读取资源）、<code>POST</code>（向服务器提交表单数据）、<code>HEAD</code>、<code>PUT</code>、<code>DELETE</code>。</li>
+<li>常见状态码：<strong><code>1xx</code></strong>（通知信息）、<strong><code>2xx</code></strong>（成功，如 <code>200 OK</code>）、<strong><code>3xx</code></strong>（重定向，如 <code>301</code> 永久移动、<code>302</code> 临时移动、<code>304</code> 未修改走本地缓存）、<strong><code>4xx</code></strong>（客户端差错，如 <code>403</code> 禁止访问、<code>404 Not Found</code>）、<strong><code>5xx</code></strong>（服务器差错，如 <code>500</code> 内部错误、<code>502</code> 网关错误）。</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><strong>HTTPS（HTTP over TLS/SSL，基于 TCP 端口 443）</strong><ul>
+<li>HTTP 明文传输易遭受窃听、篡改和伪装。HTTPS 在 HTTP 与 TCP 之间加入了 <strong>TLS/SSL 安全层</strong>，采用<strong>非对称加密与对称加密相结合的混合加密机制</strong>：<ol>
+<li><strong>非对称加密（公钥 + 私钥）</strong>：安全性高但加解密计算极慢，因此<strong>仅在 TLS 握手阶段用于验证数字证书（CA 签发，防中间人伪造公钥）并安全协商出一个临时的“对称会话密钥”</strong>。</li>
+<li><strong>对称加密（双方共用同一个会话密钥）</strong>：握手完成后，后续所有 HTTP 报文正文均使用刚才协商出的<strong>对称会话密钥</strong>进行高速加密传输，并通过消息认证码校验完整性。</li>
+</ol>
+</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h3 id="63-动态主机配置协议-dhcp">6.3 动态主机配置协议 DHCP<a class="heading-anchor" href="#63-动态主机配置协议-dhcp" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>一台新接入局域网的主机最初没有 IP 地址、子网掩码、默认网关和本地 DNS 服务器地址。<strong>DHCP（Dynamic Host Configuration Protocol）</strong> 提供即插即用联网机制，使用 <strong>UDP 协议</strong>（客户端端口 <strong>68</strong>，服务器端口 <strong>67</strong>）。因为客户端此时还没有 IP 地址，全程需借助 <strong>UDP 广播</strong>完成四步交互：</p>
+<ol>
+<li><strong>DHCP 发现报文（DHCP DISCOVER）</strong>：客户端广播发送（源 IP 填 <code>0.0.0.0</code>，目的 IP 填广播地址 <code>255.255.255.255</code>），寻找局域网内的 DHCP 服务器。</li>
+<li><strong>DHCP 提供报文（DHCP OFFER）</strong>：DHCP 服务器收到后，从地址池中挑出一个待租用 IP 地址，广播返回提供报文。</li>
+<li><strong>DHCP 请求报文（DHCP REQUEST）</strong>：客户端若收到多个服务器的提供，从中选择最先到达的一个，广播发送请求报文正式申请租用该 IP。</li>
+<li><strong>DHCP 确认报文（DHCP ACK）</strong>：被选中的 DHCP 服务器广播返回确认报文，客户端拿到 IP、子网掩码、默认网关、DNS 地址并进入已绑定状态（租期过半 <code>50%</code> 时客户端单播向服务器请求续租）。</li>
+</ol>
+<hr>
+<h3 id="64-全书总结在浏览器输入-url-到页面显示的完整五层流转过程">6.4 全书总结：在浏览器输入 URL 到页面显示的完整五层流转过程<a class="heading-anchor" href="#64-全书总结在浏览器输入-url-到页面显示的完整五层流转过程" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>将前六章所有协议串联起来，当用户在刚开机的电脑浏览器中输入 <code>https://www.example.com/index.html</code> 并按下回车时，五层协议栈按以下顺序依次协作：</p>
+<ol>
+<li><strong>主机自动获取网络配置（应用层 DHCP → 运输层 UDP → 网络层 IP 广播 → 链路层以太网广播）</strong><ul>
+<li>若本机刚接入网络尚未配置 IP，先通过 <strong>DHCP 四步广播（Discover → Offer → Request → ACK）</strong> 获取本机 IP、子网掩码、默认网关 IP 以及本地 DNS 服务器 IP。</li>
+</ul>
+</li>
+<li><strong>解析默认网关的 MAC 地址（网络层 ARP → 链路层广播）</strong><ul>
+<li>本机要向外网发送任何数据包，都必须先经过默认网关（路由器）。本机将默认网关 IP 与子网掩码做 AND 确认同网段后，发送 <strong>ARP 请求广播帧</strong>，获得默认网关接口的 <strong>MAC 地址</strong>。</li>
+</ul>
+</li>
+<li><strong>域名解析获取目标服务器 IP（应用层 DNS → 运输层 UDP 53 端口）</strong><ul>
+<li>浏览器先查自身缓存、操作系统缓存与本地 <code>hosts</code> 文件；若均未命中，向本地 DNS 服务器发送 <strong>DNS 查询报文</strong>（UDP 53 端口），经递归与迭代查询（根 → <code>.com</code> 顶级 → <code>example.com</code> 权限域名服务器），获得 <code>www.example.com</code> 对应的<strong>目标服务器 IP 地址</strong>。</li>
+</ul>
+</li>
+<li><strong>建立 TCP 可靠连接（运输层 TCP 三次握手 → 网络层 IP 路由 → 链路层逐跳 MAC 转发）</strong><ul>
+<li>浏览器拿到目标 IP 和端口（443），向服务器发起 <strong>TCP 三次握手</strong>（<code>SYN</code> → <code>SYN+ACK</code> → <code>ACK</code>）。</li>
+<li>每个握手报文段向下封装为 <strong>IP 数据报</strong>（源 IP 为本机，目的 IP 为目标服务器；若经过家庭路由器 NAT，源 IP 会被替换为公网 IP），再封装为 <strong>MAC 帧</strong>；沿途每台路由器根据 <strong>OSPF/BGP 路由表</strong>按<strong>最长前缀匹配</strong>查找下一跳，逐跳剥离并替换源/目的 MAC 地址，最终抵达目标服务器完成三次握手。</li>
+</ul>
+</li>
+<li><strong>TLS 安全握手与 HTTP 请求/响应（应用层 HTTPS / HTTP + 运输层滑动窗口与拥塞控制）</strong><ul>
+<li>TCP 连接建立后，双方先完成 <strong>TLS 握手</strong>：服务器下发 CA 数字证书，客户端验证证书合法性后，通过非对称加密协商出对称会话密钥。</li>
+<li>浏览器发送加密后的 <strong><code>HTTP GET /index.html</code> 请求报文</strong>；服务器处理后返回 <code>200 OK</code> 及 HTML 正文。传输过程中，TCP 通过<strong>滑动窗口、确认重传、流量控制（<code>rwnd</code>）与拥塞控制（慢开始/拥塞避免/快重传/快恢复）</strong>保证网页字节流无差错按序到达。</li>
+</ul>
+</li>
+<li><strong>浏览器渲染与连接释放（TCP 四次挥手）</strong><ul>
+<li>浏览器解析 HTML/CSS/JS 并渲染出页面；当持续连接空闲超时或关闭页面后，双方通过 <strong>TCP 四次挥手</strong>（客户端历经 <code>2MSL</code> 的 <code>TIME-WAIT</code> 状态）安全释放连接。</li>
+</ul>
+</li>
+</ol>
+</div> <!-- Prev / Next Flat Navigation --> <nav class="mt-16 grid grid-cols-1 gap-6 border-t border-[var(--border-color)] pt-8 md:grid-cols-2" aria-label="上下篇文章导航"> <div> <a href="/2026/10/25/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E7%A6%BB%E6%95%A3%E6%95%B0%E5%AD%A6/" class="group block rounded border border-transparent p-2 -m-2 transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-secondary)]"> <span class="text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">
+← 新一篇
+</span> <p class="mt-1.5 font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]"> 离散数学 </p> </a> </div> <div class="md:text-right"> <a href="/2026/10/23/%E3%80%90%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80%E3%80%91%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BC%80%E5%8F%91%E4%BA%91%E6%9C%8D%E5%8A%A1%E5%99%A8%E9%A6%96%E9%80%89Linux/" class="group block rounded border border-transparent p-2 -m-2 transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-secondary)]"> <span class="text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">
+旧一篇 →
+</span> <p class="mt-1.5 font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]"> 为什么开发云服务器首选 Linux </p> </a> </div> </nav> <!-- Giscus Comments --> <section class="mt-14 border-t border-[var(--border-subtle)] pt-8" aria-label="评论区"> <div class="mb-5 flex items-baseline gap-3"> <h2 class="text-lg font-semibold text-[var(--text-primary)]">讨论与评论</h2> <span class="text-[0.8125rem] text-[var(--text-tertiary)]">由 GitHub Discussions 驱动</span> </div> <div id="giscus-container"></div> </section> </article> <!-- Mobile TOC Trigger & Drawer -->  <button id="toc-toggle" class="toc-trigger fixed right-6 bottom-6 z-40 flex h-12 w-12 items-center justify-center rounded transition-colors hover:bg-[var(--accent-hover)] lg:hidden" aria-label="目录" title="文章目录"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <line x1="8" y1="6" x2="21" y2="6"></line> <line x1="8" y1="12" x2="21" y2="12"></line> <line x1="8" y1="18" x2="21" y2="18"></line> <line x1="3" y1="6" x2="3.01" y2="6"></line> <line x1="3" y1="12" x2="3.01" y2="12"></line> <line x1="3" y1="18" x2="3.01" y2="18"></line> </svg> </button> <div id="toc-mobile-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/55 backdrop-blur-xs lg:hidden"></div> <nav id="toc-mobile" aria-label="移动端目录" class="fixed right-0 bottom-0 left-0 z-50 max-h-[64vh] translate-y-full overflow-hidden rounded-t-lg border border-[var(--border-color)] bg-[var(--bg-elevated)] shadow-2xl transition-transform duration-300 lg:hidden"> <div class="flex items-center justify-between border-b border-[var(--border-subtle)] p-4"> <h4 class="font-semibold text-[var(--text-primary)]">目录</h4> <button id="toc-close" class="header-action -mr-1" aria-label="关闭目录"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> <line x1="18" y1="6" x2="6" y2="18"></line> <line x1="6" y1="6" x2="18" y2="18"></line> </svg> </button> </div> <ul class="max-h-[calc(64vh-4rem)] space-y-1 overflow-y-auto p-4 text-sm"> <li> <a href="#第一章-概述" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="第一章-概述" lang="zh-CN"> 第一章 概述 </a> </li><li> <a href="#11-三种数据交换方式" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="11-三种数据交换方式" lang="zh-CN"> 1.1 三种数据交换方式 </a> </li><li> <a href="#12-网络性能指标与四类时延" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="12-网络性能指标与四类时延" lang="zh-CN"> 1.2 网络性能指标与四类时延 </a> </li><li> <a href="#13-网络体系结构与五层模型" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="13-网络体系结构与五层模型" lang="zh-CN"> 1.3 网络体系结构与五层模型 </a> </li><li> <a href="#第二章-物理层" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="第二章-物理层" lang="zh-CN"> 第二章 物理层 </a> </li><li> <a href="#21-物理层的职责与四大特性" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="21-物理层的职责与四大特性" lang="zh-CN"> 2.1 物理层的职责与四大特性 </a> </li><li> <a href="#22-交互方式数字编码与带通调制" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="22-交互方式数字编码与带通调制" lang="zh-CN"> 2.2 交互方式、数字编码与带通调制 </a> </li><li> <a href="#23-信道极限容量奈氏准则与香农公式" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="23-信道极限容量奈氏准则与香农公式" lang="zh-CN"> 2.3 信道极限容量：奈氏准则与香农公式 </a> </li><li> <a href="#24-传输媒体与信道复用技术" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="24-传输媒体与信道复用技术" lang="zh-CN"> 2.4 传输媒体与信道复用技术 </a> </li><li> <a href="#第三章-数据链路层" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="第三章-数据链路层" lang="zh-CN"> 第三章 数据链路层 </a> </li><li> <a href="#31-数据链路层的三个基本问题" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="31-数据链路层的三个基本问题" lang="zh-CN"> 3.1 数据链路层的三个基本问题 </a> </li><li> <a href="#32-点对点协议-ppp" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="32-点对点协议-ppp" lang="zh-CN"> 3.2 点对点协议 PPP </a> </li><li> <a href="#33-广播信道与-csmacd-协议" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="33-广播信道与-csmacd-协议" lang="zh-CN"> 3.3 广播信道与 CSMA/CD 协议 </a> </li><li> <a href="#34-以太网-mac-层交换机与-vlan" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="34-以太网-mac-层交换机与-vlan" lang="zh-CN"> 3.4 以太网 MAC 层、交换机与 VLAN </a> </li><li> <a href="#第四章-网络层" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="第四章-网络层" lang="zh-CN"> 第四章 网络层 </a> </li><li> <a href="#41-网络层的设计思路虚电路-vs-数据报" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="41-网络层的设计思路虚电路-vs-数据报" lang="zh-CN"> 4.1 网络层的设计思路：虚电路 vs 数据报 </a> </li><li> <a href="#42-ipv4-地址演进分类编址-子网划分-无分类编址-cidr" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="42-ipv4-地址演进分类编址-子网划分-无分类编址-cidr" lang="zh-CN"> 4.2 IPv4 地址演进：分类编址 → 子网划分 → 无分类编址 CIDR </a> </li><li> <a href="#43-arp-地址解析协议与跨网段转发过程" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="43-arp-地址解析协议与跨网段转发过程" lang="zh-CN"> 4.3 ARP 地址解析协议与跨网段转发过程 </a> </li><li> <a href="#44-ip-数据报首部格式与分片计算" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="44-ip-数据报首部格式与分片计算" lang="zh-CN"> 4.4 IP 数据报首部格式与分片计算 </a> </li><li> <a href="#45-icmp-协议路由选择协议与-nat" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="45-icmp-协议路由选择协议与-nat" lang="zh-CN"> 4.5 ICMP 协议、路由选择协议与 NAT </a> </li><li> <a href="#第五章-运输层" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="第五章-运输层" lang="zh-CN"> 第五章 运输层 </a> </li><li> <a href="#51-运输层职责端口号与-udptcp-对比" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="51-运输层职责端口号与-udptcp-对比" lang="zh-CN"> 5.1 运输层职责、端口号与 UDP/TCP 对比 </a> </li><li> <a href="#52-可靠传输原理与-tcp-报文段首部" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="52-可靠传输原理与-tcp-报文段首部" lang="zh-CN"> 5.2 可靠传输原理与 TCP 报文段首部 </a> </li><li> <a href="#53-tcp-滑动窗口与流量控制" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="53-tcp-滑动窗口与流量控制" lang="zh-CN"> 5.3 TCP 滑动窗口与流量控制 </a> </li><li> <a href="#54-tcp-拥塞控制四大算法" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="54-tcp-拥塞控制四大算法" lang="zh-CN"> 5.4 TCP 拥塞控制（四大算法） </a> </li><li> <a href="#55-tcp-连接管理三次握手与四次挥手" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="55-tcp-连接管理三次握手与四次挥手" lang="zh-CN"> 5.5 TCP 连接管理：三次握手与四次挥手 </a> </li><li> <a href="#第六章-应用层" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="第六章-应用层" lang="zh-CN"> 第六章 应用层 </a> </li><li> <a href="#61-域名系统-dnsdomain-name-system" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="61-域名系统-dnsdomain-name-system" lang="zh-CN"> 6.1 域名系统 DNS（Domain Name System） </a> </li><li> <a href="#62-万维网http-与-https" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="62-万维网http-与-https" lang="zh-CN"> 6.2 万维网、HTTP 与 HTTPS </a> </li><li> <a href="#63-动态主机配置协议-dhcp" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="63-动态主机配置协议-dhcp" lang="zh-CN"> 6.3 动态主机配置协议 DHCP </a> </li><li> <a href="#64-全书总结在浏览器输入-url-到页面显示的完整五层流转过程" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="64-全书总结在浏览器输入-url-到页面显示的完整五层流转过程" lang="zh-CN"> 6.4 全书总结：在浏览器输入 URL 到页面显示的完整五层流转过程 </a> </li> </ul> </nav>  <nav class="toc hidden lg:block" aria-label="目录"> <div class="reading-toc sticky top-24"> <h4 class="mb-3 pl-2.5 text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">目录</h4> <ul id="desktop-toc-list" class="max-h-[calc(100vh-10rem)] space-y-0.5 overflow-y-auto text-sm"> <li> <a href="#第一章-概述" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="第一章-概述" lang="zh-CN"> 第一章 概述 </a> </li><li> <a href="#11-三种数据交换方式" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="11-三种数据交换方式" lang="zh-CN"> 1.1 三种数据交换方式 </a> </li><li> <a href="#12-网络性能指标与四类时延" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="12-网络性能指标与四类时延" lang="zh-CN"> 1.2 网络性能指标与四类时延 </a> </li><li> <a href="#13-网络体系结构与五层模型" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="13-网络体系结构与五层模型" lang="zh-CN"> 1.3 网络体系结构与五层模型 </a> </li><li> <a href="#第二章-物理层" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="第二章-物理层" lang="zh-CN"> 第二章 物理层 </a> </li><li> <a href="#21-物理层的职责与四大特性" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="21-物理层的职责与四大特性" lang="zh-CN"> 2.1 物理层的职责与四大特性 </a> </li><li> <a href="#22-交互方式数字编码与带通调制" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="22-交互方式数字编码与带通调制" lang="zh-CN"> 2.2 交互方式、数字编码与带通调制 </a> </li><li> <a href="#23-信道极限容量奈氏准则与香农公式" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="23-信道极限容量奈氏准则与香农公式" lang="zh-CN"> 2.3 信道极限容量：奈氏准则与香农公式 </a> </li><li> <a href="#24-传输媒体与信道复用技术" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="24-传输媒体与信道复用技术" lang="zh-CN"> 2.4 传输媒体与信道复用技术 </a> </li><li> <a href="#第三章-数据链路层" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="第三章-数据链路层" lang="zh-CN"> 第三章 数据链路层 </a> </li><li> <a href="#31-数据链路层的三个基本问题" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="31-数据链路层的三个基本问题" lang="zh-CN"> 3.1 数据链路层的三个基本问题 </a> </li><li> <a href="#32-点对点协议-ppp" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="32-点对点协议-ppp" lang="zh-CN"> 3.2 点对点协议 PPP </a> </li><li> <a href="#33-广播信道与-csmacd-协议" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="33-广播信道与-csmacd-协议" lang="zh-CN"> 3.3 广播信道与 CSMA/CD 协议 </a> </li><li> <a href="#34-以太网-mac-层交换机与-vlan" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="34-以太网-mac-层交换机与-vlan" lang="zh-CN"> 3.4 以太网 MAC 层、交换机与 VLAN </a> </li><li> <a href="#第四章-网络层" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="第四章-网络层" lang="zh-CN"> 第四章 网络层 </a> </li><li> <a href="#41-网络层的设计思路虚电路-vs-数据报" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="41-网络层的设计思路虚电路-vs-数据报" lang="zh-CN"> 4.1 网络层的设计思路：虚电路 vs 数据报 </a> </li><li> <a href="#42-ipv4-地址演进分类编址-子网划分-无分类编址-cidr" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="42-ipv4-地址演进分类编址-子网划分-无分类编址-cidr" lang="zh-CN"> 4.2 IPv4 地址演进：分类编址 → 子网划分 → 无分类编址 CIDR </a> </li><li> <a href="#43-arp-地址解析协议与跨网段转发过程" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="43-arp-地址解析协议与跨网段转发过程" lang="zh-CN"> 4.3 ARP 地址解析协议与跨网段转发过程 </a> </li><li> <a href="#44-ip-数据报首部格式与分片计算" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="44-ip-数据报首部格式与分片计算" lang="zh-CN"> 4.4 IP 数据报首部格式与分片计算 </a> </li><li> <a href="#45-icmp-协议路由选择协议与-nat" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="45-icmp-协议路由选择协议与-nat" lang="zh-CN"> 4.5 ICMP 协议、路由选择协议与 NAT </a> </li><li> <a href="#第五章-运输层" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="第五章-运输层" lang="zh-CN"> 第五章 运输层 </a> </li><li> <a href="#51-运输层职责端口号与-udptcp-对比" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="51-运输层职责端口号与-udptcp-对比" lang="zh-CN"> 5.1 运输层职责、端口号与 UDP/TCP 对比 </a> </li><li> <a href="#52-可靠传输原理与-tcp-报文段首部" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="52-可靠传输原理与-tcp-报文段首部" lang="zh-CN"> 5.2 可靠传输原理与 TCP 报文段首部 </a> </li><li> <a href="#53-tcp-滑动窗口与流量控制" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="53-tcp-滑动窗口与流量控制" lang="zh-CN"> 5.3 TCP 滑动窗口与流量控制 </a> </li><li> <a href="#54-tcp-拥塞控制四大算法" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="54-tcp-拥塞控制四大算法" lang="zh-CN"> 5.4 TCP 拥塞控制（四大算法） </a> </li><li> <a href="#55-tcp-连接管理三次握手与四次挥手" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="55-tcp-连接管理三次握手与四次挥手" lang="zh-CN"> 5.5 TCP 连接管理：三次握手与四次挥手 </a> </li><li> <a href="#第六章-应用层" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="第六章-应用层" lang="zh-CN"> 第六章 应用层 </a> </li><li> <a href="#61-域名系统-dnsdomain-name-system" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="61-域名系统-dnsdomain-name-system" lang="zh-CN"> 6.1 域名系统 DNS（Domain Name System） </a> </li><li> <a href="#62-万维网http-与-https" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="62-万维网http-与-https" lang="zh-CN"> 6.2 万维网、HTTP 与 HTTPS </a> </li><li> <a href="#63-动态主机配置协议-dhcp" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="63-动态主机配置协议-dhcp" lang="zh-CN"> 6.3 动态主机配置协议 DHCP </a> </li><li> <a href="#64-全书总结在浏览器输入-url-到页面显示的完整五层流转过程" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="64-全书总结在浏览器输入-url-到页面显示的完整五层流转过程" lang="zh-CN"> 6.4 全书总结：在浏览器输入 URL 到页面显示的完整五层流转过程 </a> </li> </ul> </div> </nav>  </div>  <button id="back-to-top" type="button" class="back-to-top-pill" aria-label="回到顶部" title="回到顶部"> <span id="back-to-top-pct">0%</span> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"> <path d="M18 15l-6-6-6 6"></path> </svg> </button>  <div id="image-lightbox" class="image-lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览"> <img id="image-lightbox-img" src="" alt=""> <p id="image-lightbox-caption" class="image-lightbox__caption"></p> </div> <script>
+    (function () {
+      // TOC Mobile Drawer & Scroll Spy
+      const tocToggle = document.getElementById('toc-toggle');
+      const tocMobile = document.getElementById('toc-mobile');
+      const tocClose = document.getElementById('toc-close');
+      const tocBackdrop = document.getElementById('toc-mobile-backdrop');
+      let isOpen = false;
+
+      function openMobileToc() {
+        if (isOpen) return;
+        isOpen = true;
+        if (tocMobile) tocMobile.classList.remove('translate-y-full');
+        if (tocBackdrop) tocBackdrop.classList.remove('hidden');
+        if (tocToggle) tocToggle.classList.add('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeMobileToc() {
+        if (!isOpen) return;
+        isOpen = false;
+        if (tocMobile) tocMobile.classList.add('translate-y-full');
+        if (tocBackdrop) tocBackdrop.classList.add('hidden');
+        if (tocToggle) tocToggle.classList.remove('hidden');
+        document.body.style.overflow = '';
+      }
+
+      if (tocToggle) tocToggle.addEventListener('click', openMobileToc);
+      if (tocClose) tocClose.addEventListener('click', closeMobileToc);
+      if (tocBackdrop) tocBackdrop.addEventListener('click', closeMobileToc);
+
+      document.querySelectorAll('.toc-link-mobile').forEach(link => {
+        link.addEventListener('click', () => setTimeout(closeMobileToc, 100));
+      });
+
+      const tocLinks = document.querySelectorAll('.toc-link');
+      if (tocLinks.length > 0) {
+        const headingIds = Array.from(tocLinks)
+          .map(link => link.getAttribute('data-heading'))
+          .filter(Boolean);
+        const headingElements = headingIds.map(id => document.getElementById(id)).filter(Boolean);
+
+        function updateActiveLink() {
+          if (!headingElements.length) return;
+          let activeId = headingIds[0];
+          for (let i = 0; i < headingElements.length; i++) {
+            const rect = headingElements[i].getBoundingClientRect();
+            if (rect.top <= window.innerHeight * 0.28) {
+              activeId = headingElements[i].id;
+            }
+          }
+          const tocListEl = document.getElementById('desktop-toc-list');
+          tocLinks.forEach(link => {
+            if (link.getAttribute('data-heading') === activeId) {
+              const wasActive = link.classList.contains('toc-active');
+              link.classList.add('toc-active');
+              if (!wasActive && tocListEl) {
+                const linkTop = link.offsetTop;
+                const listHeight = tocListEl.clientHeight;
+                tocListEl.scrollTo({
+                  top: Math.max(0, linkTop - listHeight / 2 + 24),
+                  behavior: 'smooth',
+                });
+              }
+            } else {
+              link.classList.remove('toc-active');
+            }
+          });
+        }
+
+        let ticking = false;
+        const progressBar = document.getElementById('reading-progress');
+        const backToTopBtn = document.getElementById('back-to-top');
+        const backToTopPct = document.getElementById('back-to-top-pct');
+
+        function updateProgress() {
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+          if (progressBar) progressBar.style.width = pct + '%';
+          if (backToTopPct) backToTopPct.textContent = Math.round(pct) + '%';
+          if (backToTopBtn) {
+            backToTopBtn.classList.toggle('is-visible', window.scrollY > 360);
+          }
+        }
+        if (backToTopBtn) {
+          backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              requestAnimationFrame(() => {
+                updateActiveLink();
+                updateProgress();
+                ticking = false;
+              });
+              ticking = true;
+            }
+          },
+          { passive: true }
+        );
+        updateActiveLink();
+        updateProgress();
+      }
+
+      // Heading Anchor Copy Link
+      document.querySelectorAll('.prose .heading-anchor').forEach(anchor => {
+        anchor.addEventListener('click', async e => {
+          e.preventDefault();
+          const href = anchor.getAttribute('href') || '';
+          const fullUrl = window.location.origin + window.location.pathname + href;
+          history.replaceState(null, '', href);
+          try {
+            await navigator.clipboard.writeText(fullUrl);
+            anchor.classList.add('copied');
+            anchor.textContent = '已复制';
+            setTimeout(() => {
+              anchor.classList.remove('copied');
+              anchor.textContent = '#';
+            }, 1500);
+          } catch (_) {}
+        });
+      });
+
+      // Image Lightbox Zoom
+      const lightbox = document.getElementById('image-lightbox');
+      const lightboxImg = document.getElementById('image-lightbox-img');
+      const lightboxCaption = document.getElementById('image-lightbox-caption');
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.prose img, .post-header-diagram img').forEach(img => {
+        img.addEventListener('click', () => {
+          if (!lightbox || !lightboxImg) return;
+          lightboxImg.src = img.getAttribute('src') || '';
+          lightboxImg.alt = img.getAttribute('alt') || '';
+          if (lightboxCaption) {
+            lightboxCaption.textContent = img.getAttribute('alt') || '';
+          }
+          lightbox.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        });
+      });
+
+      if (lightbox) {
+        lightbox.addEventListener('click', closeLightbox);
+      }
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && lightbox && lightbox.classList.contains('is-open')) {
+          closeLightbox();
+        }
+      });
+
+      // Lazy Load Giscus Comments
+      const giscusContainer = document.getElementById('giscus-container');
+      if (giscusContainer) {
+        const loadGiscus = () => {
+          if (giscusContainer.dataset.loaded) return;
+          giscusContainer.dataset.loaded = 'true';
+          const isDark = document.documentElement.classList.contains('dark');
+          const s = document.createElement('script');
+          s.src = 'https://giscus.app/client.js';
+          s.setAttribute('data-repo', 'VVVVVenxo/VVVVVenxo.github.io');
+          s.setAttribute('data-repo-id', 'R_kgDOQ5Bk1Q');
+          s.setAttribute('data-category', 'Announcements');
+          s.setAttribute('data-category-id', 'DIC_kwDOQ5Bk1c4DJO_-');
+          s.setAttribute('data-mapping', 'pathname');
+          s.setAttribute('data-strict', '0');
+          s.setAttribute('data-reactions-enabled', '1');
+          s.setAttribute('data-emit-metadata', '0');
+          s.setAttribute('data-input-position', 'top');
+          s.setAttribute('data-theme', isDark ? 'dark_dimmed' : 'light');
+          s.setAttribute('data-lang', 'zh-CN');
+          s.crossOrigin = 'anonymous';
+          s.async = true;
+          giscusContainer.appendChild(s);
+        };
+
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            entries => {
+              if (entries.some(e => e.isIntersecting)) {
+                loadGiscus();
+                io.disconnect();
+              }
+            },
+            { rootMargin: '300px' }
+          );
+          io.observe(giscusContainer);
+        } else {
+          loadGiscus();
+        }
+      }
+    })();
+  </script>  </main> <footer class="site-footer border-t border-[var(--border-color)]"> <div class="container py-8"> <div class="flex flex-col items-center justify-between gap-4 md:flex-row"> <div class="flex items-center gap-3"> <a href="https://github.com/VVVVVenxo" target="_blank" rel="noopener noreferrer" class="rounded p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent)]" aria-label="GitHub" title="GitHub"> <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"> <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"></path> </svg> </a> <a href="mailto:1263147353@qq.com" class="rounded p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent)]" aria-label="Email" title="Email"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="4" width="20" height="16" rx="2"></rect> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path> </svg> </a> <a href="/atom.xml" class="rounded p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent)]" aria-label="RSS 订阅" title="RSS 订阅"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M4 11a9 9 0 0 1 9 9"></path> <path d="M4 4a16 16 0 0 1 16 16"></path> <circle cx="5" cy="19" r="1"></circle> </svg> </a> </div> <p class="text-[0.8125rem] text-[var(--text-tertiary)]">
+© 2024 - 2026 VVVVVenxo
+</p> </div> </div> </footer> <!-- Flat Search Modal --> <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/45 px-4 pt-[10vh] backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="全站搜索"> <div class="w-full max-w-2xl overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-elevated)] shadow-2xl"> <div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3"> <svg class="shrink-0 text-[var(--text-tertiary)]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> <circle cx="11" cy="11" r="8"></circle> <line x1="21" y1="21" x2="16.65" y2="16.65"></line> </svg> <input id="search-input" type="search" placeholder="搜索文章标题、关键词、技术栈（支持 C++ / Unity / 渲染 / 网络...）" class="w-full bg-transparent text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none" autocomplete="off"> <button id="search-close" type="button" class="rounded border border-[var(--border-color)] px-2 py-0.5 text-[0.8125rem] text-[var(--text-tertiary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
+Esc
+</button> </div> <div id="search-results" class="max-h-[62vh] overflow-y-auto divide-y divide-[var(--border-subtle)] px-4 py-2 text-sm"> <p class="py-6 text-center text-[var(--text-tertiary)]">输入关键词开始检索全部文章…</p> </div> </div> </div> <script>
+      (function () {
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+          themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            const giscusFrame = document.querySelector('iframe.giscus-frame');
+            if (giscusFrame && giscusFrame.contentWindow) {
+              giscusFrame.contentWindow.postMessage(
+                { giscus: { setConfig: { theme: isDark ? 'dark_dimmed' : 'light' } } },
+                'https://giscus.app'
+              );
+            }
+          });
+        }
+
+        // Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', () => {
+            const hidden = mobileMenu.classList.toggle('hidden');
+            mobileBtn.setAttribute('aria-expanded', String(!hidden));
+          });
+        }
+
+        // Code Copy Buttons
+        document.addEventListener('click', async e => {
+          const btn = e.target.closest('.copy-button');
+          if (!btn) return;
+          const wrapper = btn.closest('.code-block-wrapper');
+          const codeEl = wrapper ? wrapper.querySelector('pre code') : null;
+          if (!codeEl) return;
+          try {
+            await navigator.clipboard.writeText(codeEl.innerText);
+            const copyIcon = btn.querySelector('.copy-icon');
+            const checkIcon = btn.querySelector('.check-icon');
+            btn.classList.add('copied');
+            if (copyIcon) copyIcon.classList.add('hidden');
+            if (checkIcon) checkIcon.classList.remove('hidden');
+            setTimeout(() => {
+              btn.classList.remove('copied');
+              if (copyIcon) copyIcon.classList.remove('hidden');
+              if (checkIcon) checkIcon.classList.add('hidden');
+            }, 1800);
+          } catch (_) {}
+        });
+
+        // Search Modal
+        const searchBtn = document.getElementById('search-btn');
+        const searchModal = document.getElementById('search-modal');
+        const searchInput = document.getElementById('search-input');
+        const searchClose = document.getElementById('search-close');
+        const searchResults = document.getElementById('search-results');
+        let searchIndex = null;
+
+        async function ensureSearchIndex() {
+          if (searchIndex) return searchIndex;
+          try {
+            const res = await fetch('/search.json');
+            searchIndex = await res.json();
+          } catch (_) {
+            searchIndex = [];
+          }
+          return searchIndex;
+        }
+
+        function openSearch() {
+          if (!searchModal) return;
+          searchModal.classList.remove('hidden');
+          searchModal.classList.add('flex');
+          document.body.style.overflow = 'hidden';
+          ensureSearchIndex();
+          setTimeout(() => searchInput && searchInput.focus(), 30);
+        }
+
+        function closeSearch() {
+          if (!searchModal) return;
+          searchModal.classList.add('hidden');
+          searchModal.classList.remove('flex');
+          document.body.style.overflow = '';
+        }
+
+        if (searchBtn) searchBtn.addEventListener('click', openSearch);
+        if (searchClose) searchClose.addEventListener('click', closeSearch);
+        if (searchModal) {
+          searchModal.addEventListener('click', e => {
+            if (e.target === searchModal) closeSearch();
+          });
+        }
+
+        window.addEventListener('keydown', e => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (searchModal && searchModal.classList.contains('hidden')) openSearch();
+            else closeSearch();
+          } else if (e.key === 'Escape' && searchModal && !searchModal.classList.contains('hidden')) {
+            closeSearch();
+          }
+        });
+
+        function escapeHtml(s) {
+          return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        }
+
+        if (searchInput && searchResults) {
+          searchInput.addEventListener('input', async () => {
+            const q = searchInput.value.trim().toLowerCase();
+            if (!q) {
+              searchResults.innerHTML = '<p class="py-6 text-center text-[var(--text-tertiary)]">输入关键词开始检索全部文章…</p>';
+              return;
+            }
+            const data = await ensureSearchIndex();
+            const matched = data.filter(item => {
+              const title = (item.title || '').toLowerCase();
+              const content = (item.content || '').toLowerCase();
+              const tags = (item.tags || []).join(' ').toLowerCase();
+              const cats = (item.categories || []).join(' ').toLowerCase();
+              return title.includes(q) || tags.includes(q) || cats.includes(q) || content.includes(q);
+            });
+
+            if (!matched.length) {
+              searchResults.innerHTML = '<p class="py-6 text-center text-[var(--text-tertiary)]">没有找到匹配的文章</p>';
+              return;
+            }
+
+            searchResults.innerHTML = matched
+              .slice(0, 15)
+              .map(item => {
+                const rawText = item.content || '';
+                const idx = rawText.toLowerCase().indexOf(q);
+                let snippet = rawText.slice(0, 110);
+                if (idx > 30) {
+                  snippet = '…' + rawText.slice(idx - 25, idx + 85) + '…';
+                }
+                return `
+                  <a href="${item.url}" class="block py-3.5 transition-colors hover:text-[var(--accent)]">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <span class="font-semibold text-[var(--text-primary)]">${escapeHtml(item.title)}</span>
+                      <span class="shrink-0 text-[0.8125rem] text-[var(--text-tertiary)]">${escapeHtml(item.date || '')}</span>
+                    </div>
+                    <p class="mt-1 line-clamp-2 text-[0.8125rem] leading-relaxed text-[var(--text-secondary)]">${escapeHtml(snippet)}</p>
+                  </a>
+                `;
+              })
+              .join('');
+          });
+        }
+      })();
+    </script> </body> </html>
