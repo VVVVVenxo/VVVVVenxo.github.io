@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 4-1：Unity 事件强引用泄漏链路与工程防泄漏规范</text>
+
+  <!-- 上半部：泄漏引用链 -->
+  <rect x="28" y="52" width="804" height="128" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="74" font-size="13" font-weight="700" fill="#C47743">1. 为什么 Destroy(view.gameObject) 后 View 依然发生内存泄漏？</text>
+
+  <g font-size="12" text-anchor="middle">
+    <rect x="44" y="92" width="166" height="68" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="127" y="114" fill="#287B73" font-weight="700">GC Root (静态单例)</text>
+    <text x="127" y="133" fill="#17343B" font-family="Consolas, monospace">EventBus / Model</text>
+    <text x="127" y="150" fill="#61747A" font-size="11">生命周期贯穿全局</text>
+
+    <line x1="210" y1="126" x2="246" y2="126" stroke="#C47743" stroke-width="1.8"/>
+    <polygon points="243,122 243,130 250,126" fill="#C47743"/>
+
+    <rect x="250" y="92" width="176" height="68" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="338" y="114" fill="#C47743" font-weight="700">event Action 委托</text>
+    <text x="338" y="133" fill="#17343B" font-family="Consolas, monospace">_target = viewObj</text>
+    <text x="338" y="150" fill="#C47743" font-size="11">强引用持有订阅者！</text>
+
+    <line x1="426" y1="126" x2="462" y2="126" stroke="#C47743" stroke-width="1.8"/>
+    <polygon points="459,122 459,130 466,126" fill="#C47743"/>
+
+    <rect x="466" y="92" width="176" height="68" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="554" y="114" fill="#C47743" font-weight="700">已 Destroy 的 View</text>
+    <text x="554" y="133" fill="#17343B">C++ 底层已销毁</text>
+    <text x="554" y="150" fill="#C47743" font-size="11">C# 壳与成员无法 GC</text>
+
+    <line x1="642" y1="126" x2="674" y2="126" stroke="#C47743" stroke-width="1.8"/>
+    <polygon points="671,122 671,130 678,126" fill="#C47743"/>
+
+    <rect x="678" y="92" width="138" height="68" rx="4" fill="#FAFBF8" stroke="#C47743" stroke-width="1.2"/>
+    <text x="747" y="114" fill="#C47743" font-weight="700">双重后果</text>
+    <text x="747" y="133" fill="#17343B" font-size="11">1. 托管内存持续泄漏</text>
+    <text x="747" y="150" fill="#17343B" font-size="11">2. 下次触发报 MissingRef</text>
+  </g>
+
+  <!-- 下半部：避坑与最佳实践 -->
+  <rect x="28" y="194" width="394" height="146" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="216" font-size="13" font-weight="700" fill="#C47743">2. 两大高频反注册踩坑</text>
+  <g font-size="12" fill="#17343B">
+    <text x="44" y="238">• <tspan font-weight="700">匿名 Lambda 无法直接 -=</tspan>：</text>
+    <text x="54" y="256" font-family="Consolas, monospace">evt += () =&gt; Foo(); evt -= () =&gt; Foo(); // 无效！</text>
+    <text x="54" y="274" fill="#61747A">两次写法生成了两个不同委托实例，必须保存为字段再 -=</text>
+    <text x="44" y="296">• <tspan font-weight="700">UnityEvent vs C# event</tspan>：</text>
+    <text x="54" y="314">Inspector 拖拽绑定用 UnityEvent；高频逻辑一律用 C# event</text>
+    <text x="54" y="330" fill="#61747A">（UnityEvent 持久化回调存在额外分配与调用开销）</text>
+  </g>
+
+  <rect x="438" y="194" width="394" height="146" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="454" y="216" font-size="13" font-weight="700" fill="#287B73">3. 工程防泄漏四条铁律</text>
+  <g font-size="12" fill="#17343B">
+    <text x="454" y="238">1. <tspan font-weight="700">对称注册</tspan>：OnEnable += 配 OnDisable -=，</text>
+    <text x="468" y="256">或 Awake/Start += 配 OnDestroy -=（对象池必用前者）</text>
+    <text x="454" y="276">2. <tspan font-weight="700">切场兜底</tspan>：长生命周期单例在切场景时提供 ClearAll()</text>
+    <text x="454" y="296">3. <tspan font-weight="700">统一托管</tspan>：UI 基类用事件句柄列表在 OnDestroy 一键解绑</text>
+    <text x="454" y="316" fill="#287B73" font-weight="700">4. 跨 Lua 绑定：关闭界面时必把 C# 委托置空或 -= 释放桥接</text>
+  </g>
+</svg>
