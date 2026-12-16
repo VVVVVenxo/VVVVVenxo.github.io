@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 3-1：MulticastDelegate 内部结构与 event 访问器封装原理</text>
+
+  <!-- 左栏：MulticastDelegate 内存模型 -->
+  <rect x="28" y="54" width="400" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="228" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#287B73">1. MulticastDelegate 底层三核心字段</text>
+
+  <g font-size="12">
+    <rect x="44" y="92" width="368" height="102" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="56" y="112" fill="#287B73" font-weight="700">单个委托对象内部（继承自 MulticastDelegate）：</text>
+    <text x="56" y="132" fill="#17343B">• <tspan font-family="Consolas, monospace" font-weight="700">_target</tspan>：实例方法的对象引用（静态方法为 null）</text>
+    <text x="56" y="152" fill="#17343B">• <tspan font-family="Consolas, monospace" font-weight="700">_methodPtr</tspan>：指向目标方法机器码的函数指针</text>
+    <text x="56" y="172" fill="#17343B">• <tspan font-family="Consolas, monospace" font-weight="700">_invocationList</tspan>：多播时指向 <tspan font-family="Consolas, monospace">Delegate[]</tspan> 数组</text>
+    <text x="56" y="188" fill="#61747A">  按顺序逐个调用；若有返回值，只返回最后一个回调结果</text>
+
+    <rect x="44" y="206" width="368" height="118" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="56" y="226" fill="#C47743" font-weight="700">委托是不可变对象（Immutable）带来的两个坑：</text>
+    <text x="56" y="246" fill="#17343B">1. <tspan font-weight="700">+= / -= 会触发数组重新分配</tspan>：调用 <tspan font-family="Consolas, monospace">Delegate.Combine</tspan></text>
+    <text x="70" y="264" fill="#17343B">每次增删监听都 new 新数组并拷贝，热路径忌高频 +=/-=</text>
+    <text x="56" y="284" fill="#17343B">2. <tspan font-weight="700">异常阻断链条</tspan>：多播中第 1 个监听抛异常会中断后续</text>
+    <text x="70" y="302" fill="#61747A">关键总线需用 GetInvocationList() 逐个 try-catch 隔离</text>
+  </g>
+
+  <!-- 右栏：event 编译器展开 -->
+  <rect x="444" y="54" width="388" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="638" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">2. event 关键字的编译器底层展开</text>
+
+  <g font-size="12">
+    <rect x="460" y="92" width="356" height="44" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="472" y="110" fill="#287B73" font-weight="700">源码写法：</text>
+    <text x="472" y="128" fill="#17343B" font-family="Consolas, monospace">public event Action OnDamage;</text>
+
+    <line x1="638" y1="136" x2="638" y2="150" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="634,147 642,147 638,153" fill="#287B73"/>
+
+    <rect x="460" y="153" width="356" height="108" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="472" y="173" fill="#287B73" font-weight="700">编译器实际自动生成三部分（类似属性封装）：</text>
+    <text x="472" y="193" fill="#17343B">1. <tspan font-family="Consolas, monospace">private Action OnDamage;</tspan>（私有底层委托字段）</text>
+    <text x="472" y="213" fill="#17343B">2. <tspan font-family="Consolas, monospace">public add_OnDamage</tspan>（原子 CAS 线程安全合并）</text>
+    <text x="472" y="233" fill="#17343B">3. <tspan font-family="Consolas, monospace">public remove_OnDamage</tspan>（原子 CAS 线程安全移除）</text>
+    <text x="472" y="252" fill="#61747A">注：外部完全接触不到私有字段本身</text>
+
+    <rect x="460" y="272" width="356" height="52" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="472" y="292" fill="#C47743" font-weight="700">安全边界：外部仅允许 += / -=</text>
+    <text x="472" y="311" fill="#17343B">禁止外部 <tspan font-family="Consolas, monospace">OnDamage = null</tspan> 清空监听或伪造 <tspan font-family="Consolas, monospace">Invoke()</tspan></text>
+  </g>
+</svg>

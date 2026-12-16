@@ -1,0 +1,534 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="Astro v5.18.2"><title>GC 原理与优化 | VVVVVenxo 的博客</title><meta name="description" content="系统剖析 Unity 托管堆与 Boehm-Demers-Weiser 非分代非压缩 GC 的底层机制与内存碎片成因、Incremental GC 增量时间片拆分与写屏障代价、装箱/闭包/Unity API/Lua 跨语言交互四大高频分配陷阱，以及零 GC 编码规范与 Profiler 排查闭环。"><meta name="keywords" content="VVVVVenxo, 游戏客户端开发, Unity, C++, C#, 图形学, 实时渲染, 网络同步, 算法, AI Agent"><meta name="author" content="VVVVVenxo"><meta name="theme-color" content="#f3f6f3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161f1c" media="(prefers-color-scheme: dark)"><link rel="canonical" href="https://vvvvvenxo.github.io/2026/07/28/%E3%80%90Unity%E3%80%91GC%E5%8E%9F%E7%90%86%E4%B8%8E%E4%BC%98%E5%8C%96/"><link rel="icon" href="/img/cat.ico"><link rel="alternate" type="application/rss+xml" title="VVVVVenxo 的博客" href="/atom.xml"><meta property="og:type" content="article"><meta property="og:url" content="https://vvvvvenxo.github.io/2026/07/28/%E3%80%90Unity%E3%80%91GC%E5%8E%9F%E7%90%86%E4%B8%8E%E4%BC%98%E5%8C%96/"><meta property="og:title" content="GC 原理与优化 | VVVVVenxo 的博客"><meta property="og:description" content="系统剖析 Unity 托管堆与 Boehm-Demers-Weiser 非分代非压缩 GC 的底层机制与内存碎片成因、Incremental GC 增量时间片拆分与写屏障代价、装箱/闭包/Unity API/Lua 跨语言交互四大高频分配陷阱，以及零 GC 编码规范与 Profiler 排查闭环。"><meta property="og:image" content="https://vvvvvenxo.github.io/img/covers/gen/Unity-GC%E5%8E%9F%E7%90%86%E4%B8%8E%E4%BC%98%E5%8C%96.png"><script>
+      (function () {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.BT6g5jD1.css"></head> <body> <header class="site-header sticky top-0 z-40 w-full border-b border-[var(--border-color)]"> <div class="container flex h-16 items-center justify-between"> <a href="/" aria-label="VVVVVenxo 的博客，返回首页" class="brand-link text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"> <img src="/img/cat.ico" alt="" class="brand-mark" width="30" height="30"> <span class="brand-name">VVVVVenxo</span> <span class="brand-caption">游戏客户端工程手记</span> </a> <nav class="hidden items-center gap-1 md:flex" aria-label="主导航"> <a href="/" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 首页 </a><a href="/blog" aria-current="page" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--accent)]"> 博客 </a><a href="/categories" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 分类 </a><a href="/tags" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 标签 </a><a href="/about" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 关于 </a> </nav> <div class="flex items-center gap-1.5"> <button id="search-btn" type="button" class="header-action" aria-label="搜索 (Ctrl+K)" title="搜索 (Ctrl+K)"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="11" cy="11" r="8"></circle> <line x1="21" y1="21" x2="16.65" y2="16.65"></line> </svg> </button> <button id="theme-toggle" type="button" class="header-action" aria-label="切换主题" title="切换明暗主题"> <svg class="sun-icon hidden dark:block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="5"></circle> <line x1="12" y1="1" x2="12" y2="3"></line> <line x1="12" y1="21" x2="12" y2="23"></line> <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line> <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line> <line x1="1" y1="12" x2="3" y2="12"></line> <line x1="21" y1="12" x2="23" y2="12"></line> <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line> <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line> </svg> <svg class="moon-icon block dark:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" class="header-action flex md:!hidden" aria-label="菜单" aria-controls="mobile-menu" aria-expanded="false"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <line x1="3" y1="6" x2="21" y2="6"></line> <line x1="3" y1="12" x2="21" y2="12"></line> <line x1="3" y1="18" x2="21" y2="18"></line> </svg> </button> </div> </div> <div id="mobile-menu" class="hidden border-t border-[var(--border-subtle)] md:hidden"> <nav class="container py-3" aria-label="移动导航"> <div class="bg-[var(--bg-surface)]"> <a href="/" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 首页 </a><a href="/blog" aria-current="page" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors bg-[var(--bg-muted)] text-[var(--accent)]"> 博客 </a><a href="/categories" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 分类 </a><a href="/tags" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 标签 </a><a href="/about" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 关于 </a> </div> </nav> </div> </header> <main class="flex-1">  <div id="reading-progress" class="reading-progress-bar" aria-hidden="true"></div> <div class="post-reading-shell container-wide flex py-10 md:py-14"> <article class="min-w-0 flex-1"> <header class="post-reading-header mb-10 border-b border-[var(--border-color)] pb-8"> <div class="post-header-grid"> <div> <h1 lang="zh-CN" class="text-3xl font-bold tracking-tight text-balance text-[var(--text-primary)] md:text-4xl"> GC 原理与优化 </h1> <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8125rem] text-[var(--text-tertiary)]"> <a href="/categories/Unity/" class="font-semibold text-[var(--accent)] hover:underline"> Unity </a> <span>·</span> <time datetime="2026-07-28">2026年07月28日</time> <span>·</span> <span>12 分钟阅读</span> <span>·</span> <span>约 3,908 字</span> </div> <div class="post-entry-tags mt-3"> <a href="/tags/Unity/">
+# Unity </a><a href="/tags/GC/">
+# GC </a><a href="/tags/BoehmGC/">
+# BoehmGC </a><a href="/tags/%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96/">
+# 性能优化 </a><a href="/tags/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86/">
+# 内存管理 </a><a href="/tags/CSharp/">
+# CSharp </a> </div> </div> <div class="post-header-diagram"> <img src="/img/covers/gen/Unity-GC原理与优化-thumb.svg" alt="GC 原理与优化" loading="eager" fetchpriority="high"> </div> </div> </header> <div class="prose max-w-none" lang="zh-CN"><p>本文系统梳理 Unity 客户端开发中垃圾回收（GC）的底层原理与工程优化方法，共分为四个章节：<strong>Unity 托管堆与 Boehm GC 非分代非压缩机制及碎片成因</strong>、<strong>增量式 GC（Incremental GC）时间片拆分与写屏障代价</strong>、<strong>高频托管堆分配陷阱全解析（含装箱、闭包、Unity API 与 Lua 交互）</strong>、<strong>零 GC 编码规范、对象池与 Profiler 排查闭环</strong>。</p>
+<hr>
+<h2 id="第-1-章unity-托管堆与-boehm-gc-底层原理">第 1 章：Unity 托管堆与 Boehm GC 底层原理<a class="heading-anchor" href="#第-1-章unity-托管堆与-boehm-gc-底层原理" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="11-unity-运行时的内存边界">1.1 Unity 运行时的内存边界<a class="heading-anchor" href="#11-unity-运行时的内存边界" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>在排查内存与卡顿前，先厘清 Unity 进程内三块相互独立的内存领地，避免把不同来源的回收混为一谈：</p>
+<ol>
+<li><strong>Native 内存（C++ 引擎层）</strong>：纹理、网格、Shader、AudioClip、AssetBundle 底层数据全部位于 C++ Native 堆，由引擎引用计数与显式卸载接口（如 <code>Resources.UnloadAsset</code>、<code>AssetBundle.Unload</code>、<code>Resources.UnloadUnusedAssets</code>）管理，<strong>不由 C# GC 回收</strong>。需要注意：<code>Resources.UnloadUnusedAssets()</code> 属于异步遍历资源依赖图并卸载无引用 Native 资产的操作，它在内部会顺带触发一次托管堆 <code>GC.Collect()</code> 以释放 C# 壳对象（Wrapper）的引用。</li>
+<li><strong>Managed 托管堆（C# 脚本层）</strong>：无论是开发期的 <strong>Mono</strong> 还是发包后的 <strong>IL2CPP</strong>，Unity 当前默认使用的托管堆垃圾回收器都是定制版的 <strong>Boehm-Demers-Weiser GC（简称 Boehm GC / BDWGC）</strong>，而非标准 .NET 的分代压缩 GC。</li>
+<li><strong>Lua 虚拟机堆（若接入 xLua / ToLua）</strong>：Lua 拥有自己独立的增量式标记-清除 GC（通过 <code>collectgarbage</code> 控制），与 C# 托管堆互相独立，但在跨语言桥接层会产生额外的临时对象分配。</li>
+</ol>
+<hr>
+<h3 id="12-boehm-gc-的三大特征与碎片化高水位成因">1.2 Boehm GC 的三大特征与碎片化高水位成因<a class="heading-anchor" href="#12-boehm-gc-的三大特征与碎片化高水位成因" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>Boehm GC 采用经典的<strong>标记-清除（Mark-Sweep）</strong>算法：从所有根引用（线程栈局部变量、静态字段、GCHandle、引擎持有引用）出发遍历对象引用图，标记所有可达对象，随后将未标记的内存块放回空闲链表。但它的三个底层特征决定了 Unity 托管堆极易出现碎片与卡顿：</p>
+<p><img width="860" height="360" src="/img/posts/gc-ch1-boehm-fragmentation.svg" alt="Unity Boehm 非分代非压缩 GC 内存碎片与高水位扩容" loading="lazy" decoding="async"></p>
+<ol>
+<li><strong>非压缩（Non-Compacting）导致内存碎片</strong>：
+Boehm GC 回收后<strong>不会移动存活对象去整理内存</strong>。假设托管堆里交替分配了一批长生命周期配置对象和短生命周期临时对象，回收后留下的是一串离散的小空闲块。此时只要新申请一个稍微大一点的连续数组，哪怕总空闲内存远大于需求，因为找不到足够大的连续空洞，Boehm 也只能向操作系统申请新的堆内存块。</li>
+<li><strong>托管堆高水位只涨不跌（High-Water Mark）</strong>：
+出于性能考虑，Unity 托管堆在向操作系统扩容后，通常不会轻易把空闲堆块归还给 OS。因此战斗或加载瞬间只要出现一次 20MB 的峰值瞬时分配，就会把托管堆水位永久抬高 20MB，持续推高真机 OOM（Out Of Memory）风险。</li>
+<li><strong>非分代（Non-Generational）与保守式（Conservative）扫描</strong>：<ul>
+<li>标准 .NET CLR / SGen GC 将对象分为 Gen0 / Gen1 / Gen2 三代，绝大多数短命对象在 Gen0 毫秒级扫完并压缩整理；而 Unity 的 Boehm GC <strong>不分代</strong>，每次完整回收都要遍历整个托管堆里的存活引用图。场景中常驻的托管对象越多（例如庞大的配置表对象树），单次 GC 暂停时间就越长。</li>
+<li><strong>保守式</strong>意味着扫描线程栈和寄存器时，Boehm 无法 100% 区分某个 64 位整数到底是普通数字还是指向托管堆的指针，只能保守地当成有效引用保留，极端情况下会造成少量假存活（False Retention）。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="第-2-章增量式-gcincremental-gc与帧时间片调度">第 2 章：增量式 GC（Incremental GC）与帧时间片调度<a class="heading-anchor" href="#第-2-章增量式-gcincremental-gc与帧时间片调度" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="21-从-stop-the-world-到多帧时间片拆分">2.1 从 Stop-The-World 到多帧时间片拆分<a class="heading-anchor" href="#21-从-stop-the-world-到多帧时间片拆分" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>在未开启增量式 GC 的传统模式下，一旦托管堆剩余空间不足以完成本次分配，GC 会立刻触发 <strong>Stop-The-World（STW）</strong>：冻结所有托管线程，一口气完成“根扫描 → 全图标记 → 清除”。对于一个托管堆 100MB 以上的中重度手游，单次 STW 往往耗时 20～50ms，在 60 FPS（单帧预算 16.6ms）下会直接造成肉眼可见的掉帧顿挫。</p>
+<p>Unity 2019 起引入了 <strong>Incremental GC（增量式垃圾回收）</strong>，在 <code>Player Settings → Configuration → Use Incremental GC</code> 中开启，核心思路是<strong>把原本集中在一帧里的标记工作，切分成若干个 2～3ms 的时间片摊到连续多帧中执行</strong>：</p>
+<p><img width="860" height="360" src="/img/posts/gc-ch2-incremental-timeslice.svg" alt="传统 STW 卡顿 vs 增量式 GC 时间片拆分" loading="lazy" decoding="async"></p>
+<ul>
+<li><strong>三色标记法（Tri-Color Marking）</strong>：<ul>
+<li><strong>白色</strong>：尚未访问的对象（本轮标记结束仍为白色则判定为垃圾并回收）；</li>
+<li><strong>灰色</strong>：自身已确认存活，但其字段指向的子对象尚未全部扫描；</li>
+<li><strong>黑色</strong>：自身和全部直接子引用都已扫描完成。
+每帧执行到时间片上限（由 <code>GarbageCollector.incrementalTimeSliceNanoseconds</code> 控制，默认约 3ms）时，GC 暂停消费灰色队列，把控制权还给游戏主循环，下一帧接着从剩下的灰色节点继续标。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h3 id="22-写屏障write-barrier代价与工程调度策略">2.2 写屏障（Write Barrier）代价与工程调度策略<a class="heading-anchor" href="#22-写屏障write-barrier代价与工程调度策略" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>增量式 GC 并非没有代价，在工程落地时必须清楚它的两个边界：</p>
+<ol>
+<li><strong>写屏障（Write Barrier）的运行时开销</strong>：
+在多帧分片标记期间，游戏业务逻辑仍在不停修改对象之间的引用关系。如果一个已经标黑的对象新指向了一个白色对象，而原本指向该白色对象的灰色路径被断开，这个存活对象就会被误回收。为保证正确性，编译器会在每次托管引用赋值处插入一小段 <strong>Write Barrier</strong> 代码，记录发生变更的引用并在后续重新检查。因此<strong>开启 Incremental GC 后，完成一整轮回收的累计 CPU 总耗时略高于 STW，且每帧普通引用赋值有轻微开销</strong>——它是典型的“用少量平均 CPU 换取帧率平滑、消灭单帧长毛刺”。</li>
+<li><strong>退化回 STW 的风险</strong>：
+如果业务代码每帧产生大量 <code>GC.Alloc</code>（例如每秒几 MB），导致增量标记还没跑完，可用托管堆就已经被新分配吃光，Boehm GC 会被迫立刻中断增量模式、<strong>退化为完整的同步 STW 回收</strong>。因此增量式 GC 只是“减震器”，不能替代零 GC 编码治理。</li>
+</ol>
+<ul>
+<li><strong>项目级 GC 时机编排</strong>：<ul>
+<li><strong>日常常态</strong>：开启 Incremental GC，并根据项目单帧预算微调 <code>incrementalTimeSliceNanoseconds</code>（如 60 帧动作游戏设为 2～3ms）。</li>
+<li><strong>核心战斗 / 演出期</strong>：可在极端敏感的场景短暂将 <code>GarbageCollector.GCMode</code> 切为 <code>Manual</code> 或 <code>Disabled</code> 避免意外卡顿，但必须严格监控堆增长并在安全节点恢复。</li>
+<li><strong>切场景 Loading 窗口</strong>：在遮罩完全盖住画面、玩家对 50ms 停顿无感知的瞬间，主动执行一次 <code>Resources.UnloadUnusedAssets()</code> + <code>GC.Collect()</code>，把碎片和垃圾集中清空。</li>
+</ul>
+</li>
+</ul>
+<hr>
+<h2 id="第-3-章高频托管堆分配陷阱全解析">第 3 章：高频托管堆分配陷阱全解析<a class="heading-anchor" href="#第-3-章高频托管堆分配陷阱全解析" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<p>定位 GC 问题的第一原则是<strong>消灭热路径（<code>Update</code> / <code>FixedUpdate</code> / 战斗 Tick / UI 滚动）上的无意义托管堆分配</strong>。实际项目中最常见的 <code>GC.Alloc</code> 来源集中在四大类：</p>
+<p><img width="860" height="360" src="/img/posts/gc-ch3-alloc-traps.svg" alt="Unity 高频托管堆分配四大典型陷阱与规避" loading="lazy" decoding="async"></p>
+<h3 id="31-隐式装箱boxing陷阱">3.1 隐式装箱（Boxing）陷阱<a class="heading-anchor" href="#31-隐式装箱boxing陷阱" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>当一个值类型（<code>int</code>、<code>float</code>、<code>struct</code>、<code>enum</code>）被赋值给 <code>object</code> 或其实现的接口类型时，CLR 必须在托管堆上新分配一个包装对象并拷贝数值，产生垃圾：</p>
+<ol>
+<li><strong><code>enum</code> 作为 <code>Dictionary&lt;TEnum, TValue&gt;</code> 的 Key</strong>：
+如果未向构造函数传入实现了 <code>IEqualityComparer&lt;TEnum&gt;</code> 的自定义比较器，默认的 <code>EqualityComparer&lt;T&gt;.Default</code> 在部分 IL2CPP/旧运行时路径下会调用 <code>object.Equals</code> / <code>GetHashCode</code> 触发装箱。</li>
+<li><strong>通过接口遍历集合</strong>：
+<em>纠偏说明</em>：早期 Unity 5.5 之前，对 <code>List&lt;T&gt;</code> / <code>Dictionary&lt;K,V&gt;</code> 直接 <code>foreach</code> 会因旧编译器 Bug 产生 32B 装箱；<strong>现代 Unity 中直接对具体集合类型 <code>foreach</code> 调用的是值类型 <code>Enumerator</code>，已经零 GC</strong>。但如果你把集合作为 <code>IEnumerable&lt;T&gt;</code> 或 <code>IList&lt;T&gt;</code> 接口参数传入再 <code>foreach</code>，<code>GetEnumerator()</code> 返回的是接口引用，依然会立刻触发装箱。</li>
+<li><strong>格式化与协程隐式装箱</strong>：
+<code>string.Format(&quot;HP:{0}&quot;, hp)</code>（<code>int</code> 装箱为 <code>object</code>）、<code>Debug.Log</code> 字符串拼接、以及协程中写 <code>yield return 0;</code>（整型 <code>0</code> 装箱）都会产生分配。协程等一帧必须写 <code>yield return null;</code>。</li>
+</ol>
+<hr>
+<h3 id="32-闭包捕获委托与-linq">3.2 闭包捕获、委托与 LINQ<a class="heading-anchor" href="#32-闭包捕获委托与-linq" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<ul>
+<li><strong>Lambda 闭包（Closure）</strong>：只要 Lambda 表达式捕获了外层函数的局部变量，编译器就会自动生成一个隐藏类（<code>DisplayClass</code>）并在托管堆上 <code>new</code> 出来保存这些变量；如果仅捕获了类成员字段，也会隐式 <code>new</code> 一个指向 <code>this</code> 的委托对象。</li>
+<li><strong>方法组转委托</strong>：每帧把实例方法直接当回调传入（如 <code>DoSomething(this.OnFinished)</code>），在未开启或未命中编译器缓存时每次调用都会 <code>new Action(...)</code>。</li>
+<li><strong>LINQ 查询</strong>：<code>Where</code>、<code>Select</code>、<code>OrderBy</code> 等链式调用底层会创建多层迭代器类对象和临时数组，<strong>在游戏热路径（战斗/渲染循环）中一律禁用 LINQ</strong>。</li>
+</ul>
+<hr>
+<h3 id="33-unity-引擎-api-的隐式数组与字符串拷贝">3.3 Unity 引擎 API 的隐式数组与字符串拷贝<a class="heading-anchor" href="#33-unity-引擎-api-的隐式数组与字符串拷贝" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>Unity 许多 C# API 底层是 C++ 实现，为了把数据安全地跨边界传回 C#，每次访问属性都会在托管堆重新 <code>new</code> 一份拷贝：</p>
+<ul>
+<li><strong>物理查询</strong>：<code>Physics.RaycastAll</code>、<code>Physics.OverlapSphere</code> 每次调用都返回新数组；必须替换为 <code>Physics.RaycastNonAlloc</code>、<code>Physics.OverlapSphereNonAlloc</code> 并传入预分配缓存数组。</li>
+<li><strong>组件与网格属性</strong>：<code>GetComponents&lt;T&gt;()</code>、<code>mesh.vertices</code>、<code>mesh.normals</code>、<code>Input.touches</code> 每次读取都会分配新数组；组件查询应改用带 <code>List&lt;T&gt;</code> 参数的重载 <code>GetComponents(m_CacheList)</code>。</li>
+<li><strong>字符串属性与协程等待</strong>：<code>gameObject.tag == &quot;Player&quot;</code> 和 <code>gameObject.name</code> 每次读取都会跨 C++ 构造新 <code>string</code>，对比标签一律改用零分配的 <code>gameObject.CompareTag(&quot;Player&quot;)</code>；协程循环里不要反复 <code>yield return new WaitForSeconds(0.5f)</code>，应把常用的 <code>WaitForSeconds</code> 实例提取为只读缓存字段复用。</li>
+</ul>
+<hr>
+<h3 id="34-lua-与-c-跨语言交互分配xlua-tolua">3.4 Lua 与 C# 跨语言交互分配（xLua / ToLua）<a class="heading-anchor" href="#34-lua-与-c-跨语言交互分配xlua-tolua" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>在采用 Lua 热更新的 Unity 项目中，跨语言调用是极易被忽视的 <code>GC.Alloc</code> 重灾区：</p>
+<ol>
+<li><strong>字符串跨边界往返</strong>：C# 的 <code>string</code> 是 UTF-16，Lua 的 <code>string</code> 是 UTF-8。每次把字符串从 C# 传给 Lua 或反之，都要做编码转换并在目标堆上新分配对象；高频协议或标识应改用整型 ID / 枚举值。</li>
+<li><strong>值类型未开启优化导致装箱</strong>：像 <code>Vector3</code>、<code>Quaternion</code> 这类结构体在 xLua 中若未打 <code>[GCOptimize]</code> 标签，跨语言传递时会退化为 <code>object</code> 装箱进入托管堆。高频位置同步接口建议直接拆成 <code>SetPos(float x, float y, float z)</code> 三个基础值参数，既省装箱又省 Lua table 构造。</li>
+<li><strong>跨堆引用泄漏</strong>：Lua 闭包直接注册到 C# 事件委托上，如果界面关闭时忘记解绑（<code>-=</code>），C# 委托会一直强引用 LuaFunction，导致两侧对象都无法被各自 GC 回收。</li>
+</ol>
+<hr>
+<h2 id="第-4-章零-gc-编码规范对象池与-profiler-排查闭环">第 4 章：零 GC 编码规范、对象池与 Profiler 排查闭环<a class="heading-anchor" href="#第-4-章零-gc-编码规范对象池与-profiler-排查闭环" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="41-生产级零-gc-编码工具箱">4.1 生产级零 GC 编码工具箱<a class="heading-anchor" href="#41-生产级零-gc-编码工具箱" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>把零分配落到日常开发，核心依赖四类工具：</p>
+<p><img width="860" height="360" src="/img/posts/gc-ch4-zerogc-workflow.svg" alt="零 GC 编码工具箱与 Profiler 内存排查闭环" loading="lazy" decoding="async"></p>
+<ol>
+<li><strong>容器预分配与就地复用</strong>：
+集合类构造时给足预估容量避免多次扩容拷贝，复用时用 <code>Clear()</code> 替代 <code>new</code>。字符串拼接复用类级 <code>StringBuilder</code>（注意：如果用于 UGUI <code>Text</code>，频繁 <code>ToString()</code> 依然会产生最终字符串分配，高频数字跳字可改用预生成数字字符串表或 TMP 的 <code>SetText(&quot;{0}&quot;, intVal)</code> 零 GC 重载）。</li>
+<li><strong>分层对象池（<code>UnityEngine.Pool</code> / <code>ArrayPool&lt;T&gt;</code>）</strong>：<ul>
+<li>对于弹道、受击特效、UI 列表项等高频对象，使用 Unity 内置 <code>UnityEngine.Pool.ObjectPool&lt;T&gt;</code> 或自研对象池复用；</li>
+<li>对于网络解包、文件读取等临时字节数组，使用 <code>System.Buffers.ArrayPool&lt;byte&gt;.Shared.Rent / Return</code> 复用，避免大数组直接砸穿托管堆。</li>
+<li><strong>对象池的正确认知</strong>：对象池并不会凭空消除创建开销，而是把战斗中的峰值卡顿提前到预热期（Warm-up）均摊掉；同时<strong>必须设定容量上限并在归还（Return）时清空内部对象引用</strong>，否则对象池本身就会变成最大的内存泄漏源。</li>
+</ul>
+</li>
+<li><strong>栈上内存与零分配切片（<code>stackalloc</code> + <code>Span&lt;T&gt;</code>）</strong>：
+在解析小型二进制协议、格式化固定长度文本或切分子串时，用 <code>stackalloc</code> 在线程栈上分配缓冲并配合 <code>Span&lt;T&gt;</code> / <code>ReadOnlySpan&lt;char&gt;</code> 操作，函数退出即自动随栈帧释放，彻底绕开托管堆。</li>
+<li><strong>扁平化数据结构（缩减 Boehm 扫描图）</strong>：
+既然 Boehm GC 每次回收的耗时与存活对象数量和引用边数强相关，对于大量同构数据（如几千个技能节点、寻路格子、AI 实体），尽量用连续的 <code>struct[]</code> 数组配合 <code>int index</code> 索引来表达关联，而不是用大量 <code>class</code> 对象指针互相引用——当一个结构体内部不含任何引用类型字段时，Boehm GC 会将其标记为 <strong>Pointer-Free（无指针块）</strong>，扫描阶段直接跳过其内部内容，GC 耗时能成倍下降。</li>
+</ol>
+<div class="code-block-wrapper"><span class="code-lang-badge">C#</span><button class="copy-button" type="button" aria-label="复制代码" title="复制代码"><svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button><pre class="shiki shiki-themes one-light one-dark-pro" style="--shiki-light:#383A42;--shiki-dark:#abb2bf;--shiki-light-bg:#FAFAFA;--shiki-dark-bg:#282c34" tabindex="0"><code><span class="line"><span style="--shiki-light:#A0A1A7;--shiki-light-font-style:italic;--shiki-dark:#7F848E;--shiki-dark-font-style:italic">// 零 GC 综合示例：NonAlloc 物理检测 + 预缓存 Comparer + 结构体数组无引用扫描</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">public</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> enum</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> DamageType</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> { Physical, Magic, True }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">public</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> sealed</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> class</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> DamageTypeComparer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> : </span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">IEqualityComparer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">&#x3C;</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">DamageType</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">></span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">{</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    public</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> static</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> readonly</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> DamageTypeComparer</span><span style="--shiki-light:#E45649;--shiki-dark:#E06C75"> Instance</span><span style="--shiki-light:#383A42;--shiki-dark:#56B6C2"> =</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> new </span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">DamageTypeComparer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">();</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    public</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> bool</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF"> Equals</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">DamageType</span><span style="--shiki-light:#383A42;--shiki-dark:#E5C07B"> x</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">, </span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">DamageType</span><span style="--shiki-light:#383A42;--shiki-dark:#E5C07B"> y</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">) => </span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">x</span><span style="--shiki-light:#383A42;--shiki-dark:#56B6C2"> ==</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75"> y</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    public</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> int</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF"> GetHashCode</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">DamageType</span><span style="--shiki-light:#383A42;--shiki-dark:#E5C07B"> obj</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">) => (</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">int</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">)</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">obj</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">public</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> class</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> CombatSensor</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> : </span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">MonoBehaviour</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">{</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    private</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> readonly</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> Collider</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">[] </span><span style="--shiki-light:#E45649;--shiki-dark:#E06C75">m_HitBuffer</span><span style="--shiki-light:#383A42;--shiki-dark:#56B6C2"> =</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> new </span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">Collider</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">[</span><span style="--shiki-light:#986801;--shiki-dark:#D19A66">32</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">];</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    private</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> readonly</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B"> Dictionary</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">&#x3C;</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">DamageType</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">, </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">float</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">> </span><span style="--shiki-light:#E45649;--shiki-dark:#E06C75">m_BonusMap</span><span style="--shiki-light:#383A42;--shiki-dark:#56B6C2"> =</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">        new </span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">Dictionary</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">&#x3C;</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">DamageType</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">, </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">float</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">>(</span><span style="--shiki-light:#986801;--shiki-dark:#D19A66">4</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">, </span><span style="--shiki-light:#383A42;--shiki-dark:#E5C07B">DamageTypeComparer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">.</span><span style="--shiki-light:#383A42;--shiki-dark:#E5C07B">Instance</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    public</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD"> int</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF"> ScanTargets</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(</span><span style="--shiki-light:#C18401;--shiki-dark:#E5C07B">Vector3</span><span style="--shiki-light:#383A42;--shiki-dark:#E5C07B"> center</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">, </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">float</span><span style="--shiki-light:#383A42;--shiki-dark:#E5C07B"> radius</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">, </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">int</span><span style="--shiki-light:#383A42;--shiki-dark:#E5C07B"> layerMask</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">)</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">    {</span></span>
+<span class="line"><span style="--shiki-light:#A0A1A7;--shiki-light-font-style:italic;--shiki-dark:#7F848E;--shiki-dark-font-style:italic">        // 全程复用预分配数组，零托管堆分配</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">        int</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75"> hitCount</span><span style="--shiki-light:#383A42;--shiki-dark:#56B6C2"> =</span><span style="--shiki-light:#383A42;--shiki-dark:#E5C07B"> Physics</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">.</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">OverlapSphereNonAlloc</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">center</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">, </span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">radius</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">, </span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">m_HitBuffer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">, </span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">layerMask</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">);</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">        for</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> (</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">int</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75"> i</span><span style="--shiki-light:#383A42;--shiki-dark:#56B6C2"> =</span><span style="--shiki-light:#986801;--shiki-dark:#D19A66"> 0</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">; </span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">i</span><span style="--shiki-light:#383A42;--shiki-dark:#56B6C2"> &#x3C;</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75"> hitCount</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">; </span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">i</span><span style="--shiki-light:#383A42;--shiki-dark:#56B6C2">++</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">)</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">        {</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">            if</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> (</span><span style="--shiki-light:#383A42;--shiki-dark:#E5C07B">m_HitBuffer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">[</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75">i</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">].</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">CompareTag</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(</span><span style="--shiki-light:#50A14F;--shiki-dark:#98C379">"Enemy"</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">))</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">            {</span></span>
+<span class="line"><span style="--shiki-light:#A0A1A7;--shiki-light-font-style:italic;--shiki-dark:#7F848E;--shiki-dark-font-style:italic">                // 处理命中逻辑...</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">            }</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">        }</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">        return</span><span style="--shiki-light:#383A42;--shiki-dark:#E06C75"> hitCount</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">;</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">    }</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">}</span></span></code></pre></div>
+<hr>
+<h3 id="42-gc-卡顿定位与治理闭环">4.2 GC 卡顿定位与治理闭环<a class="heading-anchor" href="#42-gc-卡顿定位与治理闭环" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>优化切忌盲猜，上线前务必在真机（Development Build + Autoconnect Profiler）上走完四步闭环：</p>
+<ol>
+<li><strong>Timeline 锁定毛刺帧</strong>：在 Unity Profiler 的 CPU Usage → Timeline 视图中，观察黄色/橙色的 <code>GC.Collect</code> 或 <code>GC.Incremental</code> 块耗时，同时查看帧级 <code>GC.Alloc</code> 曲线是否呈周期性锯齿上涨。</li>
+<li><strong>定位精确分配行号</strong>：切到 Hierarchy 视图，按 <strong><code>GC Alloc</code></strong> 列降序排列。无需开启会严重拖慢帧率的 <code>Deep Profile</code>，直接在 Profiler 顶部勾选 <strong><code>Call Stacks</code></strong>（仅针对 <code>GC.Alloc</code> 采样调用栈），就能以极低开销直接定位到触发分配的精确文件名和代码行。</li>
+<li><strong>Memory Profiler 查碎片与泄漏</strong>：用官方 <code>com.unity.memoryprofiler</code> 包在进入战斗前、战斗中、退出战斗返回主城后各抓一份内存快照做 Diff：<ul>
+<li>若返回主城后托管堆总占用居高不下，优先检查未解绑的静态事件、单例缓存字典、以及 Lua/C# 跨堆闭包引用；</li>
+<li>若已用对象体积很小但托管堆预留总体积巨大，说明存在严重的 Boehm 内存碎片，需回查瞬时大数组分配点并引入 <code>ArrayPool&lt;T&gt;</code> 或预分配缓冲。</li>
+</ul>
+</li>
+<li><strong>建立项目性能红线</strong>：在自动化跑测中设定红线指标——常态战斗每帧 <code>GC.Alloc</code> 控制在 <strong>1KB 以内</strong>（理想状态 0B），仅在 UI 首次打开、切场加载等低频节点允许可控分配，并在 Loading 窗口统一回收。</li>
+</ol>
+</div> <!-- Prev / Next Flat Navigation --> <nav class="mt-16 grid grid-cols-1 gap-6 border-t border-[var(--border-color)] pt-8 md:grid-cols-2" aria-label="上下篇文章导航"> <div> <a href="/2026/07/29/%E3%80%90Unity%E3%80%91UGUI%E6%BA%90%E7%A0%81%E8%A7%A3%E8%AF%BB/" class="group block rounded border border-transparent p-2 -m-2 transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-secondary)]"> <span class="text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">
+← 新一篇
+</span> <p class="mt-1.5 font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]"> UGUI 源码解读 </p> </a> </div> <div class="md:text-right"> <a href="/2026/07/28/%E3%80%90%E7%AE%97%E6%B3%95%E3%80%91%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95%E5%A4%A7%E5%85%A8/" class="group block rounded border border-transparent p-2 -m-2 transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-secondary)]"> <span class="text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">
+旧一篇 →
+</span> <p class="mt-1.5 font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]"> 排序算法大全 </p> </a> </div> </nav> <!-- Giscus Comments --> <section class="mt-14 border-t border-[var(--border-subtle)] pt-8" aria-label="评论区"> <div class="mb-5 flex items-baseline gap-3"> <h2 class="text-lg font-semibold text-[var(--text-primary)]">讨论与评论</h2> <span class="text-[0.8125rem] text-[var(--text-tertiary)]">由 GitHub Discussions 驱动</span> </div> <div id="giscus-container"></div> </section> </article> <!-- Mobile TOC Trigger & Drawer -->  <button id="toc-toggle" class="toc-trigger fixed right-6 bottom-6 z-40 flex h-12 w-12 items-center justify-center rounded transition-colors hover:bg-[var(--accent-hover)] lg:hidden" aria-label="目录" title="文章目录"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <line x1="8" y1="6" x2="21" y2="6"></line> <line x1="8" y1="12" x2="21" y2="12"></line> <line x1="8" y1="18" x2="21" y2="18"></line> <line x1="3" y1="6" x2="3.01" y2="6"></line> <line x1="3" y1="12" x2="3.01" y2="12"></line> <line x1="3" y1="18" x2="3.01" y2="18"></line> </svg> </button> <div id="toc-mobile-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/55 backdrop-blur-xs lg:hidden"></div> <nav id="toc-mobile" aria-label="移动端目录" class="fixed right-0 bottom-0 left-0 z-50 max-h-[64vh] translate-y-full overflow-hidden rounded-t-lg border border-[var(--border-color)] bg-[var(--bg-elevated)] shadow-2xl transition-transform duration-300 lg:hidden"> <div class="flex items-center justify-between border-b border-[var(--border-subtle)] p-4"> <h4 class="font-semibold text-[var(--text-primary)]">目录</h4> <button id="toc-close" class="header-action -mr-1" aria-label="关闭目录"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> <line x1="18" y1="6" x2="6" y2="18"></line> <line x1="6" y1="6" x2="18" y2="18"></line> </svg> </button> </div> <ul class="max-h-[calc(64vh-4rem)] space-y-1 overflow-y-auto p-4 text-sm"> <li> <a href="#第-1-章unity-托管堆与-boehm-gc-底层原理" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="第-1-章unity-托管堆与-boehm-gc-底层原理" lang="zh-CN"> 第 1 章：Unity 托管堆与 Boehm GC 底层原理 </a> </li><li> <a href="#11-unity-运行时的内存边界" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="11-unity-运行时的内存边界" lang="zh-CN"> 1.1 Unity 运行时的内存边界 </a> </li><li> <a href="#12-boehm-gc-的三大特征与碎片化高水位成因" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="12-boehm-gc-的三大特征与碎片化高水位成因" lang="zh-CN"> 1.2 Boehm GC 的三大特征与碎片化高水位成因 </a> </li><li> <a href="#第-2-章增量式-gcincremental-gc与帧时间片调度" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="第-2-章增量式-gcincremental-gc与帧时间片调度" lang="zh-CN"> 第 2 章：增量式 GC（Incremental GC）与帧时间片调度 </a> </li><li> <a href="#21-从-stop-the-world-到多帧时间片拆分" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="21-从-stop-the-world-到多帧时间片拆分" lang="zh-CN"> 2.1 从 Stop-The-World 到多帧时间片拆分 </a> </li><li> <a href="#22-写屏障write-barrier代价与工程调度策略" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="22-写屏障write-barrier代价与工程调度策略" lang="zh-CN"> 2.2 写屏障（Write Barrier）代价与工程调度策略 </a> </li><li> <a href="#第-3-章高频托管堆分配陷阱全解析" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="第-3-章高频托管堆分配陷阱全解析" lang="zh-CN"> 第 3 章：高频托管堆分配陷阱全解析 </a> </li><li> <a href="#31-隐式装箱boxing陷阱" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="31-隐式装箱boxing陷阱" lang="zh-CN"> 3.1 隐式装箱（Boxing）陷阱 </a> </li><li> <a href="#32-闭包捕获委托与-linq" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="32-闭包捕获委托与-linq" lang="zh-CN"> 3.2 闭包捕获、委托与 LINQ </a> </li><li> <a href="#33-unity-引擎-api-的隐式数组与字符串拷贝" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="33-unity-引擎-api-的隐式数组与字符串拷贝" lang="zh-CN"> 3.3 Unity 引擎 API 的隐式数组与字符串拷贝 </a> </li><li> <a href="#34-lua-与-c-跨语言交互分配xlua-tolua" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="34-lua-与-c-跨语言交互分配xlua-tolua" lang="zh-CN"> 3.4 Lua 与 C# 跨语言交互分配（xLua / ToLua） </a> </li><li> <a href="#第-4-章零-gc-编码规范对象池与-profiler-排查闭环" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="第-4-章零-gc-编码规范对象池与-profiler-排查闭环" lang="zh-CN"> 第 4 章：零 GC 编码规范、对象池与 Profiler 排查闭环 </a> </li><li> <a href="#41-生产级零-gc-编码工具箱" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="41-生产级零-gc-编码工具箱" lang="zh-CN"> 4.1 生产级零 GC 编码工具箱 </a> </li><li> <a href="#42-gc-卡顿定位与治理闭环" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="42-gc-卡顿定位与治理闭环" lang="zh-CN"> 4.2 GC 卡顿定位与治理闭环 </a> </li> </ul> </nav>  <nav class="toc hidden lg:block" aria-label="目录"> <div class="reading-toc sticky top-24"> <h4 class="mb-3 pl-2.5 text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">目录</h4> <ul id="desktop-toc-list" class="max-h-[calc(100vh-10rem)] space-y-0.5 overflow-y-auto text-sm"> <li> <a href="#第-1-章unity-托管堆与-boehm-gc-底层原理" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="第-1-章unity-托管堆与-boehm-gc-底层原理" lang="zh-CN"> 第 1 章：Unity 托管堆与 Boehm GC 底层原理 </a> </li><li> <a href="#11-unity-运行时的内存边界" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="11-unity-运行时的内存边界" lang="zh-CN"> 1.1 Unity 运行时的内存边界 </a> </li><li> <a href="#12-boehm-gc-的三大特征与碎片化高水位成因" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="12-boehm-gc-的三大特征与碎片化高水位成因" lang="zh-CN"> 1.2 Boehm GC 的三大特征与碎片化高水位成因 </a> </li><li> <a href="#第-2-章增量式-gcincremental-gc与帧时间片调度" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="第-2-章增量式-gcincremental-gc与帧时间片调度" lang="zh-CN"> 第 2 章：增量式 GC（Incremental GC）与帧时间片调度 </a> </li><li> <a href="#21-从-stop-the-world-到多帧时间片拆分" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="21-从-stop-the-world-到多帧时间片拆分" lang="zh-CN"> 2.1 从 Stop-The-World 到多帧时间片拆分 </a> </li><li> <a href="#22-写屏障write-barrier代价与工程调度策略" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="22-写屏障write-barrier代价与工程调度策略" lang="zh-CN"> 2.2 写屏障（Write Barrier）代价与工程调度策略 </a> </li><li> <a href="#第-3-章高频托管堆分配陷阱全解析" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="第-3-章高频托管堆分配陷阱全解析" lang="zh-CN"> 第 3 章：高频托管堆分配陷阱全解析 </a> </li><li> <a href="#31-隐式装箱boxing陷阱" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="31-隐式装箱boxing陷阱" lang="zh-CN"> 3.1 隐式装箱（Boxing）陷阱 </a> </li><li> <a href="#32-闭包捕获委托与-linq" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="32-闭包捕获委托与-linq" lang="zh-CN"> 3.2 闭包捕获、委托与 LINQ </a> </li><li> <a href="#33-unity-引擎-api-的隐式数组与字符串拷贝" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="33-unity-引擎-api-的隐式数组与字符串拷贝" lang="zh-CN"> 3.3 Unity 引擎 API 的隐式数组与字符串拷贝 </a> </li><li> <a href="#34-lua-与-c-跨语言交互分配xlua-tolua" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="34-lua-与-c-跨语言交互分配xlua-tolua" lang="zh-CN"> 3.4 Lua 与 C# 跨语言交互分配（xLua / ToLua） </a> </li><li> <a href="#第-4-章零-gc-编码规范对象池与-profiler-排查闭环" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="第-4-章零-gc-编码规范对象池与-profiler-排查闭环" lang="zh-CN"> 第 4 章：零 GC 编码规范、对象池与 Profiler 排查闭环 </a> </li><li> <a href="#41-生产级零-gc-编码工具箱" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="41-生产级零-gc-编码工具箱" lang="zh-CN"> 4.1 生产级零 GC 编码工具箱 </a> </li><li> <a href="#42-gc-卡顿定位与治理闭环" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="42-gc-卡顿定位与治理闭环" lang="zh-CN"> 4.2 GC 卡顿定位与治理闭环 </a> </li> </ul> </div> </nav>  </div>  <button id="back-to-top" type="button" class="back-to-top-pill" aria-label="回到顶部" title="回到顶部"> <span id="back-to-top-pct">0%</span> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"> <path d="M18 15l-6-6-6 6"></path> </svg> </button>  <div id="image-lightbox" class="image-lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览"> <img id="image-lightbox-img" src="" alt=""> <p id="image-lightbox-caption" class="image-lightbox__caption"></p> </div> <script>
+    (function () {
+      // TOC Mobile Drawer & Scroll Spy
+      const tocToggle = document.getElementById('toc-toggle');
+      const tocMobile = document.getElementById('toc-mobile');
+      const tocClose = document.getElementById('toc-close');
+      const tocBackdrop = document.getElementById('toc-mobile-backdrop');
+      let isOpen = false;
+
+      function openMobileToc() {
+        if (isOpen) return;
+        isOpen = true;
+        if (tocMobile) tocMobile.classList.remove('translate-y-full');
+        if (tocBackdrop) tocBackdrop.classList.remove('hidden');
+        if (tocToggle) tocToggle.classList.add('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeMobileToc() {
+        if (!isOpen) return;
+        isOpen = false;
+        if (tocMobile) tocMobile.classList.add('translate-y-full');
+        if (tocBackdrop) tocBackdrop.classList.add('hidden');
+        if (tocToggle) tocToggle.classList.remove('hidden');
+        document.body.style.overflow = '';
+      }
+
+      if (tocToggle) tocToggle.addEventListener('click', openMobileToc);
+      if (tocClose) tocClose.addEventListener('click', closeMobileToc);
+      if (tocBackdrop) tocBackdrop.addEventListener('click', closeMobileToc);
+
+      document.querySelectorAll('.toc-link-mobile').forEach(link => {
+        link.addEventListener('click', () => setTimeout(closeMobileToc, 100));
+      });
+
+      const tocLinks = document.querySelectorAll('.toc-link');
+      if (tocLinks.length > 0) {
+        const headingIds = Array.from(tocLinks)
+          .map(link => link.getAttribute('data-heading'))
+          .filter(Boolean);
+        const headingElements = headingIds.map(id => document.getElementById(id)).filter(Boolean);
+
+        function updateActiveLink() {
+          if (!headingElements.length) return;
+          let activeId = headingIds[0];
+          for (let i = 0; i < headingElements.length; i++) {
+            const rect = headingElements[i].getBoundingClientRect();
+            if (rect.top <= window.innerHeight * 0.28) {
+              activeId = headingElements[i].id;
+            }
+          }
+          const tocListEl = document.getElementById('desktop-toc-list');
+          tocLinks.forEach(link => {
+            if (link.getAttribute('data-heading') === activeId) {
+              const wasActive = link.classList.contains('toc-active');
+              link.classList.add('toc-active');
+              if (!wasActive && tocListEl) {
+                const linkTop = link.offsetTop;
+                const listHeight = tocListEl.clientHeight;
+                tocListEl.scrollTo({
+                  top: Math.max(0, linkTop - listHeight / 2 + 24),
+                  behavior: 'smooth',
+                });
+              }
+            } else {
+              link.classList.remove('toc-active');
+            }
+          });
+        }
+
+        let ticking = false;
+        const progressBar = document.getElementById('reading-progress');
+        const backToTopBtn = document.getElementById('back-to-top');
+        const backToTopPct = document.getElementById('back-to-top-pct');
+
+        function updateProgress() {
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+          if (progressBar) progressBar.style.width = pct + '%';
+          if (backToTopPct) backToTopPct.textContent = Math.round(pct) + '%';
+          if (backToTopBtn) {
+            backToTopBtn.classList.toggle('is-visible', window.scrollY > 360);
+          }
+        }
+        if (backToTopBtn) {
+          backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              requestAnimationFrame(() => {
+                updateActiveLink();
+                updateProgress();
+                ticking = false;
+              });
+              ticking = true;
+            }
+          },
+          { passive: true }
+        );
+        updateActiveLink();
+        updateProgress();
+      }
+
+      // Heading Anchor Copy Link
+      document.querySelectorAll('.prose .heading-anchor').forEach(anchor => {
+        anchor.addEventListener('click', async e => {
+          e.preventDefault();
+          const href = anchor.getAttribute('href') || '';
+          const fullUrl = window.location.origin + window.location.pathname + href;
+          history.replaceState(null, '', href);
+          try {
+            await navigator.clipboard.writeText(fullUrl);
+            anchor.classList.add('copied');
+            anchor.textContent = '已复制';
+            setTimeout(() => {
+              anchor.classList.remove('copied');
+              anchor.textContent = '#';
+            }, 1500);
+          } catch (_) {}
+        });
+      });
+
+      // Image Lightbox Zoom
+      const lightbox = document.getElementById('image-lightbox');
+      const lightboxImg = document.getElementById('image-lightbox-img');
+      const lightboxCaption = document.getElementById('image-lightbox-caption');
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.prose img, .post-header-diagram img').forEach(img => {
+        img.addEventListener('click', () => {
+          if (!lightbox || !lightboxImg) return;
+          lightboxImg.src = img.getAttribute('src') || '';
+          lightboxImg.alt = img.getAttribute('alt') || '';
+          if (lightboxCaption) {
+            lightboxCaption.textContent = img.getAttribute('alt') || '';
+          }
+          lightbox.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        });
+      });
+
+      if (lightbox) {
+        lightbox.addEventListener('click', closeLightbox);
+      }
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && lightbox && lightbox.classList.contains('is-open')) {
+          closeLightbox();
+        }
+      });
+
+      // Lazy Load Giscus Comments
+      const giscusContainer = document.getElementById('giscus-container');
+      if (giscusContainer) {
+        const loadGiscus = () => {
+          if (giscusContainer.dataset.loaded) return;
+          giscusContainer.dataset.loaded = 'true';
+          const isDark = document.documentElement.classList.contains('dark');
+          const s = document.createElement('script');
+          s.src = 'https://giscus.app/client.js';
+          s.setAttribute('data-repo', 'VVVVVenxo/VVVVVenxo.github.io');
+          s.setAttribute('data-repo-id', 'R_kgDOQ5Bk1Q');
+          s.setAttribute('data-category', 'Announcements');
+          s.setAttribute('data-category-id', 'DIC_kwDOQ5Bk1c4DJO_-');
+          s.setAttribute('data-mapping', 'pathname');
+          s.setAttribute('data-strict', '0');
+          s.setAttribute('data-reactions-enabled', '1');
+          s.setAttribute('data-emit-metadata', '0');
+          s.setAttribute('data-input-position', 'top');
+          s.setAttribute('data-theme', isDark ? 'dark_dimmed' : 'light');
+          s.setAttribute('data-lang', 'zh-CN');
+          s.crossOrigin = 'anonymous';
+          s.async = true;
+          giscusContainer.appendChild(s);
+        };
+
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            entries => {
+              if (entries.some(e => e.isIntersecting)) {
+                loadGiscus();
+                io.disconnect();
+              }
+            },
+            { rootMargin: '300px' }
+          );
+          io.observe(giscusContainer);
+        } else {
+          loadGiscus();
+        }
+      }
+    })();
+  </script>  </main> <footer class="site-footer border-t border-[var(--border-color)]"> <div class="container py-8"> <div class="flex flex-col items-center justify-between gap-4 md:flex-row"> <div class="flex items-center gap-3"> <a href="https://github.com/VVVVVenxo" target="_blank" rel="noopener noreferrer" class="rounded p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent)]" aria-label="GitHub" title="GitHub"> <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"> <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"></path> </svg> </a> <a href="mailto:1263147353@qq.com" class="rounded p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent)]" aria-label="Email" title="Email"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="4" width="20" height="16" rx="2"></rect> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path> </svg> </a> <a href="/atom.xml" class="rounded p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent)]" aria-label="RSS 订阅" title="RSS 订阅"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M4 11a9 9 0 0 1 9 9"></path> <path d="M4 4a16 16 0 0 1 16 16"></path> <circle cx="5" cy="19" r="1"></circle> </svg> </a> </div> <p class="text-[0.8125rem] text-[var(--text-tertiary)]">
+© 2024 - 2026 VVVVVenxo
+</p> </div> </div> </footer> <!-- Flat Search Modal --> <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/45 px-4 pt-[10vh] backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="全站搜索"> <div class="w-full max-w-2xl overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-elevated)] shadow-2xl"> <div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3"> <svg class="shrink-0 text-[var(--text-tertiary)]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> <circle cx="11" cy="11" r="8"></circle> <line x1="21" y1="21" x2="16.65" y2="16.65"></line> </svg> <input id="search-input" type="search" placeholder="搜索文章标题、关键词、技术栈（支持 C++ / Unity / 渲染 / 网络...）" class="w-full bg-transparent text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none" autocomplete="off"> <button id="search-close" type="button" class="rounded border border-[var(--border-color)] px-2 py-0.5 text-[0.8125rem] text-[var(--text-tertiary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
+Esc
+</button> </div> <div id="search-results" class="max-h-[62vh] overflow-y-auto divide-y divide-[var(--border-subtle)] px-4 py-2 text-sm"> <p class="py-6 text-center text-[var(--text-tertiary)]">输入关键词开始检索全部文章…</p> </div> </div> </div> <script>
+      (function () {
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+          themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            const giscusFrame = document.querySelector('iframe.giscus-frame');
+            if (giscusFrame && giscusFrame.contentWindow) {
+              giscusFrame.contentWindow.postMessage(
+                { giscus: { setConfig: { theme: isDark ? 'dark_dimmed' : 'light' } } },
+                'https://giscus.app'
+              );
+            }
+          });
+        }
+
+        // Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', () => {
+            const hidden = mobileMenu.classList.toggle('hidden');
+            mobileBtn.setAttribute('aria-expanded', String(!hidden));
+          });
+        }
+
+        // Code Copy Buttons
+        document.addEventListener('click', async e => {
+          const btn = e.target.closest('.copy-button');
+          if (!btn) return;
+          const wrapper = btn.closest('.code-block-wrapper');
+          const codeEl = wrapper ? wrapper.querySelector('pre code') : null;
+          if (!codeEl) return;
+          try {
+            await navigator.clipboard.writeText(codeEl.innerText);
+            const copyIcon = btn.querySelector('.copy-icon');
+            const checkIcon = btn.querySelector('.check-icon');
+            btn.classList.add('copied');
+            if (copyIcon) copyIcon.classList.add('hidden');
+            if (checkIcon) checkIcon.classList.remove('hidden');
+            setTimeout(() => {
+              btn.classList.remove('copied');
+              if (copyIcon) copyIcon.classList.remove('hidden');
+              if (checkIcon) checkIcon.classList.add('hidden');
+            }, 1800);
+          } catch (_) {}
+        });
+
+        // Search Modal
+        const searchBtn = document.getElementById('search-btn');
+        const searchModal = document.getElementById('search-modal');
+        const searchInput = document.getElementById('search-input');
+        const searchClose = document.getElementById('search-close');
+        const searchResults = document.getElementById('search-results');
+        let searchIndex = null;
+
+        async function ensureSearchIndex() {
+          if (searchIndex) return searchIndex;
+          try {
+            const res = await fetch('/search.json');
+            searchIndex = await res.json();
+          } catch (_) {
+            searchIndex = [];
+          }
+          return searchIndex;
+        }
+
+        function openSearch() {
+          if (!searchModal) return;
+          searchModal.classList.remove('hidden');
+          searchModal.classList.add('flex');
+          document.body.style.overflow = 'hidden';
+          ensureSearchIndex();
+          setTimeout(() => searchInput && searchInput.focus(), 30);
+        }
+
+        function closeSearch() {
+          if (!searchModal) return;
+          searchModal.classList.add('hidden');
+          searchModal.classList.remove('flex');
+          document.body.style.overflow = '';
+        }
+
+        if (searchBtn) searchBtn.addEventListener('click', openSearch);
+        if (searchClose) searchClose.addEventListener('click', closeSearch);
+        if (searchModal) {
+          searchModal.addEventListener('click', e => {
+            if (e.target === searchModal) closeSearch();
+          });
+        }
+
+        window.addEventListener('keydown', e => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (searchModal && searchModal.classList.contains('hidden')) openSearch();
+            else closeSearch();
+          } else if (e.key === 'Escape' && searchModal && !searchModal.classList.contains('hidden')) {
+            closeSearch();
+          }
+        });
+
+        function escapeHtml(s) {
+          return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        }
+
+        if (searchInput && searchResults) {
+          searchInput.addEventListener('input', async () => {
+            const q = searchInput.value.trim().toLowerCase();
+            if (!q) {
+              searchResults.innerHTML = '<p class="py-6 text-center text-[var(--text-tertiary)]">输入关键词开始检索全部文章…</p>';
+              return;
+            }
+            const data = await ensureSearchIndex();
+            const matched = data.filter(item => {
+              const title = (item.title || '').toLowerCase();
+              const content = (item.content || '').toLowerCase();
+              const tags = (item.tags || []).join(' ').toLowerCase();
+              const cats = (item.categories || []).join(' ').toLowerCase();
+              return title.includes(q) || tags.includes(q) || cats.includes(q) || content.includes(q);
+            });
+
+            if (!matched.length) {
+              searchResults.innerHTML = '<p class="py-6 text-center text-[var(--text-tertiary)]">没有找到匹配的文章</p>';
+              return;
+            }
+
+            searchResults.innerHTML = matched
+              .slice(0, 15)
+              .map(item => {
+                const rawText = item.content || '';
+                const idx = rawText.toLowerCase().indexOf(q);
+                let snippet = rawText.slice(0, 110);
+                if (idx > 30) {
+                  snippet = '…' + rawText.slice(idx - 25, idx + 85) + '…';
+                }
+                return `
+                  <a href="${item.url}" class="block py-3.5 transition-colors hover:text-[var(--accent)]">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <span class="font-semibold text-[var(--text-primary)]">${escapeHtml(item.title)}</span>
+                      <span class="shrink-0 text-[0.8125rem] text-[var(--text-tertiary)]">${escapeHtml(item.date || '')}</span>
+                    </div>
+                    <p class="mt-1 line-clamp-2 text-[0.8125rem] leading-relaxed text-[var(--text-secondary)]">${escapeHtml(snippet)}</p>
+                  </a>
+                `;
+              })
+              .join('');
+          });
+        }
+      })();
+    </script> </body> </html>

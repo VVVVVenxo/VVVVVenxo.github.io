@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 1-1：单继承下的 vptr / vtable 内存布局与 RTTI 位置（Itanium C++ ABI）</text>
+
+  <!-- 左栏：Derived 对象实例 -->
+  <rect x="28" y="54" width="276" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="166" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">1. 堆/栈上的 Derived 对象实例</text>
+
+  <g font-size="12">
+    <rect x="48" y="96" width="236" height="44" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="166" y="114" text-anchor="middle" fill="#287B73" font-weight="700" font-family="Consolas, monospace">vptr (8 bytes)</text>
+    <text x="166" y="132" text-anchor="middle" fill="#17343B" font-size="11">偏移 +0，指向虚表首个函数槽</text>
+
+    <rect x="48" y="144" width="236" height="40" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="166" y="168" text-anchor="middle" fill="#17343B" font-family="Consolas, monospace">Base 成员变量 (int a)</text>
+
+    <rect x="48" y="188" width="236" height="40" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="166" y="212" text-anchor="middle" fill="#17343B" font-family="Consolas, monospace">Derived 成员变量 (int b)</text>
+
+    <rect x="48" y="242" width="236" height="82" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="60" y="262" fill="#C47743" font-weight="700">运行时动态派发三步寻址：</text>
+    <text x="60" y="282" fill="#17343B">1. 读对象首部 8B 取得 <tspan font-family="Consolas, monospace">vptr</tspan></text>
+    <text x="60" y="300" fill="#17343B">2. 按固定槽位偏移查 <tspan font-family="Consolas, monospace">vptr[slot]</tspan></text>
+    <text x="60" y="318" fill="#17343B">3. 传入 <tspan font-family="Consolas, monospace">this</tspan> 间接 <tspan font-family="Consolas, monospace">call</tspan> 目标函数</text>
+  </g>
+
+  <!-- 箭头连接 vptr -> vtable[0] -->
+  <line x1="284" y1="118" x2="342" y2="196" stroke="#287B73" stroke-width="1.8"/>
+  <polygon points="336,195 344,191 345,200" fill="#287B73"/>
+
+  <!-- 右栏：.rodata 虚函数表 -->
+  <rect x="332" y="54" width="500" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="582" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">2. 只读数据段（.rodata）中的 Derived::vtable（同类共享）</text>
+
+  <g font-size="12">
+    <rect x="348" y="96" width="290" height="38" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="360" y="120" fill="#61747A" font-family="Consolas, monospace">[-16] offset-to-top = 0</text>
+    <text x="650" y="120" fill="#61747A">单继承为 0（多继承非 0）</text>
+
+    <rect x="348" y="138" width="290" height="38" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="360" y="162" fill="#C47743" font-weight="700" font-family="Consolas, monospace">[-8]  &amp;typeinfo(Derived)</text>
+    <text x="650" y="162" fill="#C47743" font-weight="700">RTTI（typeid / dynamic_cast）</text>
+
+    <rect x="348" y="180" width="290" height="40" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="360" y="205" fill="#287B73" font-weight="700" font-family="Consolas, monospace">[+0]  &amp;Derived::speak()</text>
+    <text x="650" y="205" fill="#287B73" font-weight="700">vptr 指向此处（已重写）</text>
+
+    <rect x="348" y="224" width="290" height="40" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="360" y="249" fill="#17343B" font-family="Consolas, monospace">[+8]  &amp;Base::eat()</text>
+    <text x="650" y="249" fill="#61747A">未重写，沿用基类实现</text>
+
+    <rect x="348" y="268" width="290" height="40" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="360" y="293" fill="#17343B" font-family="Consolas, monospace">[+16] &amp;Derived::extra()</text>
+    <text x="650" y="293" fill="#61747A">派生类新增虚函数</text>
+
+    <text x="348" y="328" fill="#61747A" font-size="11">注：编译期生成于 .rodata；MSVC 将 RTTI Object Locator 指针放于 [-8]（x64）处</text>
+  </g>
+</svg>

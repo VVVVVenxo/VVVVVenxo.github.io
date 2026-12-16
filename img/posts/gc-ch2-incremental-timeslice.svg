@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 2-1：传统 STW 卡顿 vs 增量式 GC（Incremental GC）时间片拆分</text>
+
+  <!-- 上半部：STW vs Incremental 帧预算对比 -->
+  <rect x="28" y="52" width="804" height="148" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="74" font-size="13" font-weight="700" fill="#17343B">1. 帧耗时对比（以 60 FPS / 16.6ms 预算为例）</text>
+
+  <g font-size="12">
+    <!-- STW 行 -->
+    <text x="44" y="108" fill="#C47743" font-weight="700">传统 STW：</text>
+    <rect x="130" y="90" width="90" height="28" rx="3" fill="#D8E6E0" stroke="#287B73"/>
+    <text x="175" y="108" text-anchor="middle" fill="#17343B" font-size="11">Frame 1 (11ms)</text>
+
+    <rect x="226" y="90" width="76" height="28" rx="3" fill="#D8E6E0" stroke="#287B73"/>
+    <text x="264" y="108" text-anchor="middle" fill="#17343B" font-size="11">逻辑 10ms</text>
+
+    <rect x="302" y="90" width="210" height="28" rx="3" fill="#C47743"/>
+    <text x="407" y="108" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">Full GC Stop-The-World (35ms 严重掉帧)</text>
+
+    <rect x="518" y="90" width="90" height="28" rx="3" fill="#D8E6E0" stroke="#287B73"/>
+    <text x="563" y="108" text-anchor="middle" fill="#17343B" font-size="11">Frame 3 (11ms)</text>
+
+    <text x="624" y="108" fill="#C47743" font-weight="700">单帧 45ms，明显卡顿</text>
+
+    <!-- Incremental 行 -->
+    <text x="44" y="156" fill="#287B73" font-weight="700">增量式 GC：</text>
+    <rect x="130" y="138" width="78" height="28" rx="3" fill="#D8E6E0" stroke="#287B73"/>
+    <text x="169" y="156" text-anchor="middle" fill="#17343B" font-size="11">F1 逻辑</text>
+    <rect x="208" y="138" width="32" height="28" rx="3" fill="#287B73"/>
+    <text x="224" y="156" text-anchor="middle" fill="#FFFFFF" font-size="10">3ms</text>
+
+    <rect x="248" y="138" width="78" height="28" rx="3" fill="#D8E6E0" stroke="#287B73"/>
+    <text x="287" y="156" text-anchor="middle" fill="#17343B" font-size="11">F2 逻辑</text>
+    <rect x="326" y="138" width="32" height="28" rx="3" fill="#287B73"/>
+    <text x="342" y="156" text-anchor="middle" fill="#FFFFFF" font-size="10">3ms</text>
+
+    <rect x="366" y="138" width="78" height="28" rx="3" fill="#D8E6E0" stroke="#287B73"/>
+    <text x="405" y="156" text-anchor="middle" fill="#17343B" font-size="11">F3 逻辑</text>
+    <rect x="444" y="138" width="32" height="28" rx="3" fill="#287B73"/>
+    <text x="460" y="156" text-anchor="middle" fill="#FFFFFF" font-size="10">3ms</text>
+
+    <rect x="484" y="138" width="78" height="28" rx="3" fill="#D8E6E0" stroke="#287B73"/>
+    <text x="523" y="156" text-anchor="middle" fill="#17343B" font-size="11">F4 逻辑</text>
+    <rect x="562" y="138" width="36" height="28" rx="3" fill="#287B73"/>
+    <text x="580" y="156" text-anchor="middle" fill="#FFFFFF" font-size="10">清扫</text>
+
+    <text x="614" y="156" fill="#287B73" font-weight="700">每帧稳定 &lt; 16.6ms，平滑无毛刺</text>
+    <text x="130" y="188" fill="#61747A" font-size="11">注：单帧时间片上限由 GarbageCollector.incrementalTimeSliceNanoseconds 控制（默认 3ms）</text>
+  </g>
+
+  <!-- 下半部：三色标记与 Write Barrier -->
+  <rect x="28" y="214" width="394" height="126" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="236" font-size="13" font-weight="700" fill="#287B73">2. 三色标记法（Tri-Color Marking）分帧推进</text>
+  <g font-size="12" fill="#17343B">
+    <text x="44" y="258">• <tspan font-weight="700">白色</tspan>：尚未扫描的对象（标记结束后仍白即回收）</text>
+    <text x="44" y="278">• <tspan font-weight="700">灰色</tspan>：自身已存活，但子引用尚未全部扫描</text>
+    <text x="44" y="298">• <tspan font-weight="700">黑色</tspan>：自身与全部子引用均已扫描完毕</text>
+    <text x="44" y="319" fill="#61747A">• 每帧按时间片消费灰色队列，时间到即暂停留待下帧</text>
+  </g>
+
+  <rect x="438" y="214" width="394" height="126" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="454" y="236" font-size="13" font-weight="700" fill="#C47743">3. 写屏障（Write Barrier）代价与退化边界</text>
+  <g font-size="12" fill="#17343B">
+    <text x="454" y="258">• 分帧期间游戏代码仍在改引用：若<tspan font-weight="700">黑色对象指向白色对象</tspan>，</text>
+    <text x="464" y="276">  Write Barrier 会触发重标，防止存活对象被误回收</text>
+    <text x="454" y="296">• <tspan font-weight="700">代价</tspan>：每次引用赋值多一次轻量检查，总耗时略高于 STW</text>
+    <text x="454" y="317" fill="#C47743" font-weight="700">• 退化风险：若每帧分配过快、堆在标完前耗尽，仍会强制 STW</text>
+  </g>
+</svg>

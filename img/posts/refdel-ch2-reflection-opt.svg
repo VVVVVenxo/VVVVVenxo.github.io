@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 2-1：反射调用性能优化路线（Invoke vs CreateDelegate vs 表达式树）</text>
+
+  <!-- 左栏：耗时与特性对比 -->
+  <rect x="28" y="54" width="424" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="240" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">1. 四种调用方式性能与 Unity AOT 兼容性对比</text>
+
+  <g font-size="12">
+    <rect x="44" y="94" width="392" height="50" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="56" y="113" fill="#C47743" font-weight="700">MethodInfo.Invoke（最慢，约 30x～50x 原生耗时）</text>
+    <text x="56" y="132" fill="#17343B">每次调用均走安全检查 + object[] 装箱，严禁放进每帧循环</text>
+
+    <rect x="44" y="152" width="392" height="54" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="171" fill="#17343B" font-weight="700">Expression.Compile / IL Emit（JIT 极快，AOT 受限）</text>
+    <text x="56" y="190" fill="#61747A">PC/服务端性能接近原生；但 iOS/IL2CPP 禁止动态生成机器码</text>
+
+    <rect x="44" y="214" width="392" height="56" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="56" y="233" fill="#287B73" font-weight="700">Delegate.CreateDelegate 缓存（Unity 生产首选）</text>
+    <text x="56" y="252" fill="#17343B">初始化转成强类型 Action/Func 缓存：零装箱、全平台 AOT 兼容</text>
+
+    <rect x="44" y="278" width="392" height="46" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="297" fill="#287B73" font-weight="700">Source Generator 编译期代码生成（零反射最优解）</text>
+    <text x="56" y="314" fill="#61747A">在编译阶段直接生成静态调用代码，彻底消灭运行时反射与裁剪坑</text>
+  </g>
+
+  <!-- 右栏：CreateDelegate 缓存架构 -->
+  <rect x="468" y="54" width="364" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="650" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#287B73">2. 反射转强类型委托缓存闭环</text>
+
+  <g font-size="12">
+    <rect x="484" y="94" width="332" height="50" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="496" y="113" fill="#17343B" font-weight="700">① 启动期扫描一次（仅执行 1 次）</text>
+    <text x="496" y="132" fill="#61747A">遍历特性 [MsgHandler(id)] 提取目标 MethodInfo</text>
+
+    <line x1="650" y1="144" x2="650" y2="158" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="646,155 654,155 650,161" fill="#287B73"/>
+
+    <rect x="484" y="161" width="332" height="58" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="496" y="180" fill="#287B73" font-weight="700">② 转换为开放/封闭强类型委托</text>
+    <text x="496" y="199" fill="#17343B" font-family="Consolas, monospace">Delegate.CreateDelegate(typeof(Action&lt;T&gt;), m)</text>
+    <text x="496" y="213" fill="#61747A">存入 Dictionary&lt;int, Action&lt;T&gt;&gt; 字典缓存</text>
+
+    <line x1="650" y1="219" x2="650" y2="233" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="646,230 654,230 650,236" fill="#287B73"/>
+
+    <rect x="484" y="236" width="332" height="88" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="496" y="256" fill="#287B73" font-weight="700">③ 运行期热路径 O(1) 直接调用</text>
+    <text x="496" y="276" fill="#17343B">• 查字典拿到 <tspan font-family="Consolas, monospace">Action&lt;T&gt;</tspan> 后直接 <tspan font-family="Consolas, monospace">handler(arg)</tspan></text>
+    <text x="496" y="295" fill="#17343B">• 无 <tspan font-family="Consolas, monospace">object[]</tspan> 分配、无值类型装箱、无权限重检</text>
+    <text x="496" y="314" fill="#C47743" font-weight="700">• 实测吞吐量比 MethodInfo.Invoke 高一个数量级</text>
+  </g>
+</svg>

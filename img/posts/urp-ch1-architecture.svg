@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 1-1：URP 四层核心架构与 Camera Stack 渲染调度</text>
+
+  <!-- 左栏：四层核心对象职责 -->
+  <rect x="28" y="54" width="424" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="240" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">1. 四层核心类生命周期与职责分层</text>
+
+  <g font-size="12">
+    <rect x="44" y="92" width="392" height="46" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="111" fill="#287B73" font-weight="700" font-family="Consolas, monospace">UniversalRenderPipelineAsset (.asset)</text>
+    <text x="56" y="129" fill="#17343B">磁盘配置资产：阴影/HDR/MSAA/渲染比例，创建 Pipeline 实例</text>
+
+    <line x1="240" y1="138" x2="240" y2="152" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="236,149 244,149 240,155" fill="#287B73"/>
+
+    <rect x="44" y="155" width="392" height="46" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="174" fill="#287B73" font-weight="700" font-family="Consolas, monospace">UniversalRenderPipeline (Runtime)</text>
+    <text x="56" y="192" fill="#17343B">每帧调用 Render()：相机排序、全局着色器参数与相机栈遍历</text>
+
+    <line x1="240" y1="201" x2="240" y2="215" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="236,212 244,212 240,218" fill="#287B73"/>
+
+    <rect x="44" y="218" width="392" height="46" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="56" y="237" fill="#287B73" font-weight="700" font-family="Consolas, monospace">UniversalRenderer (单相机渲染器)</text>
+    <text x="56" y="255" fill="#17343B">管理 Color/Depth RT，收集并按 Event 排序所有待执行 Pass</text>
+
+    <line x1="240" y1="264" x2="240" y2="278" stroke="#C47743" stroke-width="1.5"/>
+    <polygon points="236,275 244,275 240,281" fill="#C47743"/>
+
+    <rect x="44" y="281" width="392" height="46" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="56" y="300" fill="#C47743" font-weight="700" font-family="Consolas, monospace">RendererFeature  -&gt;  ScriptableRenderPass</text>
+    <text x="56" y="318" fill="#17343B">扩展插件容器（Create/AddRenderPasses）与最小录制单元</text>
+  </g>
+
+  <!-- 右栏：Built-in 对比与 Camera Stack -->
+  <rect x="468" y="54" width="364" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="650" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">2. Camera Stack 多相机协作机制</text>
+
+  <g font-size="12">
+    <rect x="484" y="92" width="332" height="106" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="496" y="112" fill="#287B73" font-weight="700">Base Camera（主场景相机）</text>
+    <text x="496" y="132" fill="#17343B">• 负责清空颜色与深度缓冲，渲染 3D 世界</text>
+    <text x="496" y="151" fill="#17343B">• 可开启 HDR、MSAA、后处理与场景阴影</text>
+    <text x="496" y="170" fill="#61747A">• 末尾维护 Overlay 相机列表，按顺序叠加</text>
+    <text x="496" y="189" fill="#61747A">  共用同一份 Color RT，避免额外全屏拷贝</text>
+
+    <rect x="484" y="210" width="332" height="117" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="496" y="230" fill="#C47743" font-weight="700">Overlay Camera（UI / 角色展示 / 武器）</text>
+    <text x="496" y="250" fill="#17343B">• <tspan font-weight="700">不清空颜色缓冲</tspan>，直接叠加绘制到 Base RT</text>
+    <text x="496" y="269" fill="#17343B">• 按需清空深度缓冲，解决 3D 武器穿模问题</text>
+    <text x="496" y="288" fill="#17343B">• 注意：每个 Overlay 相机都会触发一次</text>
+    <text x="496" y="307" fill="#C47743" font-weight="700">  AddRenderPasses，Feature 需过滤相机类型</text>
+  </g>
+</svg>

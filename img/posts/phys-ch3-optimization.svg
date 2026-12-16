@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 3-1：Unity 物理性能优化四板斧（碰撞矩阵 / 形状代价 / NonAlloc / 休眠）</text>
+
+  <!-- 左上：碰撞体形状代价阶梯 -->
+  <rect x="28" y="54" width="394" height="134" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="76" font-size="13" font-weight="700" fill="#287B73">1. 碰撞体几何计算开销阶梯（从低到高）</text>
+  <g font-size="12" fill="#17343B">
+    <text x="44" y="100"><tspan font-weight="700" fill="#287B73">Sphere</tspan> (距离平方) &lt; <tspan font-weight="700" fill="#287B73">Capsule</tspan> (线段距) &lt; <tspan font-weight="700" fill="#287B73">Box</tspan> (OBB)</text>
+    <text x="44" y="122">&lt;&lt; <tspan font-weight="700" fill="#C47743">Convex MeshCollider</tspan> &lt;&lt; <tspan font-weight="700" fill="#C47743">Non-Convex Mesh</tspan></text>
+    <text x="44" y="146" fill="#17343B">• 复杂建筑/道具优先用多个简单 Box/Capsule 组合拼装</text>
+    <text x="44" y="168" fill="#61747A">• MeshCollider 仅限静态低模地形，切忌直接挂高模渲染网格</text>
+  </g>
+
+  <!-- 右上：Layer 碰撞矩阵 -->
+  <rect x="438" y="54" width="394" height="134" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="454" y="76" font-size="13" font-weight="700" fill="#287B73">2. Layer Collision Matrix 裁剪 Broad-Phase</text>
+  <g font-size="12" fill="#17343B">
+    <text x="454" y="100">• 规划清晰物理层：Player / Enemy / Bullet / Env / Trigger</text>
+    <text x="454" y="122">• 在 Project Settings -&gt; Physics 取消无关层交叉勾选</text>
+    <text x="454" y="146">• 例如：子弹层不与子弹层互撞、友军不与友军互撞</text>
+    <text x="454" y="168" fill="#287B73" font-weight="700">收益：从粗筛源头直接削减 70%+ 无效碰撞对检测</text>
+  </g>
+
+  <!-- 左下：零 GC 查询 -->
+  <rect x="28" y="202" width="394" height="136" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="224" font-size="13" font-weight="700" fill="#C47743">3. 零 GC 射线与范围查询规范</text>
+  <g font-size="12" fill="#17343B">
+    <text x="44" y="246">• 用 <tspan font-family="Consolas, monospace" font-weight="700">RaycastNonAlloc</tspan> / <tspan font-family="Consolas, monospace" font-weight="700">OverlapSphereNonAlloc</tspan></text>
+    <text x="44" y="266">  替代 RaycastAll / OverlapSphere，避免每帧 new 数组</text>
+    <text x="44" y="286">• 必传精确 <tspan font-family="Consolas, monospace">layerMask</tspan> 与合理 <tspan font-family="Consolas, monospace">maxDistance</tspan>（禁穿全图）</text>
+    <text x="44" y="306">• 不检测触发器时显式传 <tspan font-family="Consolas, monospace">QueryTriggerInteraction.Ignore</tspan></text>
+    <text x="44" y="325" fill="#61747A">• 高频多射线场景（如 200 单位视野）改用 RaycastCommand</text>
+  </g>
+
+  <!-- 右下：休眠与 AutoSyncTransforms -->
+  <rect x="438" y="202" width="394" height="136" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="454" y="224" font-size="13" font-weight="700" fill="#C47743">4. 刚体休眠与 AutoSyncTransforms 陷阱</text>
+  <g font-size="12" fill="#17343B">
+    <text x="454" y="246">• 静止刚体速度低于阈值自动进入 <tspan font-weight="700">Sleep</tspan> 状态，零求解开销</text>
+    <text x="454" y="266">• 避坑：切勿在 FixedUpdate 里无脑写 <tspan font-family="Consolas, monospace">rb.velocity = 0</tspan>，</text>
+    <text x="464" y="284">会每帧强行唤醒休眠刚体</text>
+    <text x="454" y="304">• 保持 <tspan font-family="Consolas, monospace">Physics.autoSyncTransforms = false</tspan>（默认关闭），</text>
+    <text x="464" y="322" fill="#61747A">仅在修改位置后立刻需射线命中时手动调用 SyncTransforms</text>
+  </g>
+</svg>

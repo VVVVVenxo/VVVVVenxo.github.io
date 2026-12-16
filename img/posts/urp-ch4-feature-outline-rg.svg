@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 4-1：选中角色描边双 Pass 数据流与 Unity 6 RenderGraph 演进</text>
+
+  <!-- 左栏：双 Pass 角色描边实战 -->
+  <rect x="28" y="54" width="398" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="227" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">1. 选中角色描边：双 Pass 协作（AfterRenderingOpaques）</text>
+
+  <g font-size="12">
+    <rect x="44" y="92" width="366" height="70" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="56" y="112" fill="#287B73" font-weight="700">Pass 1：绘制目标纯色遮罩（Mask RT，R8 单通道）</text>
+    <text x="56" y="131" fill="#17343B">• 用 FilteringSettings(LayerMask) 只筛选选中角色</text>
+    <text x="56" y="150" fill="#17343B">• OverrideMaterial 输出纯白剪影，降采样 1/2 省带宽</text>
+
+    <line x1="227" y1="162" x2="227" y2="177" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="223,174 231,174 227,180" fill="#287B73"/>
+
+    <rect x="44" y="180" width="366" height="70" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="56" y="200" fill="#C47743" font-weight="700">Pass 2：边缘膨胀 / 差分提取外轮廓</text>
+    <text x="56" y="219" fill="#17343B">• 采样 Mask RT 邻域（Sobel 或 4/8 方向膨胀）</text>
+    <text x="56" y="238" fill="#17343B">• 用 <tspan font-family="Consolas, monospace">dilated - originMask</tspan> 仅保留外边缘像素</text>
+
+    <line x1="227" y1="250" x2="227" y2="265" stroke="#C47743" stroke-width="1.5"/>
+    <polygon points="223,262 231,262 227,268" fill="#C47743"/>
+
+    <rect x="44" y="268" width="366" height="56" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="288" fill="#17343B" font-weight="700">叠加回 CameraColorTarget（Blend SrcAlpha OneMinusSrcAlpha）</text>
+    <text x="56" y="308" fill="#61747A">优势：无需修改角色主材质，不打断 SRP Batcher，无硬边断缝</text>
+  </g>
+
+  <!-- 右栏：URP 14 vs Unity 6 RenderGraph -->
+  <rect x="442" y="54" width="390" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="637" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">2. URP 14 (Execute) vs Unity 6 URP 17 (RenderGraph)</text>
+
+  <g font-size="12">
+    <rect x="458" y="92" width="358" height="106" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="470" y="112" fill="#61747A" font-weight="700">URP 14（Unity 2022 LTS，命令式手动管理）</text>
+    <text x="470" y="132" fill="#17343B">• 覆写 <tspan font-family="Consolas, monospace">OnCameraSetup</tspan> + <tspan font-family="Consolas, monospace">Execute</tspan> 手动管 RTHandle</text>
+    <text x="470" y="151" fill="#17343B">• 多个 Feature 各自持有临时 RT，显存难以跨 Pass 复用</text>
+    <text x="470" y="170" fill="#17343B">• 引擎无法提前感知读写依赖，难以自动合并 SubPass</text>
+    <text x="470" y="189" fill="#61747A">• Unity 6 中仅作为 Compatibility Mode 保留</text>
+
+    <rect x="458" y="210" width="358" height="114" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="470" y="230" fill="#287B73" font-weight="700">URP 17（Unity 6 RenderGraph，声明式编排）</text>
+    <text x="470" y="250" fill="#17343B">• 覆写 <tspan font-family="Consolas, monospace">RecordRenderGraph</tspan>，先声明读/写资源句柄</text>
+    <text x="470" y="269" fill="#17343B">• <tspan font-weight="700">显存自动别名复用</tspan>：生命周期不重叠的 RT 共用显存</text>
+    <text x="470" y="288" fill="#17343B">• <tspan font-weight="700">自动 Pass 剔除</tspan>：输出未被下游消费的 Pass 直接跳过</text>
+    <text x="470" y="307" fill="#C47743" font-weight="700">• 移动端自动合并 Native RenderPass，大幅降带宽</text>
+  </g>
+</svg>
