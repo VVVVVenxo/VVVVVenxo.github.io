@@ -191,6 +191,6 @@ public class CombatSensor : MonoBehaviour
 1. **Timeline 锁定毛刺帧**：在 Unity Profiler 的 CPU Usage → Timeline 视图中，观察黄色/橙色的 `GC.Collect` 或 `GC.Incremental` 块耗时，同时查看帧级 `GC.Alloc` 曲线是否呈周期性锯齿上涨。
 2. **定位精确分配行号**：切到 Hierarchy 视图，按 **`GC Alloc`** 列降序排列。无需开启会严重拖慢帧率的 `Deep Profile`，直接在 Profiler 顶部勾选 **`Call Stacks`**（仅针对 `GC.Alloc` 采样调用栈），就能以极低开销直接定位到触发分配的精确文件名和代码行。
 3. **Memory Profiler 查碎片与泄漏**：用官方 `com.unity.memoryprofiler` 包在进入战斗前、战斗中、退出战斗返回主城后各抓一份内存快照做 Diff：
-   - 若返回主城后托管堆总占用居高不下，优先检查未解绑的静态事件、单例缓存字典、以及 Lua/C# 跨堆闭包引用；
+   - 若返回主城后托管堆总占用居高不下，优先检查[未解绑的静态事件](/2025/06/05/【CSharp】反射与委托/#41-强引用泄漏链路与-destroy-假释放现象)、单例缓存字典、以及 Lua/C# 跨堆闭包引用；
    - 若已用对象体积很小但托管堆预留总体积巨大，说明存在严重的 Boehm 内存碎片，需回查瞬时大数组分配点并引入 `ArrayPool<T>` 或预分配缓冲。
 4. **建立项目性能红线**：在自动化跑测中设定红线指标——常态战斗每帧 `GC.Alloc` 控制在 **1KB 以内**（理想状态 0B），仅在 UI 首次打开、切场加载等低频节点允许可控分配，并在 Loading 窗口统一回收。

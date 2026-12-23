@@ -80,7 +80,7 @@ Canvas Scaler 组件提供了三种缩放模式来适配不同分辨率：
 
 ### DrawCall 影响性能的原因
 
-- 每次 DrawCall 都有额外的 CPU 开销
+- 每次 DrawCall 都有额外的 [CPU 开销](/2026/11/27/【Unity】DrawCall与合批优化/#11-drawcallbatches-与-setpass-call-的区别)
 - DrawCall 过多会导致 CPU 成为瓶颈
 - 游戏会出现卡顿
 

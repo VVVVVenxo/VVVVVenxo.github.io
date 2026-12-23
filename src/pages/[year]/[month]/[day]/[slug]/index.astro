@@ -1,9 +1,14 @@
 ---
 import BaseLayout from '../../../../../layouts/BaseLayout.astro';
 import { getAllPosts, toTermSlug, type PostItem } from '../../../../../lib/posts';
+import { getReadingPaths } from '../../../../../lib/topics';
 
 export async function getStaticPaths() {
   const posts = await getAllPosts();
+  const reading = new Map(getReadingPaths(posts).flatMap(path =>
+    path.steps.map(({ post }, index) => [post.slug, { path, index }] as const)
+  ));
+
   return posts.map((post, index) => ({
     params: {
       year: post.year,
@@ -13,6 +18,7 @@ export async function getStaticPaths() {
     },
     props: {
       post,
+      reading: reading.get(post.slug),
       prevPost: index > 0 ? posts[index - 1] : null,
       nextPost: index < posts.length - 1 ? posts[index + 1] : null,
     },
@@ -21,11 +27,15 @@ export async function getStaticPaths() {
 
 interface Props {
   post: PostItem;
+  reading?: { path: ReturnType<typeof getReadingPaths>[number]; index: number };
   prevPost: PostItem | null;
   nextPost: PostItem | null;
 }
 
-const { post, prevPost, nextPost } = Astro.props;
+const { post, reading, prevPost, nextPost } = Astro.props;
+const prerequisite = reading?.path.steps[reading.index - 1]?.post;
+const nextStep = reading?.path.steps[reading.index + 1];
+const recommendation = nextStep?.post ?? reading?.path.further;
 ---
 
 <BaseLayout
@@ -97,47 +107,64 @@ const { post, prevPost, nextPost } = Astro.props;
             </div>
           )}
         </div>
+        {reading && (
+          <nav
+            class="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm text-[var(--text-secondary)]"
+            aria-label="所属专题与前置阅读"
+          >
+            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <a href={`/topics/${reading.path.track.slug}/`} class="hover:text-[var(--accent)]">
+                {reading.path.track.title}
+              </a>
+              <span aria-hidden="true">/</span>
+              <a class="home-text-link" href={reading.path.url}>{reading.path.title}</a>
+              <span>第 {reading.index + 1} / {reading.path.steps.length} 篇</span>
+            </div>
+            {prerequisite ? (
+              <a href={prerequisite.url} class="hover:text-[var(--accent)]">
+                前置阅读 · <span class="underline underline-offset-4">{prerequisite.cleanTitle}</span>
+              </a>
+            ) : (
+              <span>路线起点，可直接阅读</span>
+            )}
+          </nav>
+        )}
       </header>
 
       <div class="prose max-w-none" lang="zh-CN" set:html={post.htmlContent} />
 
-      <!-- Prev / Next Flat Navigation -->
+      {reading && recommendation && (
+        <nav class="mt-14 border-t border-[var(--border-color)] py-6" aria-label="按路线继续阅读">
+          <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 text-sm">
+            <span class="text-[var(--text-secondary)]">
+              {nextStep ? '推荐下一篇' : '路线末篇 · 延伸阅读'}
+            </span>
+            <a class="home-text-link" href={reading.path.url}>{reading.path.title} · 完整路线</a>
+          </div>
+          <a class="group block" href={recommendation.url}>
+            <span class="text-xl font-semibold group-hover:text-[var(--accent)]">
+              {recommendation.cleanTitle} <span class="text-[var(--accent)]" aria-hidden="true">→</span>
+            </span>
+            {nextStep && <p class="mt-1 text-[var(--text-secondary)]">{nextStep.question}</p>}
+          </a>
+        </nav>
+      )}
+
       {
         (prevPost || nextPost) && (
           <nav
-            class="mt-16 grid grid-cols-1 gap-6 border-t border-[var(--border-color)] pt-8 md:grid-cols-2"
-            aria-label="上下篇文章导航"
+            class="grid gap-x-8 gap-y-3 border-t border-[var(--border-color)] pt-5 text-sm
+              text-[var(--text-secondary)] md:grid-cols-2"
+            aria-label="按发布时间浏览"
           >
-            <div>
-              {prevPost && (
-                <a
-                  href={prevPost.url}
-                  class="group block rounded border border-transparent p-2 -m-2 transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-secondary)]"
-                >
-                  <span class="text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">
-                    ← 新一篇
-                  </span>
-                  <p class="mt-1.5 font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
-                    {prevPost.cleanTitle}
-                  </p>
-                </a>
-              )}
-            </div>
-            <div class="md:text-right">
-              {nextPost && (
-                <a
-                  href={nextPost.url}
-                  class="group block rounded border border-transparent p-2 -m-2 transition-colors hover:border-[var(--border-color)] hover:bg-[var(--bg-secondary)]"
-                >
-                  <span class="text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">
-                    旧一篇 →
-                  </span>
-                  <p class="mt-1.5 font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent)]">
-                    {nextPost.cleanTitle}
-                  </p>
-                </a>
-              )}
-            </div>
+            {prevPost && (
+              <a href={prevPost.url} class="hover:text-[var(--accent)]">← 新一篇 · {prevPost.cleanTitle}</a>
+            )}
+            {nextPost && (
+              <a href={nextPost.url} class="hover:text-[var(--accent)] md:col-start-2 md:text-right">
+                旧一篇 · {nextPost.cleanTitle} →
+              </a>
+            )}
           </nav>
         )
       }

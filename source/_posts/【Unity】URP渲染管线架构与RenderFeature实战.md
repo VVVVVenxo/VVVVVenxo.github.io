@@ -29,7 +29,7 @@ Built-in（内置渲染管线）的主循环写死在引擎 C++ 层，业务侧�
 
 1. **渲染流程全链路 C# 可控**：视锥剔除、物体排序、渲染目标（RenderTarget）绑定以及每个渲染 Pass 的插入顺序全部由 C# 源码编排，项目组可直接阅读甚至按需魔改管线。
 2. **单 Pass 多光源渲染（Single-Pass Forward）**：Built-in 前向渲染中，场景里每多一盏逐像素附加光（Point / Spot Light），受照物体就要额外跑一次 `ForwardAdd` Pass，导致 DrawCall 与顶点变换开销成倍增长；URP 在 CPU 侧将可见光源数据打包进常量缓冲区（或在 Forward+ 中按屏幕分块构建光源列表），在**一次前向 Pass 内算完主光源与全部附加光源**。
-3. **原生支持 SRP Batcher**：将材质属性持久化存放在显存的 `UnityPerMaterial` 常量缓冲区中。只要物体共用同一个 Shader 变体，哪怕网格与材质球不同，也能大幅削减 CPU 切换材质状态（`SetPass Call`）的开销。
+3. **原生支持 [SRP Batcher](/2026/11/27/【Unity】DrawCall与合批优化/#41-srp-batcher-的底层工作机制)**：将材质属性持久化存放在显存的 `UnityPerMaterial` 常量缓冲区中。只要物体共用同一个 Shader 变体，哪怕网格与材质球不同，也能大幅削减 CPU 切换材质状态（`SetPass Call`）的开销。
 4. **模块化扩展替代 `OnRenderImage`**：不再在相机组件上叠挂多个脚本、每挂一个就多一次全屏 Blit，而是统一由 `ScriptableRendererFeature` 挂载到 Renderer 资产上，按 `RenderPassEvent` 精确插入管线指定位置。
 
 ---

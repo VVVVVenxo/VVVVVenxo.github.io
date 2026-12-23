@@ -28,7 +28,7 @@ description: 从源码层面剖析 UGUI 的运作机制——图形绘制管线�
 
 ## 一、图形绘制过程
 
-UGUI 中所有可见元素（Image、Text、RawImage）最终都要生成网格并提交渲染。这个过程由 `CanvasUpdateRegistry` 统一驱动：当某个 Graphic 被标记为脏（需要重绘）时，会注册到更新队列，在合适时机统一执行 `Rebuild`。
+UGUI 中所有可见元素（Image、Text、RawImage）最终都要生成网格并[提交渲染](/2026/11/27/【Unity】DrawCall与合批优化/#21-ugui-合批四步流程)。这个过程由 `CanvasUpdateRegistry` 统一驱动：当某个 Graphic 被标记为脏（需要重绘）时，会注册到更新队列，在合适时机统一执行 `Rebuild`。
 
 ![图形绘制-绘制过程](/img/posts/ugui-01.png)
 

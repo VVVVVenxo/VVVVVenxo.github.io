@@ -166,7 +166,7 @@ public class UIWindowLoader : MonoBehaviour
 
 ![热更新对比（Lua 虚拟机桥接 vs HybridCLR 原生 C# 混合执行）](/img/posts/res-ch4-hybridclr-hotupdate.svg)
 
-| 对比维度 | 传统方案：`xLua` / `ToLua`（Lua 虚拟机） | 现代方案：`HybridCLR`（原生 C# 混合执行） |
+| 对比维度 | 传统方案：[`xLua`](/2026/10/20/【Unity】Lua编程与xLua热更新机制/#五热更新实现机制) / `ToLua`（Lua 虚拟机） | 现代方案：`HybridCLR`（原生 C# 混合执行） |
 | :--- | :--- | :--- |
 | **核心实现原理** | 内嵌 C 语言编写的 Lua 虚拟机，将 Lua 脚本文本打入 AB 包下载并解释执行。 | 改造扩充 `libil2cpp` 运行时，直接内置高效的寄存器型 IL 字节码解释器。 |
 | **编程语言与工程流** | **C# + Lua 双语言割裂**：底层框架用 C#，热更业务用 Lua，无法直接共享类型定义。 | **纯 C# 单语言统一**：主包与热更包均使用标准 C# 编写，共享全部 IDE 重构与静态检查。 |

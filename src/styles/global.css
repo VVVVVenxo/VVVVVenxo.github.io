@@ -96,9 +96,6 @@ body {
   }
 }
 
-@view-transition {
-  navigation: auto;
-}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.25s;
@@ -1414,26 +1411,24 @@ body {
 .site-roadmap-card:nth-child(n + 3) {
   border-top: 1px solid var(--border-color);
 }
-.prose .site-roadmap-card h3 {
+.site-roadmap-card h2 {
   margin: 0 0 10px;
   color: var(--text-primary);
   font-family: var(--font-serif);
   font-size: 1.25rem;
 }
-.prose .site-roadmap-card p {
-  margin: 0 0 14px;
-  color: var(--text-secondary);
-  font-size: 0.9375rem;
-  line-height: 1.75;
+.site-roadmap-card details + details {
+  border-top: 1px dashed var(--border-color);
 }
-.prose .site-roadmap-card ul {
-  margin: 0;
-  padding-left: 18px;
-}
-.prose .site-roadmap-card li {
-  margin: 6px 0;
+.site-roadmap-card summary {
+  cursor: pointer;
+  padding-block: 10px;
   font-size: 0.9375rem;
-  line-height: 1.65;
+}
+.site-roadmap-card summary::marker,
+.site-roadmap-card summary:hover,
+.site-roadmap-card details[open] summary {
+  color: var(--accent);
 }
 
 /* Custom Scrollbar */

@@ -4,12 +4,14 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { renderMarkdown, getAllPosts } from '../../lib/posts';
+import { getReadingPaths, knowledgeTracks } from '../../lib/topics';
 
 const aboutFile = path.resolve(process.cwd(), 'source/about/index.md');
 const rawAbout = fs.readFileSync(aboutFile, 'utf8');
 const { content } = matter(rawAbout);
 const { html } = await renderMarkdown(content);
 const posts = await getAllPosts();
+const paths = getReadingPaths(posts);
 ---
 
 <BaseLayout
@@ -18,15 +20,44 @@ const posts = await getAllPosts();
   activeNav="about"
 >
   <div class="container py-12 md:py-16">
-    <header class="page-heading">
+    <header>
       <h1 class="text-4xl font-bold tracking-tight text-[var(--text-primary)] md:text-5xl">
         知识图谱与关于
       </h1>
       <p class="mt-4 max-w-2xl text-base leading-8 text-[var(--text-secondary)]">
-        全站目前已收录 {posts.length} 篇体系化技术手记，按四大核心方向整理。
+        全站共 {posts.length} 篇文章，分为 {paths.length} 条阅读路线。展开路线可选读单篇，点击专题可查看学习顺序。
       </p>
     </header>
 
+    <div class="site-roadmap-grid">
+      {knowledgeTracks.map(track => (
+        <section id={track.slug} class="site-roadmap-card scroll-mt-24">
+          <h2 class="font-semibold">
+            <a href={`/topics/${track.slug}/`} class="hover:text-[var(--accent)]">
+              {track.title} <span aria-hidden="true" class="text-[var(--accent)]">→</span>
+            </a>
+          </h2>
+          {paths.filter(path => path.track.slug === track.slug).map(path => (
+            <details>
+              <summary>
+                <span class="float-right ml-2 text-xs leading-6 text-[var(--text-secondary)]">
+                  {path.steps.length} 篇
+                </span>
+                {path.title}
+              </summary>
+              <ol class="ml-6 list-decimal text-sm text-[var(--text-secondary)]">
+                {path.steps.map(({ post }) => (
+                  <li>
+                    <a href={post.url} class="block py-1 hover:text-[var(--accent)]">{post.cleanTitle}</a>
+                  </li>
+                ))}
+              </ol>
+              <a class="home-text-link my-3" href={path.url}>查看路线 · 约 {path.minutes} 分钟 →</a>
+            </details>
+          ))}
+        </section>
+      ))}
+    </div>
     <div class="prose about-prose" lang="zh-CN" set:html={html} />
   </div>
 </BaseLayout>

@@ -160,7 +160,9 @@ function stripHtml(html: string): string {
 }
 
 function countWordsAndReadingTime(markdown: string): { wordCount: number; readingMinutes: number } {
-  const withoutCode = markdown.replace(/```[\s\S]*?```/g, ' ');
+  const withoutCode = markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/(?<!!)\[([^\]\n]+)\]\(\/[^)\n]+\)/g, '$1');
   const cjkMatches = withoutCode.match(/[\u4e00-\u9fa5]/g) || [];
   const latinMatches = withoutCode
     .replace(/[\u4e00-\u9fa5]/g, ' ')

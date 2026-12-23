@@ -49,7 +49,7 @@ description: 系统梳理 Unity 渲染提交瓶颈与四类合批技术：DrawCa
 
 ## 第 2 章：UGUI 合批规则与界面动静分离
 
-UGUI 的网格合批以 **`Canvas`（画布，不含嵌套的子 `Canvas`）** 为基本单位，合批计算在引擎后台工作线程中并行执行，完整流程分为四个步骤：
+UGUI 的[网格合批](/2025/06/05/【Unity】UI与渲染优化/#ugui-合批规则)以 **`Canvas`（画布，不含嵌套的子 `Canvas`）** 为基本单位，合批计算在引擎后台工作线程中并行执行，完整流程分为四个步骤：
 
 ![UGUI 合批四步流程（深度值 Depth 计算、四级排序与相邻网格合并）](/img/posts/dc-ch2-ugui-batching.svg)
 

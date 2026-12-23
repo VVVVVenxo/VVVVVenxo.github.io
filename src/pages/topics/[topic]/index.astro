@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getAllPosts, toTermSlug } from '../../../lib/posts';
-import { knowledgeTracks } from '../../../lib/topics';
+import { getReadingPaths, knowledgeTracks } from '../../../lib/topics';
 
 export function getStaticPaths() {
   return knowledgeTracks.map(track => ({ params: { topic: track.slug }, props: { track } }));
@@ -13,42 +13,83 @@ interface Props {
 
 const { track } = Astro.props;
 const posts = await getAllPosts();
-// Articles can belong to more than one category in the same topic.
-const groups = track.categories.map(name => ({
-  name,
-  posts: posts.filter(post => track.categories.find(cat => post.categories.includes(cat)) === name),
-})).filter(group => group.posts.length);
+const paths = getReadingPaths(posts).filter(path => path.track.slug === track.slug);
+const included = new Set(paths.flatMap(path => path.steps.map(step => step.post.slug)));
+const related = posts.filter(post =>
+  !included.has(post.slug) && post.categories.some(category => track.categories.includes(category)));
 ---
 
 <BaseLayout title={track.title} description={track.description} activeNav="categories">
   <div class="container py-12 md:py-16">
     <header class="mb-8">
-      <a class="home-text-link mb-4" href="/#tracks-heading">← 全部专题</a>
+      <a class="home-text-link mb-4" href={`/about/#${track.slug}`}>← 阅读路线图</a>
       <h1 class="display-title">{track.title}</h1>
       <p class="mt-4 max-w-2xl text-base leading-8 text-[var(--text-secondary)]">{track.description}</p>
     </header>
 
-    <div class:list={{ 'category-directory': groups.length > 1 }}>
-      {groups.map(group => (
-        <section class="category-directory__card">
-          <div class="category-directory__head">
-            <a class="category-directory__title" href={`/categories/${encodeURIComponent(toTermSlug(group.name))}/`}>
-              <h2>{group.name}</h2>
-              <span class="category-directory__badge">{group.posts.length} 篇</span>
-            </a>
-          </div>
-          <ul class="category-directory__list">
-            {group.posts.map(post => (
-              <li>
-                <a href={post.url}>
-                  <span>{post.cleanTitle}</span>
-                  <time datetime={post.dateStr}>{post.dateStr}</time>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+    <nav class="mb-8 flex flex-wrap gap-x-6 gap-y-2" aria-label="本专题阅读路线">
+      {paths.map(path => <a class="home-text-link" href={`#${path.id}`}>{path.title}</a>)}
+    </nav>
+
+    {paths.map(path => (
+      <section id={path.id} class="reading-path scroll-mt-24 border-t border-[var(--border-color)] py-8">
+        <div>
+          <h2 class="text-xl font-semibold">{path.title}</h2>
+          <p class="mt-2 text-sm text-[var(--text-secondary)]">
+            {path.steps.length} 篇 · 约 {path.minutes} 分钟
+          </p>
+        </div>
+        <ol>
+          {path.steps.map(({ post, question }, index) => (
+            <li>
+              <a href={post.url} class="group grid grid-cols-[2rem_1fr_auto] items-baseline gap-x-2">
+                <span class="text-sm tabular-nums text-[var(--accent)]">{String(index + 1).padStart(2, '0')}</span>
+                <span class="font-semibold group-hover:text-[var(--accent)]">{post.cleanTitle}</span>
+                <span class="text-xs text-[var(--text-tertiary)]">{post.readingMinutes} 分钟</span>
+                <span class="col-span-2 col-start-2 mt-1 text-sm text-[var(--text-secondary)]">{question}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+
+    {related.length > 0 && (
+      <section class="category-directory__card">
+        <h2 class="mb-3 text-xl font-semibold">相关阅读</h2>
+        <ul class="category-directory__list">
+          {related.map(post => (
+            <li><a href={post.url}><span>{post.cleanTitle}</span><span>{post.categoryBadge}</span></a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <nav class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm" aria-label="按分类浏览">
+      {track.categories.map(name => (
+        <a class="home-text-link" href={`/categories/${encodeURIComponent(toTermSlug(name))}/`}># {name}</a>
       ))}
-    </div>
+    </nav>
   </div>
 </BaseLayout>
+
+<style>
+  .reading-path {
+    display: grid;
+    gap: 24px;
+  }
+  .reading-path li + li {
+    border-top: 1px dashed var(--border-color);
+  }
+  .reading-path li a {
+    padding-block: 14px;
+  }
+  .reading-path li:first-child a {
+    padding-top: 0;
+  }
+  @media (min-width: 768px) {
+    .reading-path {
+      grid-template-columns: 30% minmax(0, 1fr);
+    }
+  }
+</style>
