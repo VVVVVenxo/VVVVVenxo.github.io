@@ -11,8 +11,8 @@ interface Props {
 }
 
 const {
-  title = "VVVVVenxo's Blog · 游戏客户端工程手记",
-  description = '专注游戏客户端开发，记录 C++、C#、Unity 架构、网络同步、实时渲染与 AI 工程实践。',
+  title = 'VVVVVenxo 的博客',
+  description = '游戏客户端开发笔记，涵盖 Unity、C++/C#、图形学与网络。',
   ogImage = '/img/Avatar.jpg',
   ogType = 'website',
   activeNav,
@@ -86,7 +86,7 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
         >
           <img src="/img/cat.ico" alt="" class="brand-mark" width="30" height="30" />
           <span class="brand-name">VVVVVenxo</span>
-          <span class="brand-caption">游戏客户端工程手记</span>
+          <span class="brand-caption">客户端开发笔记</span>
         </a>
 
         <nav class="hidden items-center gap-1 md:flex" aria-label="主导航">
@@ -245,7 +245,7 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
           <input
             id="search-input"
             type="search"
-            placeholder="搜索文章标题、关键词、技术栈（支持 C++ / Unity / 渲染 / 网络...）"
+            placeholder="搜索文章…"
             class="w-full bg-transparent text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
             autocomplete="off"
           />
@@ -258,7 +258,7 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
           </button>
         </div>
         <div id="search-results" class="max-h-[62vh] overflow-y-auto divide-y divide-[var(--border-subtle)] px-4 py-2 text-sm">
-          <p class="py-6 text-center text-[var(--text-tertiary)]">输入关键词开始检索全部文章…</p>
+          <p class="py-6 text-center text-[var(--text-tertiary)]">输入关键词搜索</p>
         </div>
       </div>
     </div>
@@ -328,7 +328,7 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
           document.body.style.overflow = 'hidden';
           searchInput.focus();
           if (!indexRequest) {
-            searchResults.textContent = '正在加载全文索引…';
+            searchResults.textContent = '加载中…';
             indexRequest = fetch('/search.json')
               .then(res => {
                 if (!res.ok) throw new Error(res.statusText);
@@ -340,7 +340,7 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
               })
               .catch(() => {
                 indexRequest = null;
-                searchResults.textContent = '索引加载失败，请关闭搜索后重试。';
+                searchResults.textContent = '加载失败，请重试';
               });
           }
         }
@@ -385,7 +385,7 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
           const q = searchInput.value.trim().toLowerCase();
           searchResults.scrollTop = 0;
           if (!q) {
-            searchResults.textContent = '输入关键词开始检索全部文章…';
+            searchResults.textContent = '输入关键词搜索';
             return;
           }
 
@@ -408,7 +408,7 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
           }
           matches.sort((a, b) => b.rank - a.rank);
           if (!matches.length) {
-            searchResults.textContent = '没有找到匹配的文章';
+            searchResults.textContent = '无匹配结果';
             return;
           }
 

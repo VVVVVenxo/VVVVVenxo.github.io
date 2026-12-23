@@ -1,17 +1,17 @@
 ---
-title: 关于与知识图谱
+title: 关于
 date: 2024-01-01 00:00:00
 type: "about"
 comments: false
 ---
 
-## 关于我与联系
+## 关于我
 
-你好，我是 **VVVVVenxo**！一名软件工程专业背景的游戏开发者，目前在 **上海某游戏大厂** 担任游戏客户端开发。这里是一份持续更新的**游戏客户端工程手记**，用来沉淀从编程语言底层、游戏引擎核心机制、客户端架构设计到实时图形与 AI 工具链的工程思考。
+你好，我是 **VVVVVenxo**，游戏客户端开发，目前在上海从事 Unity 商业项目研发。这个博客用来记录平时整理的引擎、语言、图形学和工具链笔记。
 
-- **主力方向**：Unity 商业项目客户端开发、底层性能优化、框架与工具链研发
-- **技术兴趣**：游戏客户端架构 / 网络同步 / 计算机图形学与实时渲染 / AI Agent 工程实践
-- **常用语言与引擎**：C#、C++、Lua、Python · Unity、Unreal Engine
+- **方向**：Unity 客户端开发、性能优化、框架与工具链
+- **关注**：客户端架构 / 网络同步 / 图形学与渲染 / AI 工具
+- **常用**：C#、C++、Lua、Python · Unity、Unreal Engine
 <div class="about-contact-grid">
   <a href="https://github.com/VVVVVenxo" target="_blank" rel="noopener" class="about-contact-item">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>

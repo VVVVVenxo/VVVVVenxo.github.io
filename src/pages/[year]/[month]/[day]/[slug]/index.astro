@@ -125,7 +125,7 @@ const recommendation = nextStep?.post ?? reading?.path.further;
                 前置阅读 · <span class="underline underline-offset-4">{prerequisite.cleanTitle}</span>
               </a>
             ) : (
-              <span>路线起点，可直接阅读</span>
+              <span>路线起点</span>
             )}
           </nav>
         )}
@@ -137,7 +137,7 @@ const recommendation = nextStep?.post ?? reading?.path.further;
         <nav class="mt-14 border-t border-[var(--border-color)] py-6" aria-label="按路线继续阅读">
           <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 text-sm">
             <span class="text-[var(--text-secondary)]">
-              {nextStep ? '推荐下一篇' : '路线末篇 · 延伸阅读'}
+              {nextStep ? '下一篇' : '延伸阅读'}
             </span>
             <a class="home-text-link" href={reading.path.url}>{reading.path.title} · 完整路线</a>
           </div>
@@ -171,9 +171,8 @@ const recommendation = nextStep?.post ?? reading?.path.further;
 
       <!-- Giscus Comments -->
       <section class="mt-14 border-t border-[var(--border-subtle)] pt-8" aria-label="评论区">
-        <div class="mb-5 flex items-baseline gap-3">
-          <h2 class="text-lg font-semibold text-[var(--text-primary)]">讨论与评论</h2>
-          <span class="text-[0.8125rem] text-[var(--text-tertiary)]">由 GitHub Discussions 驱动</span>
+        <div class="mb-5">
+          <h2 class="text-lg font-semibold text-[var(--text-primary)]">评论</h2>
         </div>
         <div id="giscus-container"></div>
       </section>

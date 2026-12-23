@@ -20,7 +20,7 @@ const { name, posts } = Astro.props;
 
 <BaseLayout
   title={`#${name} | VVVVVenxo 的博客`}
-  description={`浏览包含标签「#${name}」的 ${posts.length} 篇技术文章。`}
+  description={`#${name} 标签下的 ${posts.length} 篇文章。`}
   activeNav="tags"
 >
   <div class="container py-12 md:py-16">
@@ -29,7 +29,7 @@ const { name, posts } = Astro.props;
         # {name}
       </h1>
       <p class="mt-4 max-w-2xl text-base leading-8 text-[var(--text-secondary)]">
-        共 {posts.length} 篇相关文章，按发布时间倒序排列。
+        共 {posts.length} 篇
       </p>
       <div class="mt-5">
         <a href="/tags" class="home-text-link">← 返回全部标签</a>

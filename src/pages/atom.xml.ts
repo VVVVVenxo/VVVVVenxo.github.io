@@ -12,8 +12,8 @@ function xmlEscape(str: string): string {
 
 export const GET: APIRoute = async () => {
   const siteUrl = 'https://VVVVVenxo.github.io';
-  const siteTitle = "VVVVVenxo's Blog";
-  const siteDesc = '专注游戏客户端开发，记录 C++、C#、Unity 架构、网络同步、实时渲染与 AI 工程实践。';
+  const siteTitle = 'VVVVVenxo 的博客';
+  const siteDesc = '游戏客户端开发笔记，涵盖 Unity、C++/C#、图形学与网络。';
   const author = 'VVVVVenxo';
 
   const posts = await getAllPosts();

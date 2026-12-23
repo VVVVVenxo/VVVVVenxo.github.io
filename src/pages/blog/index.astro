@@ -8,8 +8,8 @@ const filterCategories = categories.filter(c => !['技术笔记', '随笔杂谈'
 ---
 
 <BaseLayout
-  title="技术博客：游戏客户端架构、Unity、C++ 与图形学 | VVVVVenxo 的博客"
-  description={`阅读 VVVVVenxo 的 ${posts.length} 篇技术文章，涵盖 Unity 引擎与渲染优化、C++ / C# 底层机制、计算机基础与 AI 工程实践。`}
+  title="博客 | VVVVVenxo 的博客"
+  description={`共 ${posts.length} 篇文章。`}
   activeNav="blog"
 >
   <div class="container py-12 md:py-16">
@@ -18,7 +18,7 @@ const filterCategories = categories.filter(c => !['技术笔记', '随笔杂谈'
         博客
       </h1>
       <p class="mt-4 max-w-2xl text-base leading-8 text-[var(--text-secondary)]">
-        共 {posts.length} 篇文章，按发布时间倒序整理。
+        共 {posts.length} 篇
       </p>
 
       <div class="blog-filter-bar">
@@ -44,7 +44,7 @@ const filterCategories = categories.filter(c => !['技术笔记', '随笔杂谈'
             id="blog-instant-filter"
             type="search"
             class="blog-filter-input"
-            placeholder="本页快速过滤标题 / 标签…"
+            placeholder="过滤标题或标签…"
             autocomplete="off"
           />
         </div>
@@ -84,7 +84,7 @@ const filterCategories = categories.filter(c => !['技术笔记', '随笔杂谈'
       }
     </div>
     <p id="blog-filter-empty" class="hidden py-12 text-center text-sm text-[var(--text-tertiary)]">
-      没有找到匹配当前筛选词的文章。
+      无匹配文章
     </p>
   </div>
 

@@ -44,23 +44,23 @@ const topicList = preferredTopics
 
 const featuredProjects = [
   {
-    title: 'LEngine 游戏客户端核心框架',
-    description: '商业级 Unity 客户端基础架构：资源管理、事件总线、UI 栈管理、对象池与热更新工作流封装。',
+    title: 'LEngine',
+    description: 'Unity 客户端框架：资源管理、事件、UI 栈、对象池与热更新。',
     href: '/2025/01/15/%E3%80%90%E9%A1%B9%E7%9B%AE%E5%AE%9E%E6%88%98%E3%80%91LEngine%E6%A1%86%E6%9E%B6/',
   },
   {
-    title: 'OpenGL 大规模自然场景实时漫游系统',
-    description: '从零实现的 C++ / OpenGL 渲染引擎实践：高度图地形、天空盒、Phong/PBR 光照、水体反射与摄像机漫游。',
+    title: 'OpenGL 场景漫游',
+    description: 'C++ / OpenGL 实现地形、天空盒、光照与水体反射。',
     href: '/2026/01/15/%E3%80%90%E9%A1%B9%E7%9B%AE%E5%AE%9E%E6%88%98%E3%80%91OpenGL%E6%BC%AB%E6%B8%B8%E7%B3%BB%E7%BB%9F/',
   },
   {
-    title: 'GameplayFramework 模块化业务与战斗框架',
-    description: '解耦表现层与逻辑层的游戏玩法框架设计：实体组件、状态机、技能与 Buff 管线。',
+    title: 'GameplayFramework',
+    description: '逻辑与表现分离的玩法框架：实体、状态机、技能与 Buff。',
     href: '/2025/01/15/%E3%80%90%E9%A1%B9%E7%9B%AE%E5%AE%9E%E6%88%98%E3%80%91GameplayFrameWork%E6%A1%86%E6%9E%B6/',
   },
   {
-    title: '技术博客程序化 SVG/PNG 封面生成系统',
-    description: '基于 Python 与无头浏览器的编辑部风格工程图解封面生成器，根据文章主题自动绘制架构与数据结构图。',
+    title: '博客封面生成工具',
+    description: '用 Python 自动生成文章的 SVG/PNG 封面图。',
     href: '/2026/07/30/%E3%80%90AI%E6%8E%A2%E7%B4%A2%E3%80%91%E8%87%AA%E5%8A%A8%E5%8C%96%E5%B0%81%E9%9D%A2%E7%94%9F%E6%88%90%E7%B3%BB%E7%BB%9F/',
   },
 ];
@@ -72,14 +72,14 @@ const featuredProjects = [
     <section class="home-intro" aria-labelledby="home-heading">
       <div>
         <h1 id="home-heading">
-          VVVVVenxo<span>的工程笔记</span>
+          VVVVVenxo
         </h1>
         <p>
-          记录游戏客户端架构、Unity 引擎与实时渲染、C++ / C# 底层机制，以及 AI 工具链与写代码过程中的思考。
+          游戏客户端开发，记录 Unity、C++/C#、图形学与日常踩坑。
         </p>
         <div class="home-intro-links">
-          <a href="/blog" class="home-text-link">浏览全部文章</a>
-          <a href="/about" class="home-text-link">知识图谱</a>
+          <a href="/blog" class="home-text-link">全部文章</a>
+          <a href="/about" class="home-text-link">阅读路线</a>
           <a
             href="https://github.com/VVVVVenxo"
             target="_blank"
@@ -223,8 +223,8 @@ const featuredProjects = [
               <circle cx="5" cy="19" r="1"></circle>
             </svg>
             <span>
-              <strong>RSS 订阅更新</strong>
-              <span>通过阅读器订阅全站最新技术长文与工程复盘。</span>
+              <strong>RSS 订阅</strong>
+              <span>订阅最新文章更新</span>
             </span>
           </a>
         </div>
@@ -235,11 +235,11 @@ const featuredProjects = [
     <section class="home-books-section" aria-labelledby="tracks-heading">
       <div class="home-section-heading">
         <div>
-          <h2 id="tracks-heading" class="scroll-mt-24">体系化专题</h2>
-          <p>按知识脉络组织的四大核心技术专栏，适合顺着目录系统阅读。</p>
+          <h2 id="tracks-heading" class="scroll-mt-24">专题</h2>
+          <p>按主题整理的阅读路线</p>
         </div>
         <a href="/about" class="home-text-link">
-          阅读路线图 <span aria-hidden="true">→</span>
+          阅读路线 <span aria-hidden="true">→</span>
         </a>
       </div>
 
@@ -262,8 +262,7 @@ const featuredProjects = [
     <section class="home-projects-section" aria-labelledby="projects-heading">
       <div class="home-section-heading">
         <div>
-          <h2 id="projects-heading">项目与工程实战</h2>
-          <p>从客户端底层框架到实时图形渲染系统的完整架构拆解。</p>
+          <h2 id="projects-heading">项目实践</h2>
         </div>
         <a href="/categories/%E9%A1%B9%E7%9B%AE%E5%AE%9E%E6%88%98/" class="home-text-link">
           全部实战 <span aria-hidden="true">→</span>
