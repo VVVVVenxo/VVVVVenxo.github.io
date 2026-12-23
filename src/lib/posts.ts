@@ -18,6 +18,7 @@ export interface PostItem {
   categoryBadge: string;
   dateStr: string;
   dateFormatted: string;
+  updated?: string;
   year: string;
   month: string;
   day: string;
@@ -432,11 +433,11 @@ export async function getAllPosts(): Promise<PostItem[]> {
     const cleanTitle = panguSpacing(prefixMatch ? prefixMatch[2].trim() : rawTitle);
     const categories = normalizeArray(data.categories);
     const tags = normalizeArray(data.tags);
-    const categoryBadge = prefixMatch
-      ? prefixMatch[1].trim()
-      : categories[categories.length - 1] || '技术笔记';
+    const prefix = prefixMatch?.[1].trim();
+    const categoryBadge = prefix && categories.includes(prefix) ? prefix : categories.at(-1) || '';
 
     const { year, month, day, dateStr, dateFormatted, timestamp } = parseDateParts(rawFile, data.date);
+    const updated = data.updated ? new Date(data.updated).toISOString().slice(0, 10) : undefined;
     const { wordCount, readingMinutes } = countWordsAndReadingTime(content);
     const description = panguSpacing(extractDescription(content, data.description));
 
@@ -462,6 +463,7 @@ export async function getAllPosts(): Promise<PostItem[]> {
       categoryBadge,
       dateStr,
       dateFormatted,
+      updated: updated && updated > dateStr ? updated : undefined,
       year,
       month,
       day,

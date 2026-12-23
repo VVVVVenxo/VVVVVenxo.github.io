@@ -1,13 +1,29 @@
 import type { APIRoute } from 'astro';
-import { getAllPosts } from '../lib/posts';
+import { fromHtml } from 'hast-util-from-html';
+import { SKIP, visit } from 'unist-util-visit';
+import { getAllPosts, type PostItem } from '../lib/posts';
 
-function cleanPlainText(html: string): string {
-  return html
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+function indexContent(post: PostItem) {
+  const sections: { title: string; slug: string; start: number }[] = [];
+  const headings = new Map(post.headings.map(h => [h.slug, h.text]));
+  let content = '';
+
+  // Keep inline code tokens contiguous and measure anchors in the same text the client searches.
+  visit(fromHtml(post.htmlContent, { fragment: true }), node => {
+    if (node.type === 'text') {
+      content += node.value.replace(/\s+/g, ' ');
+    } else if (node.type === 'element') {
+      const { tagName, properties } = node;
+      if (['script', 'style', 'button'].includes(tagName)) return SKIP;
+      if (Array.isArray(properties.className) && properties.className.includes('heading-anchor')) return SKIP;
+      if (['p', 'li', 'td', 'th', 'br', 'pre', 'h2', 'h3'].includes(tagName)) content += ' ';
+
+      const slug = String(properties.id || '');
+      const title = headings.get(slug);
+      if (title) sections.push({ title, slug, start: content.length });
+    }
+  });
+  return { content, sections };
 }
 
 export const GET: APIRoute = async () => {
@@ -18,7 +34,7 @@ export const GET: APIRoute = async () => {
     date: post.dateStr,
     categories: post.categories,
     tags: post.tags,
-    content: cleanPlainText(post.htmlContent).slice(0, 6000),
+    ...indexContent(post),
   }));
 
   return new Response(JSON.stringify(entries), {

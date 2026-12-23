@@ -313,26 +313,30 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
         const searchInput = document.getElementById('search-input');
         const searchClose = document.getElementById('search-close');
         const searchResults = document.getElementById('search-results');
-        let searchIndex = null;
-
-        async function ensureSearchIndex() {
-          if (searchIndex) return searchIndex;
-          try {
-            const res = await fetch('/search.json');
-            searchIndex = await res.json();
-          } catch (_) {
-            searchIndex = [];
-          }
-          return searchIndex;
-        }
+        let indexRequest;
 
         function openSearch() {
           if (!searchModal) return;
           searchModal.classList.remove('hidden');
           searchModal.classList.add('flex');
           document.body.style.overflow = 'hidden';
-          ensureSearchIndex();
-          setTimeout(() => searchInput && searchInput.focus(), 30);
+          searchInput.focus();
+          if (!indexRequest) {
+            searchResults.textContent = '正在加载全文索引…';
+            indexRequest = fetch('/search.json')
+              .then(res => {
+                if (!res.ok) throw new Error(res.statusText);
+                return res.json();
+              })
+              .then(data => {
+                searchInput.oninput = () => renderSearch(data);
+                renderSearch(data);
+              })
+              .catch(() => {
+                indexRequest = null;
+                searchResults.textContent = '索引加载失败，请关闭搜索后重试。';
+              });
+          }
         }
 
         function closeSearch() {
@@ -367,48 +371,63 @@ function isNavActive(itemKey: string, itemHref: string): boolean {
             .replace(/>/g, '&gt;');
         }
 
-        if (searchInput && searchResults) {
-          searchInput.addEventListener('input', async () => {
-            const q = searchInput.value.trim().toLowerCase();
-            if (!q) {
-              searchResults.innerHTML = '<p class="py-6 text-center text-[var(--text-tertiary)]">输入关键词开始检索全部文章…</p>';
-              return;
-            }
-            const data = await ensureSearchIndex();
-            const matched = data.filter(item => {
-              const title = (item.title || '').toLowerCase();
-              const content = (item.content || '').toLowerCase();
-              const tags = (item.tags || []).join(' ').toLowerCase();
-              const cats = (item.categories || []).join(' ').toLowerCase();
-              return title.includes(q) || tags.includes(q) || cats.includes(q) || content.includes(q);
-            });
+        searchResults.addEventListener('click', e => {
+          if (e.target.closest('a')) closeSearch();
+        });
 
-            if (!matched.length) {
-              searchResults.innerHTML = '<p class="py-6 text-center text-[var(--text-tertiary)]">没有找到匹配的文章</p>';
-              return;
-            }
+        function renderSearch(data) {
+          const q = searchInput.value.trim().toLowerCase();
+          searchResults.scrollTop = 0;
+          if (!q) {
+            searchResults.textContent = '输入关键词开始检索全部文章…';
+            return;
+          }
 
-            searchResults.innerHTML = matched
-              .slice(0, 15)
-              .map(item => {
-                const rawText = item.content || '';
-                const idx = rawText.toLowerCase().indexOf(q);
-                let snippet = rawText.slice(0, 110);
-                if (idx > 30) {
-                  snippet = '…' + rawText.slice(idx - 25, idx + 85) + '…';
-                }
-                return `
-                  <a href="${item.url}" class="block py-3.5 transition-colors hover:text-[var(--accent)]">
-                    <div class="flex items-baseline justify-between gap-2">
-                      <span class="font-semibold text-[var(--text-primary)]">${escapeHtml(item.title)}</span>
-                      <span class="shrink-0 text-[0.8125rem] text-[var(--text-tertiary)]">${escapeHtml(item.date || '')}</span>
-                    </div>
-                    <p class="mt-1 line-clamp-2 text-[0.8125rem] leading-relaxed text-[var(--text-secondary)]">${escapeHtml(snippet)}</p>
-                  </a>
-                `;
-              })
-              .join('');
+          const includesQuery = text => text.toLowerCase().includes(q);
+          const matches = [];
+          for (const item of data) {
+            const titleMatch = includesQuery(item.title);
+            const sections = item.sections || [];
+            const heading = sections.find(s => includesQuery(s.title));
+            const termMatch = item.tags.some(includesQuery) || item.categories.some(includesQuery);
+            const index = heading ? heading.start : item.content.toLowerCase().indexOf(q);
+            if (!titleMatch && !termMatch && index < 0) continue;
+
+            const rank = titleMatch ? 3 : heading ? 2 : termMatch ? 1 : 0;
+            const section = titleMatch ? null : heading || sections.findLast(s => s.start <= index);
+            const start = section ? section.start + section.title.length : 0;
+            const offset = titleMatch ? 0 : Math.max(start, index - 25);
+            const snippet = (offset > start ? '…' : '') + item.content.slice(offset, offset + 110).trim();
+            matches.push({ item, section, rank, snippet });
+          }
+          matches.sort((a, b) => b.rank - a.rank);
+          if (!matches.length) {
+            searchResults.textContent = '没有找到匹配的文章';
+            return;
+          }
+
+          const rows = matches.map(({ item, section, snippet }) => {
+            const href = item.url + (section ? '#' + encodeURIComponent(section.slug) : '');
+            return `
+              <a href="${href}" class="block py-3.5 transition-colors hover:text-[var(--accent)]">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="font-semibold">${escapeHtml(item.title)}</span>
+                  <time class="shrink-0 text-xs text-[var(--text-tertiary)]">${escapeHtml(item.date)}</time>
+                </div>
+                ${section ? `<p class="mt-1 text-xs text-[var(--accent)]">${escapeHtml(section.title)}</p>` : ''}
+                <p class="mt-1 line-clamp-2 wrap-anywhere text-[0.8125rem] leading-relaxed text-[var(--text-secondary)]">
+                  ${escapeHtml(snippet)}
+                </p>
+              </a>`;
           });
+          const limit = 15;
+          const more = rows.length > limit ? `
+            <details class="divide-y divide-[var(--border-subtle)]">
+              <summary class="cursor-pointer py-3 text-[var(--accent)]">其余 ${rows.length - limit} 篇文章</summary>
+              ${rows.slice(limit).join('')}
+            </details>` : '';
+          searchResults.innerHTML = `<p class="py-2 text-xs text-[var(--text-tertiary)]">共 ${rows.length} 篇文章</p>
+            ${rows.slice(0, limit).join('')}${more}`;
         }
       })();
     </script>

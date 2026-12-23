@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getAllPosts, toTermSlug } from '../../../lib/posts';
+import { knowledgeTracks } from '../../../lib/topics';
+
+export function getStaticPaths() {
+  return knowledgeTracks.map(track => ({ params: { topic: track.slug }, props: { track } }));
+}
+
+interface Props {
+  track: (typeof knowledgeTracks)[number];
+}
+
+const { track } = Astro.props;
+const posts = await getAllPosts();
+// Articles can belong to more than one category in the same topic.
+const groups = track.categories.map(name => ({
+  name,
+  posts: posts.filter(post => track.categories.find(cat => post.categories.includes(cat)) === name),
+})).filter(group => group.posts.length);
+---
+
+<BaseLayout title={track.title} description={track.description} activeNav="categories">
+  <div class="container py-12 md:py-16">
+    <header class="mb-8">
+      <a class="home-text-link mb-4" href="/#tracks-heading">← 全部专题</a>
+      <h1 class="display-title">{track.title}</h1>
+      <p class="mt-4 max-w-2xl text-base leading-8 text-[var(--text-secondary)]">{track.description}</p>
+    </header>
+
+    <div class:list={{ 'category-directory': groups.length > 1 }}>
+      {groups.map(group => (
+        <section class="category-directory__card">
+          <div class="category-directory__head">
+            <a class="category-directory__title" href={`/categories/${encodeURIComponent(toTermSlug(group.name))}/`}>
+              <h2>{group.name}</h2>
+              <span class="category-directory__badge">{group.posts.length} 篇</span>
+            </a>
+          </div>
+          <ul class="category-directory__list">
+            {group.posts.map(post => (
+              <li>
+                <a href={post.url}>
+                  <span>{post.cleanTitle}</span>
+                  <time datetime={post.dateStr}>{post.dateStr}</time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

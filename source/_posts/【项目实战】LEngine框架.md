@@ -20,8 +20,6 @@ description: LEngine 是一个模块化、可热更新的 Unity 客户端游戏�
 
 **LEngine** 是一个模块化、可热更新的 Unity 客户端游戏框架，专为中大型商业游戏项目设计。框架采用清晰的分层架构，将代码分为核心层、模块层和热更新层，支持基于 HybridCLR 的代码热更新方案。
 
-> GitHub 地址: [LEngine](https://github.com/VVenox/LEngine)
-
 ## 框架特点
 
 - **模块化架构**：清晰的 Core/Module/HotFix 三层分层设计
@@ -737,4 +735,4 @@ EventMgr.Dispatcher.DispatchEvent("EventName", data);
 
 ## 许可协议
 
-本项目采用 [MIT License](LICENSE) 开源协议。
+本项目采用 [MIT License](https://opensource.org/license/mit) 开源协议。

@@ -6,6 +6,7 @@ categories:
   - C++
 cover: /img/covers/gen/C-虚函数.png
 date: 2025-06-05
+updated: 2026-12-16
 tags:
   - C++
   - 面向对象

@@ -49,14 +49,24 @@ const { post, prevPost, nextPost } = Astro.props;
             </h1>
 
             <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8125rem] text-[var(--text-tertiary)]">
-              <a
-                href={`/categories/${encodeURIComponent(toTermSlug(post.categoryBadge))}/`}
-                class="font-semibold text-[var(--accent)] hover:underline"
-              >
-                {post.categoryBadge}
-              </a>
-              <span>·</span>
+              {post.categoryBadge && (
+                <>
+                  <a
+                    href={`/categories/${encodeURIComponent(toTermSlug(post.categoryBadge))}/`}
+                    class="font-semibold text-[var(--accent)] hover:underline"
+                  >
+                    {post.categoryBadge}
+                  </a>
+                  <span>·</span>
+                </>
+              )}
               <time datetime={post.dateStr}>{post.dateFormatted}</time>
+              {post.updated && (
+                <>
+                  <span>·</span>
+                  <time datetime={post.updated}>最后更新于 {post.updated}</time>
+                </>
+              )}
               <span>·</span>
               <span>{post.readingMinutes} 分钟阅读</span>
               <span>·</span>

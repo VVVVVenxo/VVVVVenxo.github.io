@@ -3,8 +3,10 @@ import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkLinks } from './tools/check-links.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const site = 'https://VVVVVenxo.github.io';
 
 const MIME_TYPES = {
   '.png': 'image/png',
@@ -44,23 +46,25 @@ function sourceAssetsBridge() {
           next();
         });
       },
-      'astro:build:done': () => {
+      'astro:build:done': ({ dir }) => {
+        const output = fileURLToPath(dir);
         const pairs = [
-          [path.join(__dirname, 'source', 'img'), path.join(__dirname, 'public', 'img')],
-          [path.join(__dirname, 'source', 'cover-preview'), path.join(__dirname, 'public', 'cover-preview')],
+          [path.join(__dirname, 'source', 'img'), path.join(output, 'img')],
+          [path.join(__dirname, 'source', 'cover-preview'), path.join(output, 'cover-preview')],
         ];
         for (const [srcDir, destDir] of pairs) {
           if (fs.existsSync(srcDir)) {
             fs.cpSync(srcDir, destDir, { recursive: true, force: true });
           }
         }
+        checkLinks(output, site);
       },
     },
   };
 }
 
 export default defineConfig({
-  site: 'https://VVVVVenxo.github.io',
+  site,
   outDir: './public',
   publicDir: './static',
   trailingSlash: 'ignore',

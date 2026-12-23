@@ -60,6 +60,7 @@ const filterCategories = categories.filter(c => !['技术笔记', '随笔杂谈'
           >
             <div class="post-entry-meta">
               <time datetime={post.dateStr}>{post.dateFormatted}</time>
+              {post.updated && <time datetime={post.updated}>修订于 {post.updated}</time>}
               <span>{post.readingMinutes} 分钟阅读</span>
               <span class="text-[var(--accent)]">{post.categoryBadge}</span>
             </div>

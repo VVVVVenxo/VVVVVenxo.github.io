@@ -20,7 +20,7 @@ description: GameplayFrameWork 是一个轻量级 Unity 游戏开发框架，包
 
 **GameplayFrameWork** 是一个轻量级、模块化的 Unity 游戏开发基础框架。该框架采用单例模式作为核心架构，封装了游戏开发中最常用的功能模块，帮助开发者快速搭建游戏项目的基础设施，专注于业务逻辑开发。
 
-> GitHub 地址: [GameplayFrameWork](https://github.com/VVenox/GameplayFrameWork)
+> GitHub 地址: [GameplayFrameWork](https://github.com/VVVVVenxo/GameplayFrameWork)
 
 ## 框架特点
 
@@ -399,4 +399,4 @@ public class GameManager : MonoBehaviour
 
 ## 许可协议
 
-本项目采用 [MIT License](LICENSE) 开源协议。
+本项目采用 [MIT License](https://opensource.org/license/mit) 开源协议。

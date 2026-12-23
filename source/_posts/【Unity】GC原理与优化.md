@@ -6,6 +6,7 @@ categories:
   - Unity
 cover: /img/covers/gen/Unity-GC原理与优化.png
 date: 2026-07-28
+updated: 2026-12-16
 tags:
   - Unity
   - GC
