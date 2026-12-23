@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 4-1：虚函数性能开销来源 vs 去虚拟化 / CRTP 静态多态</text>
+
+  <!-- 左栏：开销来源 -->
+  <rect x="28" y="54" width="396" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="226" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#C47743">1. 虚函数在热点循环中的三座性能大山</text>
+
+  <g font-size="12">
+    <rect x="44" y="92" width="364" height="72" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="56" y="112" fill="#C47743" font-weight="700">① 阻断编译器内联（Inline）— 最大开销</text>
+    <text x="56" y="132" fill="#17343B">编译期无法确定实际函数体，导致短小热点函数无法</text>
+    <text x="56" y="151" fill="#17343B">内联展开，连带阻断常量传播与循环 SIMD 向量化</text>
+
+    <rect x="44" y="174" width="364" height="72" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="194" fill="#17343B" font-weight="700">② 间接寻址 Cache Miss 与分支预测失败</text>
+    <text x="56" y="214" fill="#17343B">需先读对象 vptr 再读 .rodata 虚表；若数组内混杂</text>
+    <text x="56" y="233" fill="#17343B">多种子类，CPU 间接分支预测失败会冲刷指令流水线</text>
+
+    <rect x="44" y="256" width="364" height="68" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="276" fill="#17343B" font-weight="700">③ 对象体积膨胀（vptr 占用 8 字节）</text>
+    <text x="56" y="296" fill="#17343B">对高频小对象（如 Vector3/粒子），多 8B 会直接降低</text>
+    <text x="56" y="314" fill="#61747A">L1/L2 Cache 命中率，内存带宽白白浪费</text>
+  </g>
+
+  <!-- 右栏：优化与替代方案 -->
+  <rect x="440" y="54" width="392" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="636" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#287B73">2. 现代 C++ 优化与零开销替代方案</text>
+
+  <g font-size="12">
+    <rect x="456" y="92" width="360" height="72" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="468" y="112" fill="#287B73" font-weight="700">① final 关键字辅助去虚拟化（Devirtualization）</text>
+    <text x="468" y="132" fill="#17343B">标记类或函数为 <tspan font-family="Consolas, monospace">final</tspan>，明确无后续派生类重写，</text>
+    <text x="468" y="151" fill="#17343B">编译器可将间接虚调用直接优化为静态调用并内联</text>
+
+    <rect x="456" y="174" width="360" height="72" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="468" y="194" fill="#287B73" font-weight="700">② CRTP 静态多态（零运行时开销）</text>
+    <text x="468" y="214" fill="#17343B"><tspan font-family="Consolas, monospace">template&lt;class Derived&gt; class Base</tspan> 在编译期通过</text>
+    <text x="468" y="233" fill="#17343B"><tspan font-family="Consolas, monospace">static_cast&lt;Derived*&gt;(this)</tspan> 派发，无 vptr 可完全内联</text>
+
+    <rect x="456" y="256" width="360" height="68" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="468" y="276" fill="#17343B" font-weight="700">③ std::variant / 数据导向（DOD）按类型分桶</text>
+    <text x="468" y="296" fill="#17343B">游戏引擎热路径优先把同类实体连续存放批量更新，</text>
+    <text x="468" y="314" fill="#61747A">用数据局部性替代无节制的面向对象虚函数继承树</text>
+  </g>
+</svg>

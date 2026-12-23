@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 4-1：零 GC 编码工具箱与 Profiler 内存排查闭环</text>
+
+  <!-- 左栏：零 GC 工具箱 -->
+  <rect x="28" y="54" width="404" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="230" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">1. 生产级零 GC 编码工具箱</text>
+
+  <g font-size="12">
+    <rect x="44" y="92" width="372" height="52" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="56" y="112" fill="#287B73" font-weight="700">复用缓冲：List.Clear / NonAlloc / StringBuilder</text>
+    <text x="56" y="132" fill="#17343B">预分配容量并按帧复用，消除 90% 的日常临时集合分配</text>
+
+    <rect x="44" y="154" width="372" height="52" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="174" fill="#287B73" font-weight="700">分层对象池：UnityEngine.Pool / ArrayPool&lt;T&gt;</text>
+    <text x="56" y="194" fill="#17343B">高频弹道/特效/网络字节数组池化，回收时清空内部引用</text>
+
+    <rect x="44" y="216" width="372" height="52" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="236" fill="#287B73" font-weight="700">栈内存与切片：stackalloc + Span&lt;T&gt; / ReadOnlySpan</text>
+    <text x="56" y="256" fill="#17343B">协议解析、子串切分不落托管堆，函数返回即自动回收</text>
+
+    <rect x="44" y="278" width="372" height="48" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="56" y="297" fill="#C47743" font-weight="700">扁平化数据结构：用 int 索引替代对象引用链</text>
+    <text x="56" y="315" fill="#17343B">把大量 class 改为 struct 数组，直接缩减 Boehm 扫描图</text>
+  </g>
+
+  <!-- 右栏：Profiler 排查闭环 -->
+  <rect x="448" y="54" width="384" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="640" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">2. GC 卡顿定位与治理闭环</text>
+
+  <g font-size="12">
+    <rect x="464" y="92" width="352" height="44" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="476" y="110" fill="#287B73" font-weight="700">Step 1：真机 Profiler Timeline 锁定毛刺帧</text>
+    <text x="476" y="127" fill="#17343B">观察 GC.Collect / Incremental 耗时与每帧 GC.Alloc 总量</text>
+
+    <line x1="640" y1="136" x2="640" y2="148" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="636,145 644,145 640,151" fill="#287B73"/>
+
+    <rect x="464" y="151" width="352" height="44" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="476" y="169" fill="#287B73" font-weight="700">Step 2：Hierarchy 按 GC Alloc 列降序排序</text>
+    <text x="476" y="186" fill="#17343B">勾选 Call Stacks（无需开 Deep Profile）定位精确行号</text>
+
+    <line x1="640" y1="195" x2="640" y2="207" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="636,204 644,204 640,210" fill="#287B73"/>
+
+    <rect x="464" y="210" width="352" height="44" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="476" y="228" fill="#287B73" font-weight="700">Step 3：Memory Profiler 抓快照看托管堆碎片</text>
+    <text x="476" y="245" fill="#17343B">对比切场前后 Diff，排查未解绑事件/闭包泄漏与空洞率</text>
+
+    <line x1="640" y1="254" x2="640" y2="266" stroke="#C47743" stroke-width="1.5"/>
+    <polygon points="636,263 644,263 640,269" fill="#C47743"/>
+
+    <rect x="464" y="269" width="352" height="56" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="476" y="288" fill="#C47743" font-weight="700">Step 4：建立红线监控与时机编排</text>
+    <text x="476" y="306" fill="#17343B">战斗常态每帧 GC.Alloc &lt; 1KB；切场景 Loading 窗口统一</text>
+    <text x="476" y="320" fill="#61747A">调用 Resources.UnloadUnusedAssets + GC.Collect</text>
+  </g>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 2-1：URP 单相机帧流水线与 RenderPassEvent 注入锚点</text>
+
+  <!-- 上半部：主流程时间轴 -->
+  <rect x="28" y="52" width="804" height="148" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="74" font-size="13" font-weight="700" fill="#17343B">1. 单相机渲染主阶段（按 renderPassEvent 数值升序执行，末尾统一 Submit）</text>
+
+  <g font-size="12" text-anchor="middle">
+    <!-- 阶段框 -->
+    <rect x="44" y="92" width="106" height="44" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="97" y="111" fill="#17343B" font-weight="700">Cull &amp; Setup</text>
+    <text x="97" y="128" fill="#61747A" font-size="11">剔除 / 收集 Pass</text>
+
+    <line x1="150" y1="114" x2="168" y2="114" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="165,110 165,118 171,114" fill="#287B73"/>
+
+    <rect x="171" y="92" width="112" height="44" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="227" y="111" fill="#287B73" font-weight="700">Shadows &amp; Depth</text>
+    <text x="227" y="128" fill="#17343B" font-size="11">阴影图 / 预深度</text>
+
+    <line x1="283" y1="114" x2="301" y2="114" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="298,110 298,118 304,114" fill="#287B73"/>
+
+    <rect x="304" y="92" width="118" height="44" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="363" y="111" fill="#287B73" font-weight="700">Opaque &amp; Skybox</text>
+    <text x="363" y="128" fill="#17343B" font-size="11">不透明 / 天空盒</text>
+
+    <line x1="422" y1="114" x2="440" y2="114" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="437,110 437,118 443,114" fill="#287B73"/>
+
+    <rect x="443" y="92" width="112" height="44" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="499" y="111" fill="#287B73" font-weight="700">Transparents</text>
+    <text x="499" y="128" fill="#17343B" font-size="11">半透明物体排序</text>
+
+    <line x1="555" y1="114" x2="573" y2="114" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="570,110 570,118 576,114" fill="#287B73"/>
+
+    <rect x="576" y="92" width="118" height="44" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="635" y="111" fill="#C47743" font-weight="700">PostProcessing</text>
+    <text x="635" y="128" fill="#17343B" font-size="11">Bloom / ACES</text>
+
+    <line x1="694" y1="114" x2="712" y2="114" stroke="#C47743" stroke-width="1.5"/>
+    <polygon points="709,110 709,118 715,114" fill="#C47743"/>
+
+    <rect x="715" y="92" width="100" height="44" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="765" y="111" fill="#17343B" font-weight="700">FinalBlit</text>
+    <text x="765" y="128" fill="#61747A" font-size="11">context.Submit</text>
+  </g>
+
+  <!-- 注入点标注 -->
+  <g font-size="11" fill="#C47743" font-weight="700">
+    <line x1="431" y1="136" x2="431" y2="162" stroke="#C47743" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <text x="431" y="176" text-anchor="middle" font-family="Consolas, monospace">AfterRenderingOpaques (300)</text>
+    <text x="431" y="191" text-anchor="middle" fill="#61747A" font-weight="400">角色描边 / 抓屏扭曲 / 贴花</text>
+
+    <line x1="564" y1="136" x2="564" y2="162" stroke="#C47743" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <text x="595" y="176" text-anchor="middle" font-family="Consolas, monospace">BeforePostProcessing (550)</text>
+    <text x="595" y="191" text-anchor="middle" fill="#61747A" font-weight="400">受击红屏 / 径向模糊 / 自定义后处理</text>
+
+    <line x1="704" y1="136" x2="704" y2="162" stroke="#287B73" stroke-width="1.2" stroke-dasharray="3,2"/>
+    <text x="752" y="176" text-anchor="middle" fill="#287B73" font-family="Consolas, monospace">AfterPost (600)</text>
+    <text x="752" y="191" text-anchor="middle" fill="#61747A" font-weight="400">故障叠加 / 截屏</text>
+  </g>
+
+  <!-- 下半部：ConfigureInput 代价说明 -->
+  <rect x="28" y="214" width="394" height="126" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="236" font-size="13" font-weight="700" fill="#287B73">2. 按需声明输入：ConfigureInput(...) 的底层代价</text>
+  <g font-size="12" fill="#17343B">
+    <text x="44" y="258">• <tspan font-family="Consolas, monospace" font-weight="700">ScriptableRenderPassInput.Depth</tspan>：触发深度预通道或</text>
+    <text x="54" y="276">  CopyDepthPass，生成 <tspan font-family="Consolas, monospace">_CameraDepthTexture</tspan></text>
+    <text x="44" y="296">• <tspan font-family="Consolas, monospace" font-weight="700">ScriptableRenderPassInput.Normal</tspan>：触发法线预通道，</text>
+    <text x="54" y="314">  所有不透明物体需多跑一遍 DepthNormals Pass</text>
+    <text x="44" y="331" fill="#61747A">• 仅在当前 Pass 启用时声明，切勿在 URP Asset 全局常开</text>
+  </g>
+
+  <rect x="438" y="214" width="394" height="126" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="454" y="236" font-size="13" font-weight="700" fill="#C47743">3. 移动端 TBDR 架构下的隐性带宽陷阱</text>
+  <g font-size="12" fill="#17343B">
+    <text x="454" y="258">• <tspan font-family="Consolas, monospace" font-weight="700">Opaque Texture</tspan> 会插入 <tspan font-family="Consolas, monospace">CopyColorPass</tspan>，强制将</text>
+    <text x="464" y="276">  片上 Tile 内存中的颜色缓冲写回主存（Resolve/Store）</text>
+    <text x="454" y="296">• 在 Opaque 与 Transparent 之间频繁切换 RenderTarget，</text>
+    <text x="464" y="314">  会打断硬件 Tile 合批，引发显著发热与帧率波动</text>
+    <text x="454" y="331" fill="#287B73" font-weight="700">• 原则：能合并进同一 Pass 或用 RenderGraph 合并的尽量合并</text>
+  </g>
+</svg>

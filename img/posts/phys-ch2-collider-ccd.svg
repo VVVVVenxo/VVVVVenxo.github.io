@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 2-1：高速穿透（隧道效应）与四类碰撞检测模式对比</text>
+
+  <!-- 左栏：隧道效应与射线防穿透 -->
+  <rect x="28" y="54" width="400" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="228" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#C47743">1. Discrete 离散检测为何发生穿透（Tunneling）</text>
+
+  <g font-size="12">
+    <!-- 示意图：T0 墙 T1 -->
+    <rect x="44" y="92" width="368" height="106" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <circle cx="92" cy="144" r="14" fill="#287B73"/>
+    <text x="92" y="148" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">T0</text>
+
+    <rect x="216" y="106" width="18" height="76" rx="2" fill="#C47743"/>
+    <text x="225" y="193" text-anchor="middle" fill="#C47743" font-size="11" font-weight="700">薄墙 0.2m</text>
+
+    <circle cx="356" cy="144" r="14" fill="#287B73" fill-opacity="0.75"/>
+    <text x="356" y="148" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">T1</text>
+
+    <line x1="108" y1="144" x2="338" y2="144" stroke="#287B73" stroke-width="1.8" stroke-dasharray="5,3"/>
+    <polygon points="335,140 335,148 342,144" fill="#287B73"/>
+    <text x="225" y="102" text-anchor="middle" fill="#17343B" font-size="11">单步位移 v * dt = 2.0m（直接跳过墙体）</text>
+
+    <rect x="44" y="210" width="368" height="114" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="56" y="230" fill="#287B73" font-weight="700">触发规则与静态碰撞体移动大坑：</text>
+    <text x="56" y="250" fill="#17343B">• <tspan font-weight="700">OnCollision</tspan>：双方都非 Trigger，且至少一方有非运动学刚体</text>
+    <text x="56" y="269" fill="#17343B">• <tspan font-weight="700">OnTrigger</tspan>：至少一方勾 IsTrigger，且至少一方有刚体</text>
+    <text x="56" y="288" fill="#C47743" font-weight="700">• 严禁每帧移动不带 Rigidbody 的静态 Collider！</text>
+    <text x="56" y="307" fill="#61747A">  （会迫使 PhysX 重建整棵静态空间加速树，引发剧烈卡顿）</text>
+  </g>
+
+  <!-- 右栏：四种 CCD 模式与射线对比 -->
+  <rect x="444" y="54" width="388" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="638" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#287B73">2. 四种 CollisionDetectionMode 选型指南</text>
+
+  <g font-size="12">
+    <rect x="460" y="92" width="356" height="48" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="472" y="111" fill="#17343B" font-weight="700">Discrete（离散，默认）— 开销最低</text>
+    <text x="472" y="129" fill="#61747A">仅检查当前帧位置是否重叠，适合绝大多数低速普通物体</text>
+
+    <rect x="460" y="148" width="356" height="48" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="472" y="167" fill="#287B73" font-weight="700">Continuous（连续，扫掠静态）</text>
+    <text x="472" y="185" fill="#17343B">对静态 Mesh/墙体做轨迹扫掠（Sweep），防止高速穿墙</text>
+
+    <rect x="460" y="204" width="356" height="52" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="472" y="223" fill="#C47743" font-weight="700">Continuous Dynamic（连续动态）— 开销最高</text>
+    <text x="472" y="241" fill="#17343B">同时对静态与动态刚体做扫掠，适合高速球体撞击移动目标</text>
+
+    <rect x="460" y="264" width="356" height="60" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="472" y="283" fill="#287B73" font-weight="700">Continuous Speculative（预测式 CCD）与射线</text>
+    <text x="472" y="301" fill="#17343B">• Speculative 扩大 AABB 提前生成接触约束，性价比高</text>
+    <text x="472" y="317" fill="#17343B">• 超高速子弹最佳方案：不用刚体，改用每帧步进 Raycast</text>
+  </g>
+</svg>

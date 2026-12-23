@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 1-1：PhysX 物理单步管线与 FixedUpdate 时间累加器机制</text>
+
+  <!-- 上半部：PhysX 单步流水线 -->
+  <rect x="28" y="52" width="804" height="128" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="74" font-size="13" font-weight="700" fill="#17343B">1. PhysX 单次物理步进（Fixed Timestep = 0.02s / 50Hz）内部阶段</text>
+
+  <g font-size="12" text-anchor="middle">
+    <rect x="44" y="92" width="134" height="66" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="111" y="114" fill="#287B73" font-weight="700">Broad-Phase</text>
+    <text x="111" y="132" fill="#17343B" font-size="11">AABB 粗筛空间树</text>
+    <text x="111" y="148" fill="#61747A" font-size="11">过滤 Layer 矩阵</text>
+
+    <line x1="178" y1="125" x2="198" y2="125" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="195,121 195,129 201,125" fill="#287B73"/>
+
+    <rect x="201" y="92" width="134" height="66" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="268" y="114" fill="#287B73" font-weight="700">Narrow-Phase</text>
+    <text x="268" y="132" fill="#17343B" font-size="11">精确几何相交检测</text>
+    <text x="268" y="148" fill="#61747A" font-size="11">生成接触点与法线</text>
+
+    <line x1="335" y1="125" x2="355" y2="125" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="352,121 352,129 358,125" fill="#287B73"/>
+
+    <rect x="358" y="92" width="134" height="66" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="425" y="114" fill="#C47743" font-weight="700">Constraint Solver</text>
+    <text x="425" y="132" fill="#17343B" font-size="11">冲量/关节约束求解</text>
+    <text x="425" y="148" fill="#61747A" font-size="11">解决穿透与反弹</text>
+
+    <line x1="492" y1="125" x2="512" y2="125" stroke="#C47743" stroke-width="1.5"/>
+    <polygon points="509,121 509,129 515,125" fill="#C47743"/>
+
+    <rect x="515" y="92" width="134" height="66" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="582" y="114" fill="#17343B" font-weight="700">Integrate</text>
+    <text x="582" y="132" fill="#17343B" font-size="11">积分更新速度与位姿</text>
+    <text x="582" y="148" fill="#61747A" font-size="11">写回 Transform</text>
+
+    <line x1="649" y1="125" x2="669" y2="125" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="666,121 666,129 672,125" fill="#287B73"/>
+
+    <rect x="672" y="92" width="144" height="66" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="744" y="114" fill="#17343B" font-weight="700">Callbacks</text>
+    <text x="744" y="132" fill="#17343B" font-size="11">OnTrigger / OnCollision</text>
+    <text x="744" y="148" fill="#61747A" font-size="11">回调 C# 脚本层</text>
+  </g>
+
+  <!-- 下半部：时间累加器与螺旋死亡 -->
+  <rect x="28" y="194" width="394" height="146" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="216" font-size="13" font-weight="700" fill="#287B73">2. 固定步进与渲染帧率解耦（插值防抖）</text>
+  <g font-size="12" fill="#17343B">
+    <text x="44" y="238">• 渲染帧率波动（如 60/120 FPS），物理步长恒定 0.02s</text>
+    <text x="44" y="258">• 每帧把 <tspan font-family="Consolas, monospace">Time.deltaTime</tspan> 累加进缓冲池，满 0.02s 步进一次</text>
+    <text x="44" y="278">• 某些渲染帧可能执行 0 次、1 次或多次 <tspan font-family="Consolas, monospace">FixedUpdate</tspan></text>
+    <text x="44" y="298">• 若相机跟拍刚体出现视觉抖动，应开启刚体</text>
+    <text x="44" y="318" fill="#287B73" font-weight="700">  Rigidbody.interpolation = Interpolate（按两帧插值）</text>
+  </g>
+
+  <rect x="438" y="194" width="394" height="146" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="454" y="216" font-size="13" font-weight="700" fill="#C47743">3. 螺旋死亡（Spiral of Death）与熔断上限</text>
+  <g font-size="12" fill="#17343B">
+    <text x="454" y="238">• 场景突发卡顿（单帧耗时 100ms）-&gt; 下一帧需连追 5 次物理</text>
+    <text x="454" y="258">• 连跑 5 次物理导致本帧更慢（150ms）-&gt; 再追 7 次，陷入死循环</text>
+    <text x="454" y="278">• <tspan font-weight="700">熔断机制</tspan>：<tspan font-family="Consolas, monospace">Maximum Allowed Timestep</tspan>（默认 0.33s）</text>
+    <text x="454" y="298">  限制单渲染帧最多追赶的物理时间，宁可时间变慢也不卡死</text>
+    <text x="454" y="318" fill="#61747A">• 动作/竞速手游常调小至 0.05s～0.1s，防止卡顿雪崩</text>
+  </g>
+</svg>

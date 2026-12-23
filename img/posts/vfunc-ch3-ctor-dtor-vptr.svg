@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 3-1：构造与析构全生命周期中 vptr 指向的逐层动态改写</text>
+
+  <!-- 上半部：构造期 -->
+  <rect x="28" y="52" width="804" height="136" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="74" font-size="13" font-weight="700" fill="#287B73">1. 构造阶段（自基类向派生类：Base() -&gt; Derived()）</text>
+
+  <g font-size="12">
+    <rect x="44" y="88" width="232" height="84" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="108" fill="#287B73" font-weight="700">① 进入 Base() 构造函数体前</text>
+    <text x="56" y="128" fill="#17343B" font-family="Consolas, monospace">this-&gt;vptr = &amp;Base::vtable;</text>
+    <text x="56" y="148" fill="#17343B">此时调用虚函数 <tspan font-family="Consolas, monospace">init()</tspan> 只能</text>
+    <text x="56" y="164" fill="#C47743" font-weight="700">绑定到 Base::init()（防读脏数据）</text>
+
+    <line x1="276" y1="130" x2="306" y2="130" stroke="#287B73" stroke-width="1.8"/>
+    <polygon points="303,126 303,134 310,130" fill="#287B73"/>
+
+    <rect x="310" y="88" width="240" height="84" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="322" y="108" fill="#287B73" font-weight="700">② 进入 Derived() 构造函数体前</text>
+    <text x="322" y="128" fill="#17343B" font-family="Consolas, monospace">this-&gt;vptr = &amp;Derived::vtable;</text>
+    <text x="322" y="148" fill="#17343B">初始化 Derived 成员并执行构造体</text>
+    <text x="322" y="164" fill="#287B73" font-weight="700">此时起对象完整成为 Derived</text>
+
+    <line x1="550" y1="130" x2="580" y2="130" stroke="#287B73" stroke-width="1.8"/>
+    <polygon points="577,126 577,134 584,130" fill="#287B73"/>
+
+    <rect x="584" y="88" width="232" height="84" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="596" y="108" fill="#17343B" font-weight="700">③ 正常存活期（多态生效）</text>
+    <text x="596" y="128" fill="#17343B" font-family="Consolas, monospace">Base* p = &amp;derived;</text>
+    <text x="596" y="148" fill="#17343B"><tspan font-family="Consolas, monospace">p-&gt;init()</tspan> 经由 Derived::vtable</text>
+    <text x="596" y="164" fill="#287B73" font-weight="700">动态派发至 Derived::init()</text>
+  </g>
+
+  <!-- 下半部：析构期与虚析构 -->
+  <rect x="28" y="202" width="804" height="136" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="224" font-size="13" font-weight="700" fill="#C47743">2. 析构阶段（自派生类向基类：~Derived() -&gt; ~Base()）与虚析构</text>
+
+  <g font-size="12">
+    <rect x="44" y="238" width="232" height="84" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="56" y="258" fill="#C47743" font-weight="700">④ 进入 ~Derived() 析构体</text>
+    <text x="56" y="278" fill="#17343B" font-family="Consolas, monospace">this-&gt;vptr = &amp;Derived::vtable;</text>
+    <text x="56" y="298" fill="#17343B">先销毁 Derived 自身资源与成员</text>
+    <text x="56" y="314" fill="#61747A">随后自动跳转到 ~Base()</text>
+
+    <line x1="276" y1="280" x2="306" y2="280" stroke="#C47743" stroke-width="1.8"/>
+    <polygon points="303,276 303,284 310,280" fill="#C47743"/>
+
+    <rect x="310" y="238" width="240" height="84" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="322" y="258" fill="#C47743" font-weight="700">⑤ 进入 ~Base() 析构体前</text>
+    <text x="322" y="278" fill="#17343B" font-family="Consolas, monospace">this-&gt;vptr = &amp;Base::vtable;</text>
+    <text x="322" y="298" fill="#17343B">Derived 已销毁，vptr 必须回退</text>
+    <text x="322" y="314" fill="#C47743" font-weight="700">虚函数只调 Base 版，禁调已毁子类</text>
+
+    <rect x="572" y="238" width="244" height="84" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="584" y="258" fill="#287B73" font-weight="700">为何基类必须声明 virtual ~Base()？</text>
+    <text x="584" y="278" fill="#17343B">若非虚析构，<tspan font-family="Consolas, monospace">delete basePtr;</tspan> 仅</text>
+    <text x="584" y="296" fill="#17343B">静态调 ~Base()，跳过 ~Derived()</text>
+    <text x="584" y="314" fill="#C47743" font-weight="700">导致派生类资源泄漏与 UB</text>
+  </g>
+</svg>
