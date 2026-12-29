@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 | VVVVVenxo 的博客" description="页面不存在。">
+  <div class="container py-20 md:py-28">
+    <p class="font-mono text-sm text-[var(--accent)]">404</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight text-[var(--text-primary)] md:text-5xl">
+      页面不存在
+    </h1>
+    <p class="mt-4 max-w-xl text-base leading-8 text-[var(--text-secondary)]">
+      链接可能已失效或移动。
+    </p>
+    <div class="mt-8 flex flex-wrap items-center gap-6 text-sm">
+      <a href="/" class="home-text-link">返回首页</a>
+      <a href="/blog" class="home-text-link">全部文章</a>
+      <button id="not-found-search" type="button" class="home-text-link cursor-pointer">
+        搜索文章
+      </button>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function () {
+      const btn = document.getElementById('not-found-search');
+      const headerSearch = document.getElementById('search-btn');
+      if (btn && headerSearch) {
+        btn.addEventListener('click', () => headerSearch.click());
+      }
+    })();
+  </script>
+</BaseLayout>

@@ -10,11 +10,7 @@
   - `src/styles/global.css`：暖米纸 + 陶土红棕（`#f7f5ef` / `#9b442a`，暗黑模式 `#201f1c` / `#e6a082`）平铺编辑部样式与 Shiki 双主题代码样式。
   - `src/layouts/BaseLayout.astro`：全局顶栏、页脚、明暗主题切换、代码块一键复制与全站 `Ctrl+K` 搜索弹窗。
   - `src/lib/posts.ts`：读取 `source/_posts/*.md`，基于 Marked + Shiki 双主题高亮渲染 Markdown，保持 `/:year/:month/:day/:slug/` 原永久链接兼容。
-  - `src/pages/`：首页（`index.astro`）、博客列表（`blog/index.astro`）、文章详情页（`[year]/[month]/[day]/[slug]/index.astro`）、分类/标签页、关于页以及 `search.json.ts` / `atom.xml.ts` / `sitemap.xml.ts`。
-- **历史 Hexo 遗留脚本（`scripts/`，Astro 架构下已由 `src/lib/posts.ts` 与 `src/pages/*.ts` 接管）**：
-  - `scripts/cover-thumbnails.js`：将列表/卡片中的 `/img/covers/gen/*.png` 自动替换为仅含图解的 `-thumb.svg`，保留正文与 OpenGraph 的完整 PNG。
-  - `scripts/local-search-index.js`：构建时生成 `search.json` 供 Butterfly 本地搜索使用。
-  - `scripts/seo-feeds.js`：构建时生成 `sitemap.xml` 与 `atom.xml`（RSS 订阅源）。
+  - `src/pages/`：首页（`index.astro`）、博客列表（`blog/index.astro`）、文章详情页（`[year]/[month]/[day]/[slug]/index.astro`）、分类/标签页、关于页、404 页（`404.astro`）以及 `search.json.ts` / `atom.xml.ts` / `sitemap.xml.ts`。
 - **程序化封面工具（`tools/covers/`）**：
   - `tools/covers/gen_covers.py`：根据标题和分类生成 `1200×630` 完整封面 SVG 与 `600×360` 缩略图 `-thumb.svg`。
   - `tools/covers/svg2png.py`：调用本机 Chrome/Chromium/Edge 将完整封面 SVG 渲染为 PNG。
@@ -25,9 +21,8 @@
 # 新文章生成封面（写文章时省略 cover 字段）
 bash tools/covers/new-cover.sh
 
-# 运行封面与缩略图测试
+# 运行封面单元测试
 python -m unittest discover -s tools/covers -p "test_*.py"
-node tools/covers/test_thumbnails.cjs
 
 # 本地预览、构建与发布
 npm run server   # 或 npm run dev，本地预览 http://localhost:4321

@@ -27,8 +27,6 @@ VVVVVenxo.github.io/
 └── .github/workflows/deploy.yml # 仅保留 workflow_dispatch 手动触发，日常不走云端部署
 ```
 
-> 注：根目录残留的 `scripts/` 与 `_config*.yml` 为历史 Hexo 遗留文件，Astro 构建不会加载它们。
-
 分支说明：源文件在 `source` 分支（默认分支，在此写作与提交）；`gh-pages` 由本地 `npm run deploy`（`tools/deploy_gh_pages.py`）构建并强推生成，线上服务从它读取，勿手动改。
 
 ## 新建文章

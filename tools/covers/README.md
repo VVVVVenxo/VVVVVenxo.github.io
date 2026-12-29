@@ -39,8 +39,7 @@ bash tools/covers/new-cover.sh --all
 
 - `标题.svg` 与 `标题.png`：1200 × 630，保留标题与摘要，用于完整封面和分享图
 - `标题-thumb.svg`：600 × 360，仅展示主题图解，用于首页、侧栏、归档和推荐列表，避免缩小后标题重复或图解被裁切
-- Hexo 的 `scripts/cover-thumbnails.js` 在构建时替换有对应缩略图的图片；手动项目截图和分享用的元数据保持不变
-- Python 与 shell 工具放在 `tools/covers/`，避免被 Hexo 作为 JavaScript 插件加载
+- `src/lib/posts.ts` 在构建时自动将 `/img/covers/gen/*.png` 映射为 `-thumb.svg` 列表缩略图；手动项目截图和分享用的元数据保持不变
 
 验证生成器：
 
