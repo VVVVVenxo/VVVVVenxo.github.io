@@ -50,6 +50,11 @@ class CoverTests(unittest.TestCase):
         self.assertIn('Linux Kernel', covers.diagram_for(kind))
         self.assertEqual(covers.wrap_title('为什么开发云服务器首选 Linux'), ['为什么开发云服务器', '首选 Linux'])
 
+    def test_pl_quadrant_cover_variant(self):
+        kind = covers.select_variant('技术笔记', '计算机基础', '【计算机基础】编程语言的分类与定位')
+        self.assertEqual(kind, 'pl-quadrant')
+        self.assertIn('无 GC 系统级', covers.diagram_for(kind))
+
     def test_writing_preserves_crlf_and_body(self):
         with tempfile.TemporaryDirectory() as directory, patch.object(covers, 'GEN', directory):
             path = os.path.join(directory, 'post.md')

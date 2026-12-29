@@ -45,6 +45,7 @@ CAPTIONS = {
     "computer-org": "指令经流水线译码执行，通过多级缓存与主存交换数据",
     "compiler": "源码经编译优化生成目标文件，再由链接器完成重定位",
     "math-3d": "三维几何经矩阵变换、四元数旋转与透视投影映射至屏幕",
+    "pl-quadrant": "按执行方式、内存管理与类型约束定位语言",
 }
 
 
@@ -456,6 +457,30 @@ def diagram_compiler():
     ])
 
 
+def diagram_pl_quadrant():
+    return "".join([
+        t(650, 205, "编程语言 · 四象限坐标系", 21, INK, 650),
+        rule(650, 222, 1125, 222),
+        f'<rect x="668" y="274" width="228" height="110" fill="{PALE}" stroke="{SOFT}" stroke-width="1.5"/>',
+        f'<rect x="896" y="274" width="228" height="110" fill="{MINT}" stroke="{TEAL}" stroke-width="1.8"/>',
+        f'<rect x="668" y="384" width="228" height="110" fill="{PALE}" stroke="{SOFT}" stroke-width="1.5"/>',
+        f'<rect x="896" y="384" width="228" height="110" fill="#F4E6D9" stroke="{ORANGE}" stroke-width="1.6"/>',
+        rule(896, 260, 896, 506, MUTED, 1.6),
+        rule(656, 384, 1136, 384, MUTED, 1.6),
+        t(896, 254, "▲ 强静态安全", 14, INK, 650, "middle"),
+        t(1134, 376, "极致性能 ▶", 13, MUTED, 600, "end"),
+        t(782, 316, "托管安全 · GC", 16, INK, 650, "middle"),
+        t(782, 346, "C# · Java · Go", 14, MUTED, 500, "middle", MONO),
+        t(1010, 316, "无 GC 系统级", 16, TEAL, 700, "middle"),
+        t(1010, 346, "Rust · Blood · Grace", 14, INK, 600, "middle", MONO),
+        t(782, 428, "动态脚本 · 热更", 16, INK, 650, "middle"),
+        t(782, 458, "Lua · Python · JS", 14, MUTED, 500, "middle", MONO),
+        t(1010, 428, "手动内存 · 贴近硬件", 16, ORANGE, 700, "middle"),
+        t(1010, 458, "C · C++ · Zig", 14, INK, 600, "middle", MONO),
+        t(896, 534, "横轴：开发抽象 → 贴近硬件  ·  纵轴：动态灵活 → 静态安全", 15, MUTED, anchor="middle"),
+    ])
+
+
 def select_variant(top, sub, title):
     if sub == "图形学" or "渲染管线" in title or "Shader" in title:
         return "pipeline"
@@ -473,6 +498,7 @@ def select_variant(top, sub, title):
         if "数据结构" in title: return "huffman"
         if "组成原理" in title: return "computer-org"
         if "编译" in title or "链接" in title: return "compiler"
+        if "编程语言" in title or "语言分类" in title: return "pl-quadrant"
         if "线性代数" in title or "3D" in title or "数学" in title: return "math-3d"
         return "process"
     if sub == "网络":
@@ -530,6 +556,7 @@ def diagram_for(kind):
     if kind == "computer-org": return diagram_computer_org()
     if kind == "compiler": return diagram_compiler()
     if kind == "math-3d": return diagram_math_3d()
+    if kind == "pl-quadrant": return diagram_pl_quadrant()
     if kind in ("learning","reflection-notes"): return diagram_learning(kind=="reflection-notes")
     return diagram_layers("architecture", "")
 
@@ -548,6 +575,7 @@ def diagram_heading(kind):
         "computer-org":"CPU 流水线 · Cache · 主存层次",
         "compiler":"AST · IR 优化 · ELF 符号重定位",
         "math-3d":"向量基底 · 齐次矩阵 · 四元数旋转",
+        "pl-quadrant":"编程语言 · 四象限坐标系",
         "learning":"学习闭环","reflection-notes":"经验与思考"}
     return names[kind]
 
@@ -611,7 +639,7 @@ THUMB_OFFSETS = {
     "frame-sync": (26, 15), "state-sync": (26, 15), "network": (14, -2),
     "huffman": (79, 13), "ai-coding": (13, -2), "ai-agent": (13, -2),
     "covers": (7, 8), "learning": (35, 1), "reflection-notes": (35, 1),
-    "pipeline": (9, 4), "linux": (14, 6), "computer-org": (0, 0), "compiler": (0, 0), "math-3d": (0, 0),
+    "pipeline": (9, 4), "linux": (14, 6), "computer-org": (0, 0), "compiler": (0, 0), "math-3d": (0, 0), "pl-quadrant": (14, 4),
 }
 
 
