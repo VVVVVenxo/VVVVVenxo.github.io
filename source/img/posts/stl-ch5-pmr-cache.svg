@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="340" viewBox="0 0 860 340" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <defs>
+    <marker id="arr-t5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#287B73"/>
+    </marker>
+    <marker id="arr-o5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C47743"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="340" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+
+  <!-- 左栏：pmr 顺序缓冲区 -->
+  <rect x="24" y="20" width="398" height="300" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="223" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">std::pmr：容器复用栈上预分配缓冲</text>
+
+  <!-- 两个 pmr 容器指向同一个 pool -->
+  <rect x="52" y="76" width="142" height="36" rx="4" fill="#FAFBF8" stroke="#287B73" stroke-width="1.4"/>
+  <text x="123" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B" font-family="Consolas, monospace">pmr::vector&lt;int&gt;</text>
+
+  <rect x="252" y="76" width="142" height="36" rx="4" fill="#FAFBF8" stroke="#287B73" stroke-width="1.4"/>
+  <text x="323" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B" font-family="Consolas, monospace">pmr::string</text>
+
+  <line x1="123" y1="112" x2="188" y2="150" stroke="#287B73" stroke-width="1.6" marker-end="url(#arr-t5)"/>
+  <line x1="323" y1="112" x2="258" y2="150" stroke="#287B73" stroke-width="1.6" marker-end="url(#arr-t5)"/>
+
+  <!-- 统一内存资源 -->
+  <rect x="116" y="154" width="214" height="38" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.5"/>
+  <text x="223" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#287B73">monotonic_buffer_resource</text>
+
+  <line x1="223" y1="192" x2="223" y2="218" stroke="#287B73" stroke-width="1.6" marker-end="url(#arr-t5)"/>
+
+  <!-- 栈上连续缓冲条 -->
+  <g transform="translate(48, 224)">
+    <rect x="0" y="0" width="112" height="36" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="56" y="23" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B">vector 数据</text>
+
+    <rect x="112" y="0" width="96" height="36" fill="#F4E6D9" stroke="#C47743" stroke-width="1.4"/>
+    <text x="160" y="23" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B">string 数据</text>
+
+    <rect x="208" y="0" width="142" height="36" fill="#FAFBF8" stroke="#AABBB4" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="279" y="23" text-anchor="middle" font-size="11.5" fill="#61747A">剩余栈缓冲 →</text>
+  </g>
+
+  <text x="223" y="286" text-anchor="middle" font-size="12" fill="#61747A">顺序切分内存、无需逐个释放，超出时自动回退至堆</text>
+
+  <!-- 右栏：节点容器 vs flat_map 内存布局 -->
+  <rect x="438" y="20" width="398" height="300" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="637" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">节点容器 vs flat_map 内存布局</text>
+
+  <!-- 上：节点容器分散堆内存 -->
+  <text x="462" y="78" font-size="12" font-weight="700" fill="#C47743">节点容器（map / list）：节点散落堆中，指针随机跳转</text>
+  <rect x="462" y="92" width="76" height="34" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.4"/>
+  <text x="500" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B">节点 1</text>
+
+  <rect x="598" y="114" width="76" height="34" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.4"/>
+  <text x="636" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B">节点 2</text>
+
+  <rect x="734" y="88" width="76" height="34" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.4"/>
+  <text x="772" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B">节点 3</text>
+
+  <path d="M 538 109 Q 568 100 595 127" fill="none" stroke="#C47743" stroke-width="1.6" marker-end="url(#arr-o5)"/>
+  <path d="M 674 131 Q 704 134 731 108" fill="none" stroke="#C47743" stroke-width="1.6" marker-end="url(#arr-o5)"/>
+
+  <line x1="462" y1="168" x2="812" y2="168" stroke="#DCE4DF" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+  <!-- 下：flat_map 两条连续数组 -->
+  <text x="462" y="194" font-size="12" font-weight="700" fill="#287B73">flat_map（C++23）：键和值各自连续存放，缓存命中率高</text>
+
+  <text x="462" y="226" font-size="12" font-weight="700" fill="#17343B" font-family="Consolas, monospace">Keys</text>
+  <g transform="translate(510, 208)" font-family="Consolas, monospace" font-size="12.5">
+    <rect x="0" y="0" width="60" height="28" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="30" y="19" text-anchor="middle" font-weight="700" fill="#17343B">10</text>
+    <rect x="60" y="0" width="60" height="28" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="90" y="19" text-anchor="middle" font-weight="700" fill="#17343B">24</text>
+    <rect x="120" y="0" width="60" height="28" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="150" y="19" text-anchor="middle" font-weight="700" fill="#17343B">37</text>
+    <rect x="180" y="0" width="60" height="28" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="210" y="19" text-anchor="middle" font-weight="700" fill="#17343B">51</text>
+    <rect x="240" y="0" width="60" height="28" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="270" y="19" text-anchor="middle" font-weight="700" fill="#17343B">88</text>
+  </g>
+
+  <text x="462" y="264" font-size="12" font-weight="700" fill="#61747A" font-family="Consolas, monospace">Vals</text>
+  <g transform="translate(510, 246)" font-family="Consolas, monospace" font-size="12">
+    <rect x="0" y="0" width="60" height="28" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="30" y="19" text-anchor="middle" fill="#61747A">v0</text>
+    <rect x="60" y="0" width="60" height="28" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="90" y="19" text-anchor="middle" fill="#61747A">v1</text>
+    <rect x="120" y="0" width="60" height="28" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="150" y="19" text-anchor="middle" fill="#61747A">v2</text>
+    <rect x="180" y="0" width="60" height="28" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="210" y="19" text-anchor="middle" fill="#61747A">v3</text>
+    <rect x="240" y="0" width="60" height="28" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="270" y="19" text-anchor="middle" fill="#61747A">v4</text>
+  </g>
+
+  <text x="637" y="298" text-anchor="middle" font-size="12" fill="#61747A">二分查找只扫紧凑的 Keys 数组，适合读多写少场景</text>
+</svg>

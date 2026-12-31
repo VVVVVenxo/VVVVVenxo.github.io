@@ -1,44 +1,116 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="360" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <defs>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#287B73"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#61747A"/>
+    </marker>
+  </defs>
+
   <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
-  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 2-1：std::list 环状双向链表哨兵与 std::map / std::set 红黑树 Header 节点布局</text>
 
-  <!-- 左栏：std::list -->
-  <rect x="28" y="54" width="396" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
-  <text x="226" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">1. std::list 环状双向链表哨兵节点与 O(1) splice 拼接</text>
+  <!-- 左栏：list 环状双向链表 -->
+  <rect x="24" y="20" width="398" height="320" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="223" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">list：带哨兵节点的环状双向链表</text>
 
-  <g font-size="13">
-    <rect x="44" y="92" width="364" height="108" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
-    <text x="56" y="112" fill="#287B73" font-weight="700">为什么 STL list 采用“带空白哨兵节点的环状双向链表”：</text>
-    <text x="56" y="134" fill="#17343B">• 哨兵节点 <tspan font-family="Consolas, monospace">_M_node</tspan> 本身即为尾后位置 <tspan font-weight="700" fill="#287B73">end()</tspan></text>
-    <text x="56" y="155" fill="#17343B">• <tspan font-family="Consolas, monospace">node-&gt;next</tspan> 指首元 <tspan font-weight="700">begin()</tspan>；<tspan font-family="Consolas, monospace">prev</tspan> 指尾元 <tspan font-weight="700">back()</tspan></text>
-    <text x="56" y="175" fill="#17343B">• 环状设计使头尾插入/删除无需任何空指针分支判断，且对</text>
-    <text x="56" y="194" fill="#61747A">  end() 迭代器执行 --it 可直接 O(1) 退回到最后一个真实节点</text>
+  <!-- 哨兵节点（顶部中央） -->
+  <rect x="163" y="76" width="120" height="40" rx="5" fill="#F4E6D9" stroke="#C47743" stroke-width="1.5"/>
+  <text x="223" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#C47743">哨兵节点</text>
+  <text x="223" y="110" text-anchor="middle" font-size="11" fill="#61747A" font-family="Consolas, monospace">end()</text>
 
-    <rect x="44" y="210" width="364" height="114" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
-    <text x="56" y="230" fill="#287B73" font-weight="700">节点内存开销与专属成员函数：</text>
-    <text x="56" y="252" fill="#17343B">• <tspan font-weight="700">指针开销</tspan>：每个元素除数据外固定附带 <tspan font-weight="700" fill="#C47743">16B (prev+next)</tspan></text>
-    <text x="56" y="273" fill="#17343B">  及堆分配器头，且节点离散分布导致 CPU Cache Miss 高</text>
-    <text x="56" y="294" fill="#17343B">• <tspan font-weight="700">splice 零拷贝接合</tspan>：仅改 6 次指针即可将另一链表子段</text>
-    <text x="56" y="314" fill="#287B73" font-weight="700">  O(1) 移入当前链表（LRU 命中节点移至表头核心操作）</text>
+  <!-- 三个真实节点（下方横排） -->
+  <!-- 节点 A -->
+  <g transform="translate(46, 178)">
+    <rect x="0" y="0" width="88" height="42" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <line x1="22" y1="0" x2="22" y2="42" stroke="#287B73" stroke-width="1"/>
+    <line x1="66" y1="0" x2="66" y2="42" stroke="#287B73" stroke-width="1"/>
+    <text x="11" y="25" text-anchor="middle" font-size="10" fill="#61747A">←</text>
+    <text x="44" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">A</text>
+    <text x="77" y="25" text-anchor="middle" font-size="10" fill="#61747A">→</text>
+    <text x="44" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#287B73" font-family="Consolas, monospace">begin()</text>
   </g>
 
-  <!-- 右栏：std::map / set 红黑树 -->
-  <rect x="442" y="54" width="390" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
-  <text x="637" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">2. std::map / set 红黑树节点结构（32B 头）与 Header 哨兵</text>
-
-  <g font-size="13">
-    <rect x="456" y="92" width="362" height="108" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
-    <text x="468" y="112" fill="#C47743" font-weight="700">_Rb_tree_node_base 节点头（每节点固定 32B 开销）：</text>
-    <text x="468" y="134" fill="#17343B">• 含颜色枚举 <tspan font-family="Consolas, monospace">color</tspan> + 3 个指针（<tspan font-family="Consolas, monospace">parent, left, right</tspan>）</text>
-    <text x="468" y="155" fill="#17343B">• 树对象内置虚拟哨兵节点 <tspan font-weight="700" fill="#C47743">_M_header</tspan>（作为 <tspan font-family="Consolas, monospace">end()</tspan>）：</text>
-    <text x="468" y="175" fill="#17343B">  - <tspan font-family="Consolas, monospace">header.parent</tspan> 与真实根节点 Root <tspan font-weight="700">互指为父</tspan></text>
-    <text x="468" y="194" fill="#287B73" font-weight="700">  - header.left 指最小节点(begin)，right 指最大节点</text>
-
-    <rect x="456" y="210" width="362" height="114" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
-    <text x="468" y="230" fill="#C47743" font-weight="700">为什么选红黑树而非 AVL 树，且 set 迭代器只读：</text>
-    <text x="468" y="252" fill="#17343B">• <tspan font-weight="700">旋转极少</tspan>：红黑树最长路径 ≤ 2 倍最短路径，插入最多</text>
-    <text x="468" y="272" fill="#17343B">  <tspan font-weight="700" fill="#287B73">2 次旋转</tspan>、删除最多 <tspan font-weight="700" fill="#287B73">3 次旋转</tspan>（AVL 删除达 O(log N) 次）</text>
-    <text x="468" y="294" fill="#17343B">• <tspan font-weight="700">Key 不可原地修改</tspan>：set 的 iterator 即 const_iterator，</text>
-    <text x="468" y="314" fill="#17343B">  防止用户直接改值破坏二叉搜索树左小右大的全局有序性</text>
+  <!-- 节点 B -->
+  <g transform="translate(179, 178)">
+    <rect x="0" y="0" width="88" height="42" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <line x1="22" y1="0" x2="22" y2="42" stroke="#287B73" stroke-width="1"/>
+    <line x1="66" y1="0" x2="66" y2="42" stroke="#287B73" stroke-width="1"/>
+    <text x="11" y="25" text-anchor="middle" font-size="10" fill="#61747A">←</text>
+    <text x="44" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">B</text>
+    <text x="77" y="25" text-anchor="middle" font-size="10" fill="#61747A">→</text>
   </g>
+
+  <!-- 节点 C -->
+  <g transform="translate(312, 178)">
+    <rect x="0" y="0" width="88" height="42" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <line x1="22" y1="0" x2="22" y2="42" stroke="#287B73" stroke-width="1"/>
+    <line x1="66" y1="0" x2="66" y2="42" stroke="#287B73" stroke-width="1"/>
+    <text x="11" y="25" text-anchor="middle" font-size="10" fill="#61747A">←</text>
+    <text x="44" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">C</text>
+    <text x="77" y="25" text-anchor="middle" font-size="10" fill="#61747A">→</text>
+    <text x="44" y="58" text-anchor="middle" font-size="11" fill="#61747A" font-family="Consolas, monospace">back()</text>
+  </g>
+
+  <!-- 双向箭头：A <-> B <-> C -->
+  <line x1="134" y1="193" x2="177" y2="193" stroke="#287B73" stroke-width="1.5" marker-end="url(#arr-t)"/>
+  <line x1="179" y1="205" x2="136" y2="205" stroke="#61747A" stroke-width="1.4" marker-end="url(#arr-g)"/>
+
+  <line x1="267" y1="193" x2="310" y2="193" stroke="#287B73" stroke-width="1.5" marker-end="url(#arr-t)"/>
+  <line x1="312" y1="205" x2="269" y2="205" stroke="#61747A" stroke-width="1.4" marker-end="url(#arr-g)"/>
+
+  <!-- 环状连接：哨兵 <-> A 和 哨兵 <-> C -->
+  <path d="M 163 96 Q 90 96 90 174" fill="none" stroke="#287B73" stroke-width="1.5" marker-end="url(#arr-t)"/>
+  <path d="M 356 178 Q 356 96 286 96" fill="none" stroke="#287B73" stroke-width="1.5" marker-end="url(#arr-t)"/>
+  <text x="96" y="130" font-size="11" fill="#287B73">next</text>
+  <text x="330" y="130" font-size="11" fill="#287B73">next</text>
+
+  <!-- 底部精简说明 -->
+  <rect x="44" y="266" width="358" height="54" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.1"/>
+  <text x="58" y="288" font-size="12" fill="#17343B">• 每个节点单独在堆上分配，自带 prev / next 指针（16B）</text>
+  <text x="58" y="308" font-size="12" fill="#61747A">• 环状闭合：头尾插删不用判空，--end() 直接定位尾节点</text>
+
+  <!-- 右栏：map / set 红黑树 -->
+  <rect x="438" y="20" width="398" height="320" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="637" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">map / set：红黑树（自动按键有序）</text>
+
+  <!-- 红黑树连线 -->
+  <line x1="637" y1="98" x2="555" y2="152" stroke="#61747A" stroke-width="1.6"/>
+  <line x1="637" y1="98" x2="719" y2="152" stroke="#61747A" stroke-width="1.6"/>
+  <line x1="555" y1="152" x2="508" y2="212" stroke="#61747A" stroke-width="1.6"/>
+  <line x1="555" y1="152" x2="602" y2="212" stroke="#61747A" stroke-width="1.6"/>
+  <line x1="719" y1="152" x2="672" y2="212" stroke="#61747A" stroke-width="1.6"/>
+  <line x1="719" y1="152" x2="766" y2="212" stroke="#61747A" stroke-width="1.6"/>
+
+  <!-- 根节点 30（黑） -->
+  <circle cx="637" cy="98" r="22" fill="#17343B" stroke="#17343B" stroke-width="2"/>
+  <text x="637" y="103" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">30</text>
+  <text x="686" y="102" font-size="11" fill="#61747A">根节点</text>
+
+  <!-- 第二层：15（红）、50（红） -->
+  <circle cx="555" cy="152" r="20" fill="#C47743" stroke="#C47743" stroke-width="2"/>
+  <text x="555" y="157" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">15</text>
+
+  <circle cx="719" cy="152" r="20" fill="#C47743" stroke="#C47743" stroke-width="2"/>
+  <text x="719" y="157" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">50</text>
+
+  <!-- 第三层：8(黑)、22(黑)、40(黑)、70(黑) -->
+  <circle cx="508" cy="212" r="19" fill="#17343B"/>
+  <text x="508" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">8</text>
+  <text x="508" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#287B73" font-family="Consolas, monospace">begin()</text>
+
+  <circle cx="602" cy="212" r="19" fill="#17343B"/>
+  <text x="602" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">22</text>
+
+  <circle cx="672" cy="212" r="19" fill="#17343B"/>
+  <text x="672" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">40</text>
+
+  <circle cx="766" cy="212" r="19" fill="#17343B"/>
+  <text x="766" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">70</text>
+  <text x="766" y="246" text-anchor="middle" font-size="11" fill="#61747A">最大键</text>
+
+  <!-- 底部精简说明 -->
+  <rect x="458" y="266" width="358" height="54" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.1"/>
+  <text x="472" y="288" font-size="12" fill="#17343B">• 左子树 &lt; 根 &lt; 右子树，中序遍历即有序序列（8→15→22…）</text>
+  <text x="472" y="308" font-size="12" fill="#61747A">• 插入/删除/查找均为 O(log N)；键为只读以防破坏有序性</text>
 </svg>
