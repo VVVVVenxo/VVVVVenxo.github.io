@@ -1,0 +1,699 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><!-- Cross-page section jumps can start before the external stylesheet arrives. --><style>
+      @view-transition {
+        navigation: auto;
+      }
+    </style><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="Astro v5.18.2"><title>STL 与容器底层 | VVVVVenxo 的博客</title><meta name="description" content="系统梳理 C++ STL 六大部件、常用顺序容器与关联容器的底层结构、迭代器失效规则、std::pmr 内存资源以及基于缓存局部性的容器选型。"><meta name="keywords" content="VVVVVenxo, 游戏客户端开发, Unity, C++, C#, 图形学, 实时渲染, 网络同步, 算法, AI Agent"><meta name="author" content="VVVVVenxo"><meta name="theme-color" content="#f3f6f3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161f1c" media="(prefers-color-scheme: dark)"><link rel="canonical" href="https://vvvvvenxo.github.io/2026/11/27/%E3%80%90C++%E3%80%91STL%E4%B8%8E%E5%AE%B9%E5%99%A8%E5%BA%95%E5%B1%82/"><link rel="icon" href="/img/cat.ico"><link rel="alternate" type="application/rss+xml" title="VVVVVenxo 的博客" href="/atom.xml"><meta property="og:type" content="article"><meta property="og:url" content="https://vvvvvenxo.github.io/2026/11/27/%E3%80%90C++%E3%80%91STL%E4%B8%8E%E5%AE%B9%E5%99%A8%E5%BA%95%E5%B1%82/"><meta property="og:title" content="STL 与容器底层 | VVVVVenxo 的博客"><meta property="og:description" content="系统梳理 C++ STL 六大部件、常用顺序容器与关联容器的底层结构、迭代器失效规则、std::pmr 内存资源以及基于缓存局部性的容器选型。"><meta property="og:image" content="https://vvvvvenxo.github.io/img/covers/gen/C-STL%E4%B8%8E%E5%AE%B9%E5%99%A8%E5%BA%95%E5%B1%82.png"><script>
+      (function () {
+        const saved = localStorage.getItem('theme');
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script><link rel="stylesheet" href="/_astro/index.DA3g2cDY.css"></head> <body> <header class="site-header sticky top-0 z-40 w-full border-b border-[var(--border-color)]"> <div class="container flex h-16 items-center justify-between"> <a href="/" aria-label="VVVVVenxo 的博客，返回首页" class="brand-link text-[var(--text-primary)] transition-colors hover:text-[var(--accent)]"> <img src="/img/cat.ico" alt="" class="brand-mark" width="30" height="30"> <span class="brand-name">VVVVVenxo</span> <span class="brand-caption">客户端开发笔记</span> </a> <nav class="hidden items-center gap-1 md:flex" aria-label="主导航"> <a href="/" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 首页 </a><a href="/blog" aria-current="page" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--accent)]"> 博客 </a><a href="/categories" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 分类 </a><a href="/tags" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 标签 </a><a href="/about" class="site-nav-link px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-200 hover:text-[var(--accent)] text-[var(--text-secondary)]"> 关于 </a> </nav> <div class="flex items-center gap-1.5"> <button id="search-btn" type="button" class="header-action" aria-label="搜索 (Ctrl+K)" title="搜索 (Ctrl+K)"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="11" cy="11" r="8"></circle> <line x1="21" y1="21" x2="16.65" y2="16.65"></line> </svg> </button> <button id="theme-toggle" type="button" class="header-action" aria-label="切换主题" title="切换明暗主题"> <svg class="sun-icon hidden dark:block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12" r="5"></circle> <line x1="12" y1="1" x2="12" y2="3"></line> <line x1="12" y1="21" x2="12" y2="23"></line> <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line> <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line> <line x1="1" y1="12" x2="3" y2="12"></line> <line x1="21" y1="12" x2="23" y2="12"></line> <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line> <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line> </svg> <svg class="moon-icon block dark:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> </button> <button id="mobile-menu-btn" type="button" class="header-action flex md:!hidden" aria-label="菜单" aria-controls="mobile-menu" aria-expanded="false"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <line x1="3" y1="6" x2="21" y2="6"></line> <line x1="3" y1="12" x2="21" y2="12"></line> <line x1="3" y1="18" x2="21" y2="18"></line> </svg> </button> </div> </div> <div id="mobile-menu" class="hidden border-t border-[var(--border-subtle)] md:hidden"> <nav class="container py-3" aria-label="移动导航"> <div class="bg-[var(--bg-surface)]"> <a href="/" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 首页 </a><a href="/blog" aria-current="page" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors bg-[var(--bg-muted)] text-[var(--accent)]"> 博客 </a><a href="/categories" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 分类 </a><a href="/tags" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 标签 </a><a href="/about" class="block rounded px-3 py-2.5 text-sm font-semibold transition-colors text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]"> 关于 </a> </div> </nav> </div> </header> <main class="flex-1">  <div id="reading-progress" class="reading-progress-bar" aria-hidden="true"></div> <div class="post-reading-shell container-wide flex py-10 md:py-14"> <article class="min-w-0 flex-1"> <header class="post-reading-header mb-10 border-b border-[var(--border-color)] pb-8"> <div class="post-header-grid"> <div> <h1 lang="zh-CN" class="text-3xl font-bold tracking-tight text-balance text-[var(--text-primary)] md:text-4xl"> STL 与容器底层 </h1> <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.8125rem] text-[var(--text-tertiary)]">  <a href="/categories/C%2B%2B/" class="font-semibold text-[var(--accent)] hover:underline"> C++ </a> <span>·</span>  <time datetime="2026-11-27">2026年11月27日</time>  <span>·</span> <time datetime="2026-12-30">最后更新于 2026-12-30</time>  <span>·</span> <span>10 分钟阅读</span> <span>·</span> <span>约 3,167 字</span> </div> <div class="post-entry-tags mt-3"> <a href="/tags/C%2B%2B/">
+# C++ </a><a href="/tags/STL/">
+# STL </a><a href="/tags/%E7%BA%A2%E9%BB%91%E6%A0%91/">
+# 红黑树 </a><a href="/tags/%E5%93%88%E5%B8%8C%E8%A1%A8/">
+# 哈希表 </a><a href="/tags/%E8%BF%AD%E4%BB%A3%E5%99%A8/">
+# 迭代器 </a><a href="/tags/PMR/">
+# PMR </a> </div> </div> <div class="post-header-diagram"> <img src="/img/covers/gen/C-STL与容器底层-thumb.svg" alt="STL 与容器底层" loading="eager" fetchpriority="high"> </div> </div> <nav class="mt-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 text-sm text-[var(--text-secondary)]" aria-label="所属专题与前置阅读"> <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1"> <a href="/topics/languages/" class="hover:text-[var(--accent)]"> C++ 与 C# </a> <span aria-hidden="true">/</span> <a class="home-text-link" href="/topics/languages/#cpp">C++ 对象模型与现代语言特性</a> <span>第 8 / 9 篇</span> </div> <a href="/2026/11/27/%E3%80%90C%2B%2B%E3%80%91%E6%A8%A1%E6%9D%BF%E6%B3%9B%E5%9E%8B%E4%B8%8E%E7%8E%B0%E4%BB%A3C%2B%2B%E6%A0%B8%E5%BF%83%E7%89%B9%E6%80%A7/" class="hover:text-[var(--accent)]">
+前置阅读 · <span class="underline underline-offset-4">模板泛型与现代 C++ 核心特性</span> </a> </nav> </header> <div class="prose max-w-none" lang="zh-CN"><h2 id="概述">概述<a class="heading-anchor" href="#概述" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<p>STL（标准模板库）是 C++ 标准库的核心部分，提供了常用的数据结构和通用算法。理解容器底层的内存布局，能帮助我们选对容器，并避开扩容失效、隐式拷贝和缓存未命中等常见问题。</p>
+<hr>
+<h2 id="一stl-的基本组成">一、STL 的基本组成<a class="heading-anchor" href="#一stl-的基本组成" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<p>STL 的核心思路是把<strong>数据存储</strong>和<strong>算法逻辑</strong>分开，由六个部分配合工作：</p>
+<table>
+<thead>
+<tr>
+<th align="left">组成部分</th>
+<th align="left">作用</th>
+<th align="left">常见例子</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>容器</strong></td>
+<td align="left">负责数据的存储与内存布局</td>
+<td align="left"><code>vector</code>、<code>list</code>、<code>map</code>、<code>unordered_map</code></td>
+</tr>
+<tr>
+<td align="left"><strong>算法</strong></td>
+<td align="left">实现排序、查找、遍历等通用操作</td>
+<td align="left"><code>std::sort</code>、<code>std::lower_bound</code></td>
+</tr>
+<tr>
+<td align="left"><strong>迭代器</strong></td>
+<td align="left">连接容器和算法的统一访问接口，用法类似指针</td>
+<td align="left"><code>begin()</code>、<code>end()</code></td>
+</tr>
+<tr>
+<td align="left"><strong>函数对象</strong></td>
+<td align="left">可像函数一样调用的对象，用于传递自定义规则</td>
+<td align="left"><code>std::less&lt;T&gt;</code>、Lambda 表达式</td>
+</tr>
+<tr>
+<td align="left"><strong>适配器</strong></td>
+<td align="left">在已有容器上改一层接口，形成新结构</td>
+<td align="left"><code>stack</code>、<code>queue</code>、<code>priority_queue</code></td>
+</tr>
+<tr>
+<td align="left"><strong>空间配置器</strong></td>
+<td align="left">负责底层内存的申请与释放</td>
+<td align="left"><code>std::allocator</code>、<code>std::pmr</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="二顺序容器">二、顺序容器<a class="heading-anchor" href="#二顺序容器" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="vector动态数组">vector（动态数组）<a class="heading-anchor" href="#vector动态数组" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p><code>std::vector</code> 底层是一整块<strong>连续的堆内存</strong>，对象本身在栈上只保存 3 个指针（64 位下固定占 24 字节）：首元素位置、当前末尾位置（<code>end()</code>）以及已分配空间的末尾边界。</p>
+<p><img width="860" height="390" src="/img/posts/stl-ch1-vector-deque.svg" alt="vector 与 deque 的内存布局对比" loading="lazy" decoding="async"></p>
+<p>使用时需要掌握三个要点：</p>
+<ol>
+<li><strong>按倍数扩容</strong>：空间用满时，不是每次只多申请几个位置，而是按固定倍数扩容（GCC 为 2 倍，MSVC 为 1.5 倍）。这样虽然单次扩容需要搬移所有元素，但分摊到每次 <code>push_back</code> 上的平均复杂度仍然是 <code>O(1)</code>。已知大概数量时，应提前调用 <code>reserve(n)</code> 减少反复扩容。</li>
+<li><strong><code>emplace_back</code> 原位构造</strong>：如果传入的是构造参数而不是现成对象，<code>emplace_back(args...)</code> 会直接在末尾预留内存上构造对象，比 <code>push_back</code> 省去一次临时对象的构造和移动。</li>
+<li><strong>移动构造要加 <code>noexcept</code></strong>：<code>vector</code> 扩容搬移元素时，为了保证中途抛异常不破坏原数据，只有确认元素的移动构造函数标记了 <code>noexcept</code>，才会选择移动；否则会退回更慢的拷贝构造。</li>
+</ol>
+<h3 id="deque双端队列">deque（双端队列）<a class="heading-anchor" href="#deque双端队列" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p><code>vector</code> 在头部插入元素需要把后面所有元素整体后移（<code>O(N)</code>）。<code>std::deque</code> 为了同时支持<strong>头尾 <code>O(1)</code> 增删</strong>和<strong>下标随机访问</strong>，采用分段连续存储：</p>
+<ul>
+<li>数据存放在多块固定大小的小数组中（GCC 默认每块 512 字节）。</li>
+<li>另有一个“中控指针数组”按顺序记录每块小数组的地址，并从中间槽位开始使用。当头端或尾端写满时，只需新申请一小块数组挂到中控数组两端，不需要搬移已有元素。</li>
+<li>因为头尾增删快且不用整体搬移，标准库里的 <code>std::stack</code> 和 <code>std::queue</code> 默认都用 <code>deque</code> 做底层容器；而 <code>std::priority_queue</code> 需要维护完全二叉树堆，默认底层是 <code>vector</code>。</li>
+</ul>
+<h3 id="string短字符串优化">string（短字符串优化）<a class="heading-anchor" href="#string短字符串优化" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>实际开发中大多数字符串都很短（例如键名、短标签）。如果每个短字符串都去堆上动态分配内存，开销很大。</p>
+<p>现代 C++ 标准库都在 <code>std::string</code> 内部做了<strong>短字符串优化（SSO）</strong>：当字符串较短时，直接存在栈上对象自带的小缓冲区里，不发生堆分配；超过阈值后，再切换为堆上动态分配。</p>
+<table>
+<thead>
+<tr>
+<th align="left">标准库实现</th>
+<th align="left">对象大小（64 位）</th>
+<th align="left">栈内最多存多少字符（不含 <code>\0</code>）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>GCC <code>libstdc++</code></strong></td>
+<td align="left">32 字节</td>
+<td align="left">15 字节</td>
+</tr>
+<tr>
+<td align="left"><strong>MSVC STL</strong></td>
+<td align="left">32 字节</td>
+<td align="left">15 字节</td>
+</tr>
+<tr>
+<td align="left"><strong>Clang <code>libc++</code></strong></td>
+<td align="left">24 字节</td>
+<td align="left">22 字节</td>
+</tr>
+</tbody></table>
+<p>注意两点：短字符串执行 <code>std::move</code> 时，因为数据就在栈上，仍需要复制这十几个字节；同时移动后原字符串里的 <code>c_str()</code> / <code>data()</code> 指针会失效，不能继续沿用。</p>
+<h3 id="list双向链表">list（双向链表）<a class="heading-anchor" href="#list双向链表" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p><code>std::list</code> 底层是一个带<strong>哨兵节点</strong>的环状双向链表：</p>
+<ul>
+<li>每个元素单独在堆上分配节点，除数据外额外包含前驱和后继两个指针（64 位下多占 16 字节）。</li>
+<li>哨兵节点代表 <code>end()</code>，它的后继指向首节点 <code>begin()</code>，前驱指向尾节点。做成闭合环形后，头尾插入删除都不用写判空逻辑，对 <code>end()</code> 执行 <code>--</code> 也能直接找到最后一个元素。</li>
+<li>特点是任意位置插入删除都是 <code>O(1)</code>，且支持 <code>splice</code> 零拷贝拼接链表片段；缺点是不支持随机访问，且节点分散在内存中，遍历速度远慢于 <code>vector</code>。</li>
+</ul>
+<hr>
+<h2 id="三关联容器">三、关联容器<a class="heading-anchor" href="#三关联容器" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="map-与-set红黑树">map 与 set（红黑树）<a class="heading-anchor" href="#map-与-set红黑树" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p><code>std::map</code>、<code>std::set</code>（以及允许重复键的 <code>multimap</code>、<code>multiset</code>）底层都是<strong>红黑树</strong>（一种近似平衡的二叉搜索树），元素始终按键有序排列。</p>
+<p><img width="860" height="360" src="/img/posts/stl-ch2-rbt-map.svg" alt="list 环状双向链表与 map/set 红黑树结构" loading="lazy" decoding="async"></p>
+<p>核心特性如下：</p>
+<ul>
+<li><strong>复杂度稳定</strong>：插入、删除、按 key 查找均为 <code>O(log N)</code>，中序遍历直接得到有序结果。</li>
+<li><strong>节点开销</strong>：每个树节点除了数据外，还要存颜色标记和父、左、右三个指针（64 位下额外占 32 字节）。</li>
+<li><strong>键不可原地修改</strong>：如果直接通过迭代器修改了键，会破坏二叉搜索树的有序结构。因此 <code>set</code> 的迭代器是只读的，<code>map</code> 节点里存的是 <code>std::pair&lt;const Key, Value&gt;</code>，只允许改 <code>Value</code>。</li>
+</ul>
+<h3 id="unordered_map哈希表">unordered_map（哈希表）<a class="heading-anchor" href="#unordered_map哈希表" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p><code>std::unordered_map</code> 与 <code>std::unordered_set</code> 底层采用<strong>拉链法哈希表</strong>，平均查找和插入复杂度为 <code>O(1)</code>，元素无序。</p>
+<p><img width="860" height="330" src="/img/posts/stl-ch3-unordered-hash.svg" alt="unordered_map 哈希桶与拉链节点结构" loading="lazy" decoding="async"></p>
+<p>关于底层实现有两个常见知识点：</p>
+<ol>
+<li><strong>为什么用拉链法而不是开放寻址</strong>：C++ 标准明确要求，哈希表插入或扩容（Rehash）时，<strong>外部保存的元素指针和引用不能失效</strong>。如果用开放寻址连续数组，扩容搬移元素会改变地址，违反标准；因此主流标准库都采用独立堆节点的拉链法，扩容时只重建桶数组、把原节点重新挂上去。</li>
+<li><strong>扩容（Rehash）与 <code>reserve</code></strong>：当元素数与桶数的比值（负载因子）超过阈值（默认 <code>1.0</code>）时，会触发全量 Rehash，耗时 <code>O(N)</code>。如果提前知道大概会存多少条数据，先调用 <code>reserve(n)</code> 可以避免运行中反复扩容。</li>
+</ol>
+<hr>
+<h2 id="四迭代器与常用算法">四、迭代器与常用算法<a class="heading-anchor" href="#四迭代器与常用算法" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<h3 id="迭代器的分类">迭代器的分类<a class="heading-anchor" href="#迭代器的分类" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>STL 算法通过迭代器的能力分级来决定最优实现，能力从弱到强依次为：</p>
+<table>
+<thead>
+<tr>
+<th align="left">迭代器类别</th>
+<th align="left">支持的操作</th>
+<th align="left">典型容器</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong>输入 / 输出迭代器</strong></td>
+<td align="left">单向逐个读或写</td>
+<td align="left">流迭代器（<code>istream_iterator</code>）</td>
+</tr>
+<tr>
+<td align="left"><strong>前向迭代器</strong></td>
+<td align="left">只能向前 <code>++</code></td>
+<td align="left"><code>forward_list</code>、<code>unordered_map</code></td>
+</tr>
+<tr>
+<td align="left"><strong>双向迭代器</strong></td>
+<td align="left">支持 <code>++</code> 和 <code>--</code></td>
+<td align="left"><code>list</code>、<code>map</code>、<code>set</code></td>
+</tr>
+<tr>
+<td align="left"><strong>随机访问迭代器</strong></td>
+<td align="left">支持 <code>it + n</code>、<code>it[n]</code>、比较大小</td>
+<td align="left"><code>vector</code>、<code>deque</code>、<code>array</code></td>
+</tr>
+<tr>
+<td align="left"><strong>连续迭代器（C++20）</strong></td>
+<td align="left">保证底层内存严格连续</td>
+<td align="left"><code>vector</code>、<code>array</code>、<code>string</code>、<code>span</code></td>
+</tr>
+</tbody></table>
+<p>例如 <code>std::advance(it, n)</code> 在面对随机访问迭代器时会直接编译成 <code>it += n</code>（<code>O(1)</code>），面对链表迭代器则退化为循环 <code>++</code> <code>n</code> 次（<code>O(N)</code>）。</p>
+<h3 id="sort-的排序策略">sort 的排序策略<a class="heading-anchor" href="#sort-的排序策略" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p><code>std::sort</code> 要求传入随机访问迭代器（因此不能直接用于 <code>std::list</code>，链表需调用成员函数 <code>list::sort()</code>）。它不是单一的快速排序，而是三段结合的<strong>内省排序（Introsort）</strong>：</p>
+<ol>
+<li><strong>主体用快速排序</strong>：数据量大时利用连续内存的局部性，平均速度最快。</li>
+<li><strong>递归过深时切换堆排序</strong>：一旦递归深度超过 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo stretchy="false">⌊</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>N</mi><mo stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">2\lfloor\log_2 N\rfloor</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mopen">⌊</span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mclose">⌋</span></span></span></span>，改用堆排序兜底，防止快排退化到 <code>O(N^2)</code>，保证最坏复杂度仍为 <code>O(N log N)</code>。</li>
+<li><strong>小区间用插入排序</strong>：子区间元素少于约 16 个时，直接改用插入排序收尾，减少函数递归开销。</li>
+</ol>
+<h3 id="迭代器失效规则">迭代器失效规则<a class="heading-anchor" href="#迭代器失效规则" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>修改容器内容时，旧迭代器可能指向已被释放或移动的内存，继续解引用会导致未定义行为：</p>
+<table>
+<thead>
+<tr>
+<th align="left">容器</th>
+<th align="left">底层结构</th>
+<th align="left">查找</th>
+<th align="left">尾插</th>
+<th align="left">插入时失效范围</th>
+<th align="left">删除时失效范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left"><strong><code>vector</code></strong></td>
+<td align="left">连续数组</td>
+<td align="left"><code>O(N)</code></td>
+<td align="left">均摊 <code>O(1)</code></td>
+<td align="left">扩容：全部失效；未扩容：插入点及之后失效</td>
+<td align="left">被删点及之后失效</td>
+</tr>
+<tr>
+<td align="left"><strong><code>deque</code></strong></td>
+<td align="left">分段数组</td>
+<td align="left"><code>O(N)</code></td>
+<td align="left"><code>O(1)</code></td>
+<td align="left">首尾插：迭代器失效但引用有效；中间插：全部失效</td>
+<td align="left">首尾删：仅被删处失效；中间删：全部失效</td>
+</tr>
+<tr>
+<td align="left"><strong><code>list</code></strong></td>
+<td align="left">双向链表</td>
+<td align="left"><code>O(N)</code></td>
+<td align="left"><code>O(1)</code></td>
+<td align="left">不失效</td>
+<td align="left">仅被删节点失效</td>
+</tr>
+<tr>
+<td align="left"><strong><code>map / set</code></strong></td>
+<td align="left">红黑树</td>
+<td align="left"><code>O(log N)</code></td>
+<td align="left">—</td>
+<td align="left">不失效</td>
+<td align="left">仅被删节点失效</td>
+</tr>
+<tr>
+<td align="left"><strong><code>unordered_*</code></strong></td>
+<td align="left">拉链哈希表</td>
+<td align="left">均摊 <code>O(1)</code></td>
+<td align="left">—</td>
+<td align="left">触发 Rehash：迭代器失效，但指针和引用仍有效</td>
+<td align="left">仅被删节点失效</td>
+</tr>
+</tbody></table>
+<p>遍历容器并按条件删除元素时，统一使用 <code>erase</code> 的返回值更新迭代器：</p>
+<div class="code-block-wrapper"><span class="code-lang-badge">C++</span><button class="copy-button" type="button" aria-label="复制代码" title="复制代码"><svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button><pre class="shiki shiki-themes one-light one-dark-pro" style="--shiki-light:#383A42;--shiki-dark:#abb2bf;--shiki-light-bg:#FAFAFA;--shiki-dark-bg:#282c34" tabindex="0"><code><span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">for</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> (</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">auto</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> it </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">=</span><span style="--shiki-light:#E45649;--shiki-dark:#E5C07B"> container</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">.</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">begin</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(); it </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">!=</span><span style="--shiki-light:#E45649;--shiki-dark:#E5C07B"> container</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">.</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">end</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(); ) {</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    if</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> (</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">shouldRemove</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">*</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">it)) {</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">        it </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">=</span><span style="--shiki-light:#E45649;--shiki-dark:#E5C07B"> container</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">.</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">erase</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(it);</span><span style="--shiki-light:#A0A1A7;--shiki-light-font-style:italic;--shiki-dark:#7F848E;--shiki-dark-font-style:italic"> // 用返回值更新，不要对旧 it 再执行 ++</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">    } </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">else</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> {</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">        ++</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">it;</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">    }</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">}</span></span></code></pre></div>
+<p>如果是 <code>vector</code> 需要批量按条件删除，循环里逐个 <code>erase</code> 会反复搬移后续元素（<code>O(N^2)</code>），应改用 C++20 的 <code>std::erase_if(vec, pred)</code> 在单次遍历内完成删除。</p>
+<hr>
+<h2 id="五内存分配与容器选型">五、内存分配与容器选型<a class="heading-anchor" href="#五内存分配与容器选型" aria-label="复制小节链接" title="点击复制本节链接">#</a></h2>
+<p>实际开发中，决定性能的除了时间复杂度，还有<strong>内存分配次数</strong>和 <strong>CPU 缓存命中率</strong>。</p>
+<p><img width="860" height="340" src="/img/posts/stl-ch5-pmr-cache.svg" alt="std::pmr 多态内存资源与扁平容器布局对比" loading="lazy" decoding="async"></p>
+<h3 id="pmr-多态内存资源">pmr 多态内存资源<a class="heading-anchor" href="#pmr-多态内存资源" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>默认情况下，STL 容器直接调用全局 <code>new</code> / <code>delete</code>。对于链表、红黑树这类节点容器，高频增删小对象容易带来分配开销和内存碎片。</p>
+<p>早期想换自定义分配器很麻烦，因为分配器写在模板参数里，<code>vector&lt;int, AllocA&gt;</code> 和 <code>vector&lt;int, AllocB&gt;</code> 是两种不同类型，函数接口很难统一。C++17 引入的 <code>std::pmr</code> 把分配器抽成运行期基类指针，让所有 <code>std::pmr::vector&lt;int&gt;</code> 保持同一类型，并内置了两种常用内存策略：</p>
+<ul>
+<li><strong><code>monotonic_buffer_resource</code>（顺序缓冲区）</strong>：从预分配的一块连续内存（如栈上数组）里顺序切分空间，单次分配只需移动指针，结束时整体回收；容量用完时自动回退到默认堆，适合临时批量数据。</li>
+<li><strong><code>unsynchronized_pool_resource</code> / <code>synchronized_pool_resource</code>（内存池）</strong>：按块大小分组复用内存，适合频繁增删节点的容器（前者单线程无锁，后者线程安全）。</li>
+</ul>
+<div class="code-block-wrapper"><span class="code-lang-badge">C++</span><button class="copy-button" type="button" aria-label="复制代码" title="复制代码"><svg class="copy-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="check-icon hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button><pre class="shiki shiki-themes one-light one-dark-pro" style="--shiki-light:#383A42;--shiki-dark:#abb2bf;--shiki-light-bg:#FAFAFA;--shiki-dark-bg:#282c34" tabindex="0"><code><span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">#include</span><span style="--shiki-light:#50A14F;--shiki-dark:#98C379"> &#x3C;array></span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">#include</span><span style="--shiki-light:#50A14F;--shiki-dark:#98C379"> &#x3C;cstddef></span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">#include</span><span style="--shiki-light:#50A14F;--shiki-dark:#98C379"> &#x3C;memory_resource></span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">#include</span><span style="--shiki-light:#50A14F;--shiki-dark:#98C379"> &#x3C;vector></span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">void</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF"> processBatch</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">() {</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">    std::array</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">&#x3C;</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">std::byte, </span><span style="--shiki-light:#986801;--shiki-dark:#D19A66">4096</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">></span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> buffer;</span><span style="--shiki-light:#A0A1A7;--shiki-light-font-style:italic;--shiki-dark:#7F848E;--shiki-dark-font-style:italic"> // 栈上预留 4KB 缓冲</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">    std::pmr::monotonic_buffer_resource </span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">pool</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(</span><span style="--shiki-light:#E45649;--shiki-dark:#E5C07B">buffer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">.</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">data</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(), </span><span style="--shiki-light:#E45649;--shiki-dark:#E5C07B">buffer</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">.</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">size</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">());</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">    std::pmr::vector</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">&#x3C;int></span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF"> ids</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(</span><span style="--shiki-light:#A626A4;--shiki-dark:#56B6C2">&#x26;</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">pool);</span></span>
+<span class="line"><span style="--shiki-light:#E45649;--shiki-dark:#E5C07B">    ids</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">.</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">reserve</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(</span><span style="--shiki-light:#986801;--shiki-dark:#D19A66">128</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">);</span></span>
+<span class="line"><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">    for</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> (</span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">int</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF"> i </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">=</span><span style="--shiki-light:#986801;--shiki-dark:#D19A66"> 0</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">; i </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">&#x3C;</span><span style="--shiki-light:#986801;--shiki-dark:#D19A66"> 128</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">; </span><span style="--shiki-light:#A626A4;--shiki-dark:#C678DD">++</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">i) {</span></span>
+<span class="line"><span style="--shiki-light:#E45649;--shiki-dark:#E5C07B">        ids</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">.</span><span style="--shiki-light:#4078F2;--shiki-dark:#61AFEF">push_back</span><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">(i);</span><span style="--shiki-light:#A0A1A7;--shiki-light-font-style:italic;--shiki-dark:#7F848E;--shiki-dark-font-style:italic"> // 全程在栈缓冲内分配，不触发堆分配</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">    }</span></span>
+<span class="line"><span style="--shiki-light:#383A42;--shiki-dark:#ABB2BF">}</span></span></code></pre></div>
+<h3 id="缓存局部性与-flat_map">缓存局部性与 flat_map<a class="heading-anchor" href="#缓存局部性与-flat_map" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<p>现代 CPU 每次按<strong>缓存行（通常 64 字节）</strong>从内存预取数据：</p>
+<ul>
+<li><code>vector</code> 元素在内存中紧邻存放，顺序扫描或二分查找时硬件预取很容易命中缓存。</li>
+<li><code>list</code>、<code>map</code>、<code>unordered_map</code> 的每个节点分散在堆的不同地址，沿指针跳转容易频繁发生缓存未命中（Cache Miss）。因此数据量不大时，连续内存的 <code>vector</code> 往往比理论复杂度更优的链表或树更快。</li>
+</ul>
+<p>C++23 新增的 <strong><code>std::flat_map</code> / <code>std::flat_set</code></strong> 就是针对这一特点设计的有序容器适配器：它把所有的键和值分别存放在两条平行的连续数组里。二分查找时只需顺序读取紧凑的键数组，缓存命中率明显高于红黑树；代价是插入和删除需要移动后续元素（<code>O(N)</code>），更适合读多写少的场景。</p>
+<h3 id="常见场景怎么选">常见场景怎么选<a class="heading-anchor" href="#常见场景怎么选" aria-label="复制小节链接" title="点击复制本节链接">#</a></h3>
+<table>
+<thead>
+<tr>
+<th align="left">使用场景</th>
+<th align="left">推荐容器</th>
+<th align="left">原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">默认顺序存储与遍历</td>
+<td align="left"><code>std::vector</code></td>
+<td align="left">内存连续、缓存命中率最高，尽量提前 <code>reserve()</code></td>
+</tr>
+<tr>
+<td align="left">两端都需要频繁增删</td>
+<td align="left"><code>std::deque</code></td>
+<td align="left">头尾增删 <code>O(1)</code>，且支持下标随机访问</td>
+</tr>
+<tr>
+<td align="left">少量数据的键值查找</td>
+<td align="left">有序 <code>vector</code> / <code>std::flat_map</code></td>
+<td align="left">连续内存二分或扫描通常快于红黑树和拉链哈希</td>
+</tr>
+<tr>
+<td align="left">读多写少、要求按键有序</td>
+<td align="left"><code>std::flat_map</code>（C++23）</td>
+<td align="left">键值分存两条连续数组，占内存少且查得快</td>
+</tr>
+<tr>
+<td align="left">频繁随机增删，或要求指针引用稳定</td>
+<td align="left"><code>std::map</code> / <code>std::unordered_map</code></td>
+<td align="left">节点地址不随插入或扩容变化，热点场景可配 <code>pmr</code> 内存池</td>
+</tr>
+<tr>
+<td align="left">生命周期明确的临时容器</td>
+<td align="left"><code>std::pmr::*</code> + 顺序缓冲</td>
+<td align="left">复用栈或预分配内存，避免零散堆分配</td>
+</tr>
+</tbody></table>
+</div> <nav class="mt-14 border-t border-[var(--border-color)] py-6" aria-label="按路线继续阅读"> <div class="mb-3 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 text-sm"> <span class="text-[var(--text-secondary)]"> 下一篇 </span> <a class="home-text-link" href="/topics/languages/#cpp">C++ 对象模型与现代语言特性 · 完整路线</a> </div> <a class="group block" href="/2026/11/27/%E3%80%90C%2B%2B%E3%80%91%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%B9%B6%E5%8F%91%E4%B8%8EC%2B%2B11%E5%86%85%E5%AD%98%E6%A8%A1%E5%9E%8B/"> <span class="text-xl font-semibold group-hover:text-[var(--accent)]"> 多线程并发与 C++11 内存模型 <span class="text-[var(--accent)]" aria-hidden="true">→</span> </span> <p class="mt-1 text-[var(--text-secondary)]">一个线程写入的数据，另一个线程何时能看到？</p> </a> </nav> <nav class="grid gap-x-8 gap-y-3 border-t border-[var(--border-color)] pt-5 text-sm
+              text-[var(--text-secondary)] md:grid-cols-2" aria-label="按发布时间浏览"> <a href="/2026/11/27/%E3%80%90%E5%9B%BE%E5%BD%A2%E5%AD%A6%E3%80%91PBR%20%E5%9F%BA%E4%BA%8E%E7%89%A9%E7%90%86%E7%9A%84%E6%B8%B2%E6%9F%93%E4%B8%8E%E9%98%B4%E5%BD%B1%E6%8A%80%E6%9C%AF/" class="hover:text-[var(--accent)]">← 新一篇 · PBR 基于物理的渲染与阴影技术</a> <a href="/2026/11/27/%E3%80%90%E7%AE%97%E6%B3%95%E3%80%91%E5%9B%BE%E4%B8%8E%E6%90%9C%E7%B4%A2%E7%AE%97%E6%B3%95/" class="hover:text-[var(--accent)] md:col-start-2 md:text-right">
+旧一篇 · 图与搜索算法 →
+</a> </nav> <!-- Giscus Comments --> <section class="mt-14 border-t border-[var(--border-subtle)] pt-8" aria-label="评论区"> <div class="mb-5"> <h2 class="text-lg font-semibold text-[var(--text-primary)]">评论</h2> </div> <div id="giscus-container"></div> </section> </article> <!-- Mobile TOC Trigger & Drawer -->  <button id="toc-toggle" class="toc-trigger fixed right-6 bottom-6 z-40 flex h-12 w-12 items-center justify-center rounded transition-colors hover:bg-[var(--accent-hover)] lg:hidden" aria-label="目录" title="文章目录"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <line x1="8" y1="6" x2="21" y2="6"></line> <line x1="8" y1="12" x2="21" y2="12"></line> <line x1="8" y1="18" x2="21" y2="18"></line> <line x1="3" y1="6" x2="3.01" y2="6"></line> <line x1="3" y1="12" x2="3.01" y2="12"></line> <line x1="3" y1="18" x2="3.01" y2="18"></line> </svg> </button> <div id="toc-mobile-backdrop" class="fixed inset-0 z-40 hidden bg-slate-950/55 backdrop-blur-xs lg:hidden"></div> <nav id="toc-mobile" aria-label="移动端目录" class="fixed right-0 bottom-0 left-0 z-50 max-h-[64vh] translate-y-full overflow-hidden rounded-t-lg border border-[var(--border-color)] bg-[var(--bg-elevated)] shadow-2xl transition-transform duration-300 lg:hidden"> <div class="flex items-center justify-between border-b border-[var(--border-subtle)] p-4"> <h4 class="font-semibold text-[var(--text-primary)]">目录</h4> <button id="toc-close" class="header-action -mr-1" aria-label="关闭目录"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> <line x1="18" y1="6" x2="6" y2="18"></line> <line x1="6" y1="6" x2="18" y2="18"></line> </svg> </button> </div> <ul class="max-h-[calc(64vh-4rem)] space-y-1 overflow-y-auto p-4 text-sm"> <li> <a href="#概述" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="概述" lang="zh-CN"> 概述 </a> </li><li> <a href="#一stl-的基本组成" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="一stl-的基本组成" lang="zh-CN"> 一、STL 的基本组成 </a> </li><li> <a href="#二顺序容器" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="二顺序容器" lang="zh-CN"> 二、顺序容器 </a> </li><li> <a href="#vector动态数组" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="vector动态数组" lang="zh-CN"> vector（动态数组） </a> </li><li> <a href="#deque双端队列" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="deque双端队列" lang="zh-CN"> deque（双端队列） </a> </li><li> <a href="#string短字符串优化" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="string短字符串优化" lang="zh-CN"> string（短字符串优化） </a> </li><li> <a href="#list双向链表" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="list双向链表" lang="zh-CN"> list（双向链表） </a> </li><li> <a href="#三关联容器" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="三关联容器" lang="zh-CN"> 三、关联容器 </a> </li><li> <a href="#map-与-set红黑树" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="map-与-set红黑树" lang="zh-CN"> map 与 set（红黑树） </a> </li><li> <a href="#unordered_map哈希表" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="unordered_map哈希表" lang="zh-CN"> unordered_map（哈希表） </a> </li><li> <a href="#四迭代器与常用算法" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="四迭代器与常用算法" lang="zh-CN"> 四、迭代器与常用算法 </a> </li><li> <a href="#迭代器的分类" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="迭代器的分类" lang="zh-CN"> 迭代器的分类 </a> </li><li> <a href="#sort-的排序策略" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="sort-的排序策略" lang="zh-CN"> sort 的排序策略 </a> </li><li> <a href="#迭代器失效规则" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="迭代器失效规则" lang="zh-CN"> 迭代器失效规则 </a> </li><li> <a href="#五内存分配与容器选型" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] " data-heading="五内存分配与容器选型" lang="zh-CN"> 五、内存分配与容器选型 </a> </li><li> <a href="#pmr-多态内存资源" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="pmr-多态内存资源" lang="zh-CN"> pmr 多态内存资源 </a> </li><li> <a href="#缓存局部性与-flat_map" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="缓存局部性与-flat_map" lang="zh-CN"> 缓存局部性与 flat_map </a> </li><li> <a href="#常见场景怎么选" class="toc-link-mobile block rounded px-3 py-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)] pl-6 text-[0.8125rem]" data-heading="常见场景怎么选" lang="zh-CN"> 常见场景怎么选 </a> </li> </ul> </nav>  <nav class="toc hidden lg:block" aria-label="目录"> <div class="reading-toc sticky top-24"> <h4 class="mb-3 pl-2.5 text-[0.8125rem] font-semibold text-[var(--text-tertiary)]">目录</h4> <ul id="desktop-toc-list" class="max-h-[calc(100vh-10rem)] space-y-0.5 overflow-y-auto text-sm"> <li> <a href="#概述" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="概述" lang="zh-CN"> 概述 </a> </li><li> <a href="#一stl-的基本组成" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="一stl-的基本组成" lang="zh-CN"> 一、STL 的基本组成 </a> </li><li> <a href="#二顺序容器" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="二顺序容器" lang="zh-CN"> 二、顺序容器 </a> </li><li> <a href="#vector动态数组" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="vector动态数组" lang="zh-CN"> vector（动态数组） </a> </li><li> <a href="#deque双端队列" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="deque双端队列" lang="zh-CN"> deque（双端队列） </a> </li><li> <a href="#string短字符串优化" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="string短字符串优化" lang="zh-CN"> string（短字符串优化） </a> </li><li> <a href="#list双向链表" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="list双向链表" lang="zh-CN"> list（双向链表） </a> </li><li> <a href="#三关联容器" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="三关联容器" lang="zh-CN"> 三、关联容器 </a> </li><li> <a href="#map-与-set红黑树" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="map-与-set红黑树" lang="zh-CN"> map 与 set（红黑树） </a> </li><li> <a href="#unordered_map哈希表" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="unordered_map哈希表" lang="zh-CN"> unordered_map（哈希表） </a> </li><li> <a href="#四迭代器与常用算法" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="四迭代器与常用算法" lang="zh-CN"> 四、迭代器与常用算法 </a> </li><li> <a href="#迭代器的分类" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="迭代器的分类" lang="zh-CN"> 迭代器的分类 </a> </li><li> <a href="#sort-的排序策略" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="sort-的排序策略" lang="zh-CN"> sort 的排序策略 </a> </li><li> <a href="#迭代器失效规则" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="迭代器失效规则" lang="zh-CN"> 迭代器失效规则 </a> </li><li> <a href="#五内存分配与容器选型" class="toc-link toc-depth-2 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="五内存分配与容器选型" lang="zh-CN"> 五、内存分配与容器选型 </a> </li><li> <a href="#pmr-多态内存资源" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="pmr-多态内存资源" lang="zh-CN"> pmr 多态内存资源 </a> </li><li> <a href="#缓存局部性与-flat_map" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="缓存局部性与-flat_map" lang="zh-CN"> 缓存局部性与 flat_map </a> </li><li> <a href="#常见场景怎么选" class="toc-link toc-depth-3 line-clamp-2 block rounded py-1.5 transition-colors hover:bg-[var(--bg-muted)] hover:text-[var(--accent)]" data-heading="常见场景怎么选" lang="zh-CN"> 常见场景怎么选 </a> </li> </ul> </div> </nav>  </div>  <button id="back-to-top" type="button" class="back-to-top-pill" aria-label="回到顶部" title="回到顶部"> <span id="back-to-top-pct">0%</span> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"> <path d="M18 15l-6-6-6 6"></path> </svg> </button>  <div id="image-lightbox" class="image-lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览"> <img id="image-lightbox-img" src="" alt=""> <p id="image-lightbox-caption" class="image-lightbox__caption"></p> </div> <script>
+    (function () {
+      // TOC Mobile Drawer & Scroll Spy
+      const tocToggle = document.getElementById('toc-toggle');
+      const tocMobile = document.getElementById('toc-mobile');
+      const tocClose = document.getElementById('toc-close');
+      const tocBackdrop = document.getElementById('toc-mobile-backdrop');
+      let isOpen = false;
+
+      function openMobileToc() {
+        if (isOpen) return;
+        isOpen = true;
+        if (tocMobile) tocMobile.classList.remove('translate-y-full');
+        if (tocBackdrop) tocBackdrop.classList.remove('hidden');
+        if (tocToggle) tocToggle.classList.add('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeMobileToc() {
+        if (!isOpen) return;
+        isOpen = false;
+        if (tocMobile) tocMobile.classList.add('translate-y-full');
+        if (tocBackdrop) tocBackdrop.classList.add('hidden');
+        if (tocToggle) tocToggle.classList.remove('hidden');
+        document.body.style.overflow = '';
+      }
+
+      if (tocToggle) tocToggle.addEventListener('click', openMobileToc);
+      if (tocClose) tocClose.addEventListener('click', closeMobileToc);
+      if (tocBackdrop) tocBackdrop.addEventListener('click', closeMobileToc);
+
+      document.querySelectorAll('.toc-link-mobile').forEach(link => {
+        link.addEventListener('click', () => setTimeout(closeMobileToc, 100));
+      });
+
+      const tocLinks = document.querySelectorAll('.toc-link');
+      if (tocLinks.length > 0) {
+        const headingIds = Array.from(tocLinks)
+          .map(link => link.getAttribute('data-heading'))
+          .filter(Boolean);
+        const headingElements = headingIds.map(id => document.getElementById(id)).filter(Boolean);
+
+        function updateActiveLink() {
+          if (!headingElements.length) return;
+          let activeId = headingIds[0];
+          for (let i = 0; i < headingElements.length; i++) {
+            const rect = headingElements[i].getBoundingClientRect();
+            if (rect.top <= window.innerHeight * 0.28) {
+              activeId = headingElements[i].id;
+            }
+          }
+          const tocListEl = document.getElementById('desktop-toc-list');
+          tocLinks.forEach(link => {
+            if (link.getAttribute('data-heading') === activeId) {
+              const wasActive = link.classList.contains('toc-active');
+              link.classList.add('toc-active');
+              if (!wasActive && tocListEl) {
+                const linkTop = link.offsetTop;
+                const listHeight = tocListEl.clientHeight;
+                tocListEl.scrollTo({
+                  top: Math.max(0, linkTop - listHeight / 2 + 24),
+                  behavior: 'smooth',
+                });
+              }
+            } else {
+              link.classList.remove('toc-active');
+            }
+          });
+        }
+
+        let ticking = false;
+        const progressBar = document.getElementById('reading-progress');
+        const backToTopBtn = document.getElementById('back-to-top');
+        const backToTopPct = document.getElementById('back-to-top-pct');
+
+        function updateProgress() {
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+          if (progressBar) progressBar.style.width = pct + '%';
+          if (backToTopPct) backToTopPct.textContent = Math.round(pct) + '%';
+          if (backToTopBtn) {
+            backToTopBtn.classList.toggle('is-visible', window.scrollY > 360);
+          }
+        }
+        if (backToTopBtn) {
+          backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              requestAnimationFrame(() => {
+                updateActiveLink();
+                updateProgress();
+                ticking = false;
+              });
+              ticking = true;
+            }
+          },
+          { passive: true }
+        );
+        updateActiveLink();
+        updateProgress();
+      }
+
+      // Heading Anchor Copy Link
+      document.querySelectorAll('.prose .heading-anchor').forEach(anchor => {
+        anchor.addEventListener('click', async e => {
+          e.preventDefault();
+          const href = anchor.getAttribute('href') || '';
+          const fullUrl = window.location.origin + window.location.pathname + href;
+          history.replaceState(null, '', href);
+          try {
+            await navigator.clipboard.writeText(fullUrl);
+            anchor.classList.add('copied');
+            anchor.textContent = '已复制';
+            setTimeout(() => {
+              anchor.classList.remove('copied');
+              anchor.textContent = '#';
+            }, 1500);
+          } catch (_) {}
+        });
+      });
+
+      // Image Lightbox Zoom
+      const lightbox = document.getElementById('image-lightbox');
+      const lightboxImg = document.getElementById('image-lightbox-img');
+      const lightboxCaption = document.getElementById('image-lightbox-caption');
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.prose img, .post-header-diagram img').forEach(img => {
+        img.addEventListener('click', () => {
+          if (!lightbox || !lightboxImg) return;
+          lightboxImg.src = img.getAttribute('src') || '';
+          lightboxImg.alt = img.getAttribute('alt') || '';
+          if (lightboxCaption) {
+            lightboxCaption.textContent = img.getAttribute('alt') || '';
+          }
+          lightbox.classList.add('is-open');
+          document.body.style.overflow = 'hidden';
+        });
+      });
+
+      if (lightbox) {
+        lightbox.addEventListener('click', closeLightbox);
+      }
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && lightbox && lightbox.classList.contains('is-open')) {
+          closeLightbox();
+        }
+      });
+
+      // Lazy Load Giscus Comments
+      const giscusContainer = document.getElementById('giscus-container');
+      if (giscusContainer) {
+        const loadGiscus = () => {
+          if (giscusContainer.dataset.loaded) return;
+          giscusContainer.dataset.loaded = 'true';
+          const isDark = document.documentElement.classList.contains('dark');
+          const s = document.createElement('script');
+          s.src = 'https://giscus.app/client.js';
+          s.setAttribute('data-repo', 'VVVVVenxo/VVVVVenxo.github.io');
+          s.setAttribute('data-repo-id', 'R_kgDOQ5Bk1Q');
+          s.setAttribute('data-category', 'Announcements');
+          s.setAttribute('data-category-id', 'DIC_kwDOQ5Bk1c4DJO_-');
+          s.setAttribute('data-mapping', 'pathname');
+          s.setAttribute('data-strict', '0');
+          s.setAttribute('data-reactions-enabled', '1');
+          s.setAttribute('data-emit-metadata', '0');
+          s.setAttribute('data-input-position', 'top');
+          s.setAttribute('data-theme', isDark ? 'dark_dimmed' : 'light');
+          s.setAttribute('data-lang', 'zh-CN');
+          s.crossOrigin = 'anonymous';
+          s.async = true;
+          giscusContainer.appendChild(s);
+        };
+
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            entries => {
+              if (entries.some(e => e.isIntersecting)) {
+                loadGiscus();
+                io.disconnect();
+              }
+            },
+            { rootMargin: '300px' }
+          );
+          io.observe(giscusContainer);
+        } else {
+          loadGiscus();
+        }
+      }
+    })();
+  </script>  </main> <footer class="site-footer border-t border-[var(--border-color)]"> <div class="container py-8"> <div class="flex flex-col items-center justify-between gap-4 md:flex-row"> <div class="flex items-center gap-3"> <a href="https://github.com/VVVVVenxo" target="_blank" rel="noopener noreferrer" class="rounded p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent)]" aria-label="GitHub" title="GitHub"> <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"> <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"></path> </svg> </a> <a href="mailto:1263147353@qq.com" class="rounded p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent)]" aria-label="Email" title="Email"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <rect x="2" y="4" width="20" height="16" rx="2"></rect> <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path> </svg> </a> <a href="/atom.xml" class="rounded p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--accent)]" aria-label="RSS 订阅" title="RSS 订阅"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="M4 11a9 9 0 0 1 9 9"></path> <path d="M4 4a16 16 0 0 1 16 16"></path> <circle cx="5" cy="19" r="1"></circle> </svg> </a> </div> <p class="text-[0.8125rem] text-[var(--text-tertiary)]">
+© 2024 - 2026 VVVVVenxo
+</p> </div> </div> </footer> <!-- Flat Search Modal --> <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/45 px-4 pt-[10vh] backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="全站搜索"> <div class="w-full max-w-2xl overflow-hidden rounded-lg border border-[var(--border-color)] bg-[var(--bg-elevated)] shadow-2xl"> <div class="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3"> <svg class="shrink-0 text-[var(--text-tertiary)]" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> <circle cx="11" cy="11" r="8"></circle> <line x1="21" y1="21" x2="16.65" y2="16.65"></line> </svg> <input id="search-input" type="search" placeholder="搜索文章…" class="w-full bg-transparent text-base text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none" autocomplete="off"> <button id="search-close" type="button" class="rounded border border-[var(--border-color)] px-2 py-0.5 text-[0.8125rem] text-[var(--text-tertiary)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
+Esc
+</button> </div> <div id="search-results" class="max-h-[62vh] overflow-y-auto divide-y divide-[var(--border-subtle)] px-4 py-2 text-sm"> <p class="py-6 text-center text-[var(--text-tertiary)]">输入关键词搜索</p> </div> </div> </div> <script>
+      (function () {
+        // Theme Toggle
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+          themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            const giscusFrame = document.querySelector('iframe.giscus-frame');
+            if (giscusFrame && giscusFrame.contentWindow) {
+              giscusFrame.contentWindow.postMessage(
+                { giscus: { setConfig: { theme: isDark ? 'dark_dimmed' : 'light' } } },
+                'https://giscus.app'
+              );
+            }
+          });
+        }
+
+        // Mobile Menu Toggle
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', () => {
+            const hidden = mobileMenu.classList.toggle('hidden');
+            mobileBtn.setAttribute('aria-expanded', String(!hidden));
+          });
+        }
+
+        // Code Copy Buttons
+        document.addEventListener('click', async e => {
+          const btn = e.target.closest('.copy-button');
+          if (!btn) return;
+          const wrapper = btn.closest('.code-block-wrapper');
+          const codeEl = wrapper ? wrapper.querySelector('pre code') : null;
+          if (!codeEl) return;
+          try {
+            await navigator.clipboard.writeText(codeEl.innerText);
+            const copyIcon = btn.querySelector('.copy-icon');
+            const checkIcon = btn.querySelector('.check-icon');
+            btn.classList.add('copied');
+            if (copyIcon) copyIcon.classList.add('hidden');
+            if (checkIcon) checkIcon.classList.remove('hidden');
+            setTimeout(() => {
+              btn.classList.remove('copied');
+              if (copyIcon) copyIcon.classList.remove('hidden');
+              if (checkIcon) checkIcon.classList.add('hidden');
+            }, 1800);
+          } catch (_) {}
+        });
+
+        // Search Modal
+        const searchBtn = document.getElementById('search-btn');
+        const searchModal = document.getElementById('search-modal');
+        const searchInput = document.getElementById('search-input');
+        const searchClose = document.getElementById('search-close');
+        const searchResults = document.getElementById('search-results');
+        let indexRequest;
+
+        function openSearch() {
+          if (!searchModal) return;
+          searchModal.classList.remove('hidden');
+          searchModal.classList.add('flex');
+          document.body.style.overflow = 'hidden';
+          searchInput.focus();
+          if (!indexRequest) {
+            searchResults.textContent = '加载中…';
+            indexRequest = fetch('/search.json')
+              .then(res => {
+                if (!res.ok) throw new Error(res.statusText);
+                return res.json();
+              })
+              .then(data => {
+                searchInput.oninput = () => renderSearch(data);
+                renderSearch(data);
+              })
+              .catch(() => {
+                indexRequest = null;
+                searchResults.textContent = '加载失败，请重试';
+              });
+          }
+        }
+
+        function closeSearch() {
+          if (!searchModal) return;
+          searchModal.classList.add('hidden');
+          searchModal.classList.remove('flex');
+          document.body.style.overflow = '';
+        }
+
+        if (searchBtn) searchBtn.addEventListener('click', openSearch);
+        if (searchClose) searchClose.addEventListener('click', closeSearch);
+        if (searchModal) {
+          searchModal.addEventListener('click', e => {
+            if (e.target === searchModal) closeSearch();
+          });
+        }
+
+        window.addEventListener('keydown', e => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            if (searchModal && searchModal.classList.contains('hidden')) openSearch();
+            else closeSearch();
+          } else if (e.key === 'Escape' && searchModal && !searchModal.classList.contains('hidden')) {
+            closeSearch();
+          }
+        });
+
+        function escapeHtml(s) {
+          return String(s || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        }
+
+        searchResults.addEventListener('click', e => {
+          if (e.target.closest('a')) closeSearch();
+        });
+
+        function renderSearch(data) {
+          const q = searchInput.value.trim().toLowerCase();
+          searchResults.scrollTop = 0;
+          if (!q) {
+            searchResults.textContent = '输入关键词搜索';
+            return;
+          }
+
+          const includesQuery = text => text.toLowerCase().includes(q);
+          const matches = [];
+          for (const item of data) {
+            const titleMatch = includesQuery(item.title);
+            const sections = item.sections || [];
+            const heading = sections.find(s => includesQuery(s.title));
+            const termMatch = item.tags.some(includesQuery) || item.categories.some(includesQuery);
+            const index = heading ? heading.start : item.content.toLowerCase().indexOf(q);
+            if (!titleMatch && !termMatch && index < 0) continue;
+
+            const rank = titleMatch ? 3 : heading ? 2 : termMatch ? 1 : 0;
+            const section = titleMatch ? null : heading || sections.findLast(s => s.start <= index);
+            const start = section ? section.start + section.title.length : 0;
+            const offset = titleMatch ? 0 : Math.max(start, index - 25);
+            const snippet = (offset > start ? '…' : '') + item.content.slice(offset, offset + 110).trim();
+            matches.push({ item, section, rank, snippet });
+          }
+          matches.sort((a, b) => b.rank - a.rank);
+          if (!matches.length) {
+            searchResults.textContent = '无匹配结果';
+            return;
+          }
+
+          const rows = matches.map(({ item, section, snippet }) => {
+            const href = item.url + (section ? '#' + encodeURIComponent(section.slug) : '');
+            return `
+              <a href="${href}" class="block py-3.5 transition-colors hover:text-[var(--accent)]">
+                <div class="flex items-baseline justify-between gap-2">
+                  <span class="font-semibold">${escapeHtml(item.title)}</span>
+                  <time class="shrink-0 text-xs text-[var(--text-tertiary)]">${escapeHtml(item.date)}</time>
+                </div>
+                ${section ? `<p class="mt-1 text-xs text-[var(--accent)]">${escapeHtml(section.title)}</p>` : ''}
+                <p class="mt-1 line-clamp-2 wrap-anywhere text-[0.8125rem] leading-relaxed text-[var(--text-secondary)]">
+                  ${escapeHtml(snippet)}
+                </p>
+              </a>`;
+          });
+          const limit = 15;
+          const more = rows.length > limit ? `
+            <details class="divide-y divide-[var(--border-subtle)]">
+              <summary class="cursor-pointer py-3 text-[var(--accent)]">其余 ${rows.length - limit} 篇文章</summary>
+              ${rows.slice(limit).join('')}
+            </details>` : '';
+          searchResults.innerHTML = `<p class="py-2 text-xs text-[var(--text-tertiary)]">共 ${rows.length} 篇文章</p>
+            ${rows.slice(0, limit).join('')}${more}`;
+        }
+      })();
+    </script> </body> </html>

@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="360" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <defs>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#287B73"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#61747A"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+
+  <!-- 左栏：list 环状双向链表 -->
+  <rect x="24" y="20" width="398" height="320" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="223" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">list：带哨兵节点的环状双向链表</text>
+
+  <!-- 哨兵节点（顶部中央） -->
+  <rect x="163" y="76" width="120" height="40" rx="5" fill="#F4E6D9" stroke="#C47743" stroke-width="1.5"/>
+  <text x="223" y="95" text-anchor="middle" font-size="12" font-weight="700" fill="#C47743">哨兵节点</text>
+  <text x="223" y="110" text-anchor="middle" font-size="11" fill="#61747A" font-family="Consolas, monospace">end()</text>
+
+  <!-- 三个真实节点（下方横排） -->
+  <!-- 节点 A -->
+  <g transform="translate(46, 178)">
+    <rect x="0" y="0" width="88" height="42" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <line x1="22" y1="0" x2="22" y2="42" stroke="#287B73" stroke-width="1"/>
+    <line x1="66" y1="0" x2="66" y2="42" stroke="#287B73" stroke-width="1"/>
+    <text x="11" y="25" text-anchor="middle" font-size="10" fill="#61747A">←</text>
+    <text x="44" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">A</text>
+    <text x="77" y="25" text-anchor="middle" font-size="10" fill="#61747A">→</text>
+    <text x="44" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#287B73" font-family="Consolas, monospace">begin()</text>
+  </g>
+
+  <!-- 节点 B -->
+  <g transform="translate(179, 178)">
+    <rect x="0" y="0" width="88" height="42" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <line x1="22" y1="0" x2="22" y2="42" stroke="#287B73" stroke-width="1"/>
+    <line x1="66" y1="0" x2="66" y2="42" stroke="#287B73" stroke-width="1"/>
+    <text x="11" y="25" text-anchor="middle" font-size="10" fill="#61747A">←</text>
+    <text x="44" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">B</text>
+    <text x="77" y="25" text-anchor="middle" font-size="10" fill="#61747A">→</text>
+  </g>
+
+  <!-- 节点 C -->
+  <g transform="translate(312, 178)">
+    <rect x="0" y="0" width="88" height="42" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <line x1="22" y1="0" x2="22" y2="42" stroke="#287B73" stroke-width="1"/>
+    <line x1="66" y1="0" x2="66" y2="42" stroke="#287B73" stroke-width="1"/>
+    <text x="11" y="25" text-anchor="middle" font-size="10" fill="#61747A">←</text>
+    <text x="44" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">C</text>
+    <text x="77" y="25" text-anchor="middle" font-size="10" fill="#61747A">→</text>
+    <text x="44" y="58" text-anchor="middle" font-size="11" fill="#61747A" font-family="Consolas, monospace">back()</text>
+  </g>
+
+  <!-- 双向箭头：A <-> B <-> C -->
+  <line x1="134" y1="193" x2="177" y2="193" stroke="#287B73" stroke-width="1.5" marker-end="url(#arr-t)"/>
+  <line x1="179" y1="205" x2="136" y2="205" stroke="#61747A" stroke-width="1.4" marker-end="url(#arr-g)"/>
+
+  <line x1="267" y1="193" x2="310" y2="193" stroke="#287B73" stroke-width="1.5" marker-end="url(#arr-t)"/>
+  <line x1="312" y1="205" x2="269" y2="205" stroke="#61747A" stroke-width="1.4" marker-end="url(#arr-g)"/>
+
+  <!-- 环状连接：哨兵 <-> A 和 哨兵 <-> C -->
+  <path d="M 163 96 Q 90 96 90 174" fill="none" stroke="#287B73" stroke-width="1.5" marker-end="url(#arr-t)"/>
+  <path d="M 356 178 Q 356 96 286 96" fill="none" stroke="#287B73" stroke-width="1.5" marker-end="url(#arr-t)"/>
+  <text x="96" y="130" font-size="11" fill="#287B73">next</text>
+  <text x="330" y="130" font-size="11" fill="#287B73">next</text>
+
+  <!-- 底部精简说明 -->
+  <rect x="44" y="266" width="358" height="54" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.1"/>
+  <text x="58" y="288" font-size="12" fill="#17343B">• 每个节点单独在堆上分配，自带 prev / next 指针（16B）</text>
+  <text x="58" y="308" font-size="12" fill="#61747A">• 环状闭合：头尾插删不用判空，--end() 直接定位尾节点</text>
+
+  <!-- 右栏：map / set 红黑树 -->
+  <rect x="438" y="20" width="398" height="320" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="637" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">map / set：红黑树（自动按键有序）</text>
+
+  <!-- 红黑树连线 -->
+  <line x1="637" y1="98" x2="555" y2="152" stroke="#61747A" stroke-width="1.6"/>
+  <line x1="637" y1="98" x2="719" y2="152" stroke="#61747A" stroke-width="1.6"/>
+  <line x1="555" y1="152" x2="508" y2="212" stroke="#61747A" stroke-width="1.6"/>
+  <line x1="555" y1="152" x2="602" y2="212" stroke="#61747A" stroke-width="1.6"/>
+  <line x1="719" y1="152" x2="672" y2="212" stroke="#61747A" stroke-width="1.6"/>
+  <line x1="719" y1="152" x2="766" y2="212" stroke="#61747A" stroke-width="1.6"/>
+
+  <!-- 根节点 30（黑） -->
+  <circle cx="637" cy="98" r="22" fill="#17343B" stroke="#17343B" stroke-width="2"/>
+  <text x="637" y="103" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">30</text>
+  <text x="686" y="102" font-size="11" fill="#61747A">根节点</text>
+
+  <!-- 第二层：15（红）、50（红） -->
+  <circle cx="555" cy="152" r="20" fill="#C47743" stroke="#C47743" stroke-width="2"/>
+  <text x="555" y="157" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">15</text>
+
+  <circle cx="719" cy="152" r="20" fill="#C47743" stroke="#C47743" stroke-width="2"/>
+  <text x="719" y="157" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">50</text>
+
+  <!-- 第三层：8(黑)、22(黑)、40(黑)、70(黑) -->
+  <circle cx="508" cy="212" r="19" fill="#17343B"/>
+  <text x="508" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">8</text>
+  <text x="508" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#287B73" font-family="Consolas, monospace">begin()</text>
+
+  <circle cx="602" cy="212" r="19" fill="#17343B"/>
+  <text x="602" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">22</text>
+
+  <circle cx="672" cy="212" r="19" fill="#17343B"/>
+  <text x="672" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">40</text>
+
+  <circle cx="766" cy="212" r="19" fill="#17343B"/>
+  <text x="766" y="217" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">70</text>
+  <text x="766" y="246" text-anchor="middle" font-size="11" fill="#61747A">最大键</text>
+
+  <!-- 底部精简说明 -->
+  <rect x="458" y="266" width="358" height="54" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.1"/>
+  <text x="472" y="288" font-size="12" fill="#17343B">• 左子树 &lt; 根 &lt; 右子树，中序遍历即有序序列（8→15→22…）</text>
+  <text x="472" y="308" font-size="12" fill="#61747A">• 插入/删除/查找均为 O(log N)；键为只读以防破坏有序性</text>
+</svg>

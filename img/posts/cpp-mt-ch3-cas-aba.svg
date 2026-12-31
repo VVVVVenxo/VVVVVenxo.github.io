@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <defs>
+    <marker id="aba-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#287B73"/>
+    </marker>
+    <marker id="aba-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C47743"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="330" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <rect x="24" y="20" width="812" height="290" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="430" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">无锁栈中的 ABA 问题演变过程（仅比地址会被“地址复用”欺骗）</text>
+
+  <!-- Step 1 -->
+  <g transform="translate(44, 72)">
+    <rect x="0" y="0" width="236" height="176" rx="5" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="118" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="#287B73">① 线程 1 读取后被挂起</text>
+
+    <text x="20" y="64" font-size="11.5" font-weight="700" fill="#17343B">head</text>
+    <line x1="50" y1="60" x2="66" y2="60" stroke="#287B73" stroke-width="1.5" marker-end="url(#aba-t)"/>
+
+    <rect x="70" y="46" width="36" height="28" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="88" y="65" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B">A</text>
+    <line x1="106" y1="60" x2="124" y2="60" stroke="#287B73" stroke-width="1.4" marker-end="url(#aba-t)"/>
+
+    <rect x="128" y="46" width="36" height="28" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="146" y="65" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B">B</text>
+    <line x1="164" y1="60" x2="182" y2="60" stroke="#287B73" stroke-width="1.4" marker-end="url(#aba-t)"/>
+
+    <rect x="186" y="46" width="36" height="28" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="204" y="65" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B">C</text>
+
+    <text x="118" y="108" text-anchor="middle" font-size="11.5" fill="#17343B">线程 1 记下：old = A, next = B</text>
+    <text x="118" y="130" text-anchor="middle" font-size="11.5" fill="#61747A">准备执行 CAS(head, A, B)</text>
+    <text x="118" y="152" text-anchor="middle" font-size="11.5" fill="#C47743">此时被操作系统切走挂起</text>
+  </g>
+
+  <line x1="280" y1="160" x2="306" y2="160" stroke="#61747A" stroke-width="1.6" marker-end="url(#aba-t)"/>
+
+  <!-- Step 2 -->
+  <g transform="translate(312, 72)">
+    <rect x="0" y="0" width="236" height="176" rx="5" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="118" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C47743">② 线程 2 弹 A、B 并复用 A</text>
+
+    <text x="20" y="64" font-size="11.5" font-weight="700" fill="#17343B">head</text>
+    <line x1="50" y1="60" x2="66" y2="60" stroke="#C47743" stroke-width="1.5" marker-end="url(#aba-o)"/>
+
+    <rect x="70" y="46" width="44" height="28" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.5"/>
+    <text x="92" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#C47743">A(新)</text>
+    <line x1="114" y1="60" x2="146" y2="60" stroke="#287B73" stroke-width="1.4" marker-end="url(#aba-t)"/>
+
+    <rect x="150" y="46" width="36" height="28" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="168" y="65" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B">C</text>
+
+    <!-- 已释放的 B -->
+    <rect x="196" y="46" width="32" height="28" rx="4" fill="#FFFFFF" stroke="#C47743" stroke-width="1.2" stroke-dasharray="3 2"/>
+    <text x="212" y="64" text-anchor="middle" font-size="11" fill="#C47743">B✕</text>
+
+    <text x="118" y="108" text-anchor="middle" font-size="11.5" fill="#17343B">弹出并释放了 A 和 B</text>
+    <text x="118" y="130" text-anchor="middle" font-size="11.5" fill="#61747A">新压入的节点恰好复用地址 A</text>
+    <text x="118" y="152" text-anchor="middle" font-size="11.5" fill="#C47743">此时 B 已释放，栈为 A → C</text>
+  </g>
+
+  <line x1="548" y1="160" x2="574" y2="160" stroke="#C47743" stroke-width="1.6" marker-end="url(#aba-o)"/>
+
+  <!-- Step 3 -->
+  <g transform="translate(580, 72)">
+    <rect x="0" y="0" width="236" height="176" rx="5" fill="#F4E6D9" stroke="#C47743" stroke-width="1.4"/>
+    <text x="118" y="24" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C47743">③ 线程 1 醒来误判成功！</text>
+
+    <text x="34" y="64" font-size="11.5" font-weight="700" fill="#17343B">head</text>
+    <line x1="66" y1="60" x2="104" y2="60" stroke="#C47743" stroke-width="1.6" marker-end="url(#aba-o)"/>
+
+    <rect x="110" y="46" width="90" height="28" rx="4" fill="#FFFFFF" stroke="#C47743" stroke-width="1.5" stroke-dasharray="4 2"/>
+    <text x="155" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#C47743">B（已释放！）</text>
+
+    <text x="118" y="108" text-anchor="middle" font-size="11.5" fill="#17343B">检查 head == A 竟然成立</text>
+    <text x="118" y="130" text-anchor="middle" font-size="11.5" fill="#C47743" font-weight="700">把 head 改成了悬空地址 B</text>
+    <text x="118" y="152" text-anchor="middle" font-size="11.5" fill="#61747A">节点 C 彻底丢失，链表损坏</text>
+  </g>
+
+  <!-- 底部解法 -->
+  <rect x="44" y="264" width="772" height="32" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+  <text x="430" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B">
+    常见解法：给指针加上递增版本号（Tagged Pointer），即使地址复用，(A, v1) != (A, v2)，CAS 也会正确失败
+  </text>
+</svg>

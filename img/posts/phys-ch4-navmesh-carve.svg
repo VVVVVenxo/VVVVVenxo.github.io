@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 4-1：NavMesh 导航网格生成原理与 NavMeshObstacle 动态挖洞</text>
+
+  <!-- 左栏：NavMesh 原理 -->
+  <rect x="28" y="54" width="400" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="228" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#287B73">1. Recast / Detour 导航网格与寻路流程</text>
+
+  <g font-size="12">
+    <rect x="44" y="92" width="368" height="52" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="112" fill="#287B73" font-weight="700">① 离线/运行时烘焙（Recast 体素化）</text>
+    <text x="56" y="131" fill="#17343B">按 Agent 半径/高度/坡度，将场景网格简化为连通凸多边形</text>
+
+    <line x1="228" y1="144" x2="228" y2="158" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="224,155 232,155 228,161" fill="#287B73"/>
+
+    <rect x="44" y="161" width="368" height="52" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="56" y="181" fill="#287B73" font-weight="700">② 多边形图 A* 搜索（Polygon Corridor）</text>
+    <text x="56" y="200" fill="#17343B">节点数远少于传统网格格子，毫秒级搜出可行走多边形走廊</text>
+
+    <line x1="228" y1="213" x2="228" y2="227" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="224,224 232,224 228,230" fill="#287B73"/>
+
+    <rect x="44" y="230" width="368" height="46" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="249" fill="#17343B" font-weight="700">③ 漏斗算法（Funnel Algorithm）拉直路径</text>
+    <text x="56" y="266" fill="#61747A">将多边形中心折线拉直为贴近拐角的最短平滑折线</text>
+
+    <rect x="44" y="284" width="368" height="42" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="56" y="303" fill="#C47743" font-weight="700">④ 局部避障（RVO）与 NavMeshLink 跨断层</text>
+    <text x="56" y="319" fill="#17343B">多个 Agent 互让，遇跳跃/传送点经 NavMeshLink 衔接</text>
+  </g>
+
+  <!-- 右栏：NavMeshObstacle Carve 避坑 -->
+  <rect x="444" y="54" width="388" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="638" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#C47743">2. NavMeshObstacle 动态挖洞（Carve）避坑</text>
+
+  <g font-size="12">
+    <rect x="460" y="92" width="356" height="96" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="472" y="112" fill="#287B73" font-weight="700">不开启 Carve（局部推挤避让）：</text>
+    <text x="472" y="132" fill="#17343B">• 仅影响附近 Agent 局部速度避障，不修改 NavMesh 拓扑</text>
+    <text x="472" y="151" fill="#17343B">• 适合持续移动的物体（车辆、巡逻盾兵、动态落石）</text>
+    <text x="472" y="170" fill="#61747A">• 缺点：若彻底堵死狭窄通道，远端 Agent 仍会傻傻往里走</text>
+
+    <rect x="460" y="200" width="356" height="124" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="472" y="220" fill="#C47743" font-weight="700">开启 Carve（实时在导航网格上“挖洞”）：</text>
+    <text x="472" y="240" fill="#17343B">• 实时切分多边形并触发周边 Agent 重新寻路绕行</text>
+    <text x="472" y="259" fill="#17343B">• <tspan font-weight="700">性能红线</tspan>：必须勾选 <tspan font-family="Consolas, monospace">Carve Only Stationary</tspan></text>
+    <text x="472" y="278" fill="#17343B">  并调大 <tspan font-family="Consolas, monospace">Move Threshold</tspan> 与 <tspan font-family="Consolas, monospace">Time To Stationary</tspan></text>
+    <text x="472" y="298" fill="#C47743" font-weight="700">• 严禁对高速移动物体开非静止 Carve（每帧重算网格卡死）</text>
+    <text x="472" y="315" fill="#61747A">• 适用：可开关城门、可破坏木箱、玩家建造的防御塔</text>
+  </g>
+</svg>

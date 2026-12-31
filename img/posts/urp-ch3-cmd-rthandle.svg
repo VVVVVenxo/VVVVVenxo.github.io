@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 3-1：CommandBuffer 延迟提交机制与 RTHandle 显存管理</text>
+
+  <!-- 左栏：CommandBuffer 延迟提交 -->
+  <rect x="28" y="54" width="396" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="226" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">1. CommandBuffer 录制与 Submit 延迟执行</text>
+
+  <g font-size="12">
+    <rect x="44" y="92" width="364" height="50" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="112" fill="#287B73" font-weight="700">① CommandBufferPool.Get("PassName")</text>
+    <text x="56" y="131" fill="#17343B">从对象池借出指令缓冲区（零托管堆 GC 分配）</text>
+
+    <line x1="226" y1="142" x2="226" y2="156" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="222,153 230,153 226,159" fill="#287B73"/>
+
+    <rect x="44" y="159" width="364" height="50" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="56" y="179" fill="#287B73" font-weight="700">② Blitter.BlitCameraTexture(cmd, src, dst, mat)</text>
+    <text x="56" y="198" fill="#17343B">仅向 cmd 写入绘制指令（全屏三角形），此时 GPU 未执行</text>
+
+    <line x1="226" y1="209" x2="226" y2="223" stroke="#287B73" stroke-width="1.5"/>
+    <polygon points="222,220 230,220 226,226" fill="#287B73"/>
+
+    <rect x="44" y="226" width="364" height="44" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="245" fill="#17343B" font-weight="700">③ context.ExecuteCommandBuffer(cmd) + Release</text>
+    <text x="56" y="262" fill="#61747A">将指令拷贝入 SRP 上下文队列，归还并清空 cmd</text>
+
+    <line x1="226" y1="270" x2="226" y2="282" stroke="#C47743" stroke-width="1.5"/>
+    <polygon points="222,279 230,279 226,285" fill="#C47743"/>
+
+    <rect x="44" y="285" width="364" height="40" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="56" y="303" fill="#C47743" font-weight="700">④ 帧尾 context.Submit()</text>
+    <text x="56" y="319" fill="#17343B">统一冲刷全部 Pass 指令到渲染线程并提交 GPU 执行</text>
+  </g>
+
+  <!-- 右栏：RTHandle 显存复用与 Ping-Pong -->
+  <rect x="440" y="54" width="392" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="636" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">2. RTHandle 复用与双缓冲乒乓（Ping-Pong）</text>
+
+  <g font-size="12">
+    <rect x="456" y="92" width="360" height="108" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="468" y="112" fill="#287B73" font-weight="700">为何不能直接原地读写同一个 RT？</text>
+    <text x="468" y="132" fill="#17343B">• 现代图形 API 禁止同一纹理同时作为输入采样与输出目标</text>
+    <text x="468" y="151" fill="#17343B">• 标准写法：CameraColor --(Pass 0 降采样/滤波)--&gt; TempRT</text>
+    <text x="468" y="170" fill="#17343B">  再 TempRT --(写回)--&gt; CameraColor</text>
+    <text x="468" y="189" fill="#61747A">• 多轮模糊时用 TempA / TempB 交替读写（Ping-Pong）</text>
+
+    <rect x="456" y="212" width="360" height="113" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="468" y="232" fill="#287B73" font-weight="700">RTHandle 显存避坑四条铁律：</text>
+    <text x="468" y="252" fill="#17343B">1. <tspan font-family="Consolas, monospace" font-weight="700">ReallocateIfNeeded</tspan>：分辨率/格式不变时零重建</text>
+    <text x="468" y="271" fill="#17343B">2. <tspan font-family="Consolas, monospace" font-weight="700">desc.depthBufferBits = 0</tspan>：颜色 RT 必关深度缓冲</text>
+    <text x="468" y="290" fill="#17343B">3. <tspan font-family="Consolas, monospace" font-weight="700">desc.msaaSamples = 1</tspan>：后处理 RT 关闭 MSAA</text>
+    <text x="468" y="309" fill="#C47743" font-weight="700">4. Feature.Dispose() 调 m_TempRT?.Release() 防泄漏</text>
+  </g>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 3-1：Unity 高频托管堆分配（GC.Alloc）四大典型陷阱与规避</text>
+
+  <!-- 左上：装箱 -->
+  <rect x="28" y="54" width="394" height="134" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="76" font-size="13" font-weight="700" fill="#C47743">1. 隐式装箱（Boxing）陷阱</text>
+  <g font-size="12" fill="#17343B">
+    <text x="44" y="98">• <tspan font-family="Consolas, monospace">enum</tspan> 做 <tspan font-family="Consolas, monospace">Dictionary</tspan> Key 未传自定义 Comparer</text>
+    <text x="44" y="118">• 通过 <tspan font-family="Consolas, monospace">IEnumerable&lt;T&gt;</tspan> 接口遍历值类型 Enumerator</text>
+    <text x="44" y="138">• <tspan font-family="Consolas, monospace">yield return 0</tspan> / <tspan font-family="Consolas, monospace">string.Format("{0}", intVal)</tspan></text>
+    <text x="44" y="160" fill="#287B73" font-weight="700">规避：泛型约束 + IEquatable / Compare / yield return null</text>
+    <text x="44" y="177" fill="#61747A">注：现代 Unity 直接 foreach List/Dict 本身已零 GC</text>
+  </g>
+
+  <!-- 右上：闭包与委托 -->
+  <rect x="438" y="54" width="394" height="134" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="454" y="76" font-size="13" font-weight="700" fill="#C47743">2. 闭包捕获与委托分配陷阱</text>
+  <g font-size="12" fill="#17343B">
+    <text x="454" y="98">• Lambda 捕获局部变量 -&gt; 编译器生成隐藏 DisplayClass</text>
+    <text x="454" y="118">• 每次把实例方法直接当回调传参 -&gt; <tspan font-family="Consolas, monospace">new Action(this.Foo)</tspan></text>
+    <text x="454" y="138">• LINQ 链式查询（Where/Select）生成多层迭代器对象</text>
+    <text x="454" y="160" fill="#287B73" font-weight="700">规避：缓存委托字段、使用 static Lambda、热路径禁用 LINQ</text>
+    <text x="454" y="177" fill="#61747A">原则：Update/战斗 Tick 中禁止临时构造委托与闭包</text>
+  </g>
+
+  <!-- 左下：Unity API 数组返回 -->
+  <rect x="28" y="202" width="394" height="136" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="44" y="224" font-size="13" font-weight="700" fill="#C47743">3. Unity 引擎 API 隐式数组与字符串拷贝</text>
+  <g font-size="12" fill="#17343B">
+    <text x="44" y="246">• <tspan font-family="Consolas, monospace">Physics.RaycastAll</tspan> / <tspan font-family="Consolas, monospace">OverlapSphere</tspan> 每帧 new 数组</text>
+    <text x="44" y="266">• <tspan font-family="Consolas, monospace">mesh.vertices</tspan> / <tspan font-family="Consolas, monospace">GetComponents&lt;T&gt;()</tspan> 返回新拷贝</text>
+    <text x="44" y="286">• <tspan font-family="Consolas, monospace">gameObject.tag == "Player"</tspan> 跨 C++ 拷贝新 string</text>
+    <text x="44" y="306">• 协程循环内反复 <tspan font-family="Consolas, monospace">new WaitForSeconds(0.5f)</tspan></text>
+    <text x="44" y="326" fill="#287B73" font-weight="700">规避：NonAlloc API、CompareTag、预缓存 WaitForSeconds</text>
+  </g>
+
+  <!-- 右下：Lua 与 C# 跨语言交互 -->
+  <rect x="438" y="202" width="394" height="136" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="454" y="224" font-size="13" font-weight="700" fill="#C47743">4. Lua / C# 跨语言交互分配（xLua / ToLua）</text>
+  <g font-size="12" fill="#17343B">
+    <text x="454" y="246">• 频繁跨边界传递 <tspan font-family="Consolas, monospace">string</tspan> -&gt; 两侧重复编码与堆分配</text>
+    <text x="454" y="266">• 未生成 Wrap/GCOptimize 的结构体传参 -&gt; 装箱进 object[]</text>
+    <text x="454" y="286">• 每帧在 Lua 调 C# GetPosition 返回 Vector3（未值类型优化）</text>
+    <text x="454" y="306">• Lua 闭包持有 C# 委托未解绑 -&gt; 跨堆循环引用泄漏</text>
+    <text x="454" y="326" fill="#287B73" font-weight="700">规避：拆传基础 float/int、开启 GCOptimize、成对 Dispose</text>
+  </g>
+</svg>

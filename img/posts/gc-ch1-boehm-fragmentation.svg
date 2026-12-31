@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
+  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 1-1：Unity Boehm 非分代非压缩 GC 内存碎片与高水位扩容</text>
+
+  <!-- 左栏：Boehm GC 碎片与扩容 -->
+  <rect x="28" y="54" width="420" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="238" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">1. Boehm GC 非压缩导致的碎片化与高水位</text>
+
+  <g font-size="12">
+    <text x="44" y="102" fill="#287B73" font-weight="700">回收后（不移动存活对象，留下离散空闲空洞）：</text>
+    <!-- 内存块示意 -->
+    <rect x="44" y="112" width="54" height="30" rx="3" fill="#287B73"/>
+    <text x="71" y="131" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">存活 A</text>
+
+    <rect x="102" y="112" width="46" height="30" rx="3" fill="#FAFBF8" stroke="#CBD7CF" stroke-dasharray="3,2"/>
+    <text x="125" y="131" text-anchor="middle" fill="#61747A" font-size="11">空闲</text>
+
+    <rect x="152" y="112" width="54" height="30" rx="3" fill="#287B73"/>
+    <text x="179" y="131" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">存活 B</text>
+
+    <rect x="210" y="112" width="52" height="30" rx="3" fill="#FAFBF8" stroke="#CBD7CF" stroke-dasharray="3,2"/>
+    <text x="236" y="131" text-anchor="middle" fill="#61747A" font-size="11">空闲</text>
+
+    <rect x="266" y="112" width="54" height="30" rx="3" fill="#287B73"/>
+    <text x="293" y="131" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">存活 C</text>
+
+    <rect x="324" y="112" width="108" height="30" rx="3" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="378" y="131" text-anchor="middle" fill="#C47743" font-size="11" font-weight="700">被迫新扩堆区</text>
+
+    <rect x="44" y="156" width="388" height="168" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
+    <text x="56" y="177" fill="#C47743" font-weight="700">为何托管堆容易“只涨不跌”（High-Water Mark）？</text>
+    <text x="56" y="198" fill="#17343B">1. <tspan font-weight="700">非压缩</tspan>：回收后不整理内存，大对象放不进零散空洞，</text>
+    <text x="70" y="216" fill="#17343B">即使总空闲足够，仍被迫向操作系统申请新堆块</text>
+    <text x="56" y="237" fill="#17343B">2. <tspan font-weight="700">非分代</tspan>：每次 Full GC 都要遍历全部存活对象图，</text>
+    <text x="70" y="255" fill="#17343B">常驻缓存对象越多，每次 GC 耗时越长</text>
+    <text x="56" y="276" fill="#17343B">3. <tspan font-weight="700">保守式</tspan>：无法 100% 区分栈上整数与指针，可能误留</text>
+    <text x="70" y="294" fill="#61747A">且托管堆扩展后极少归还给 OS，形成持久高水位</text>
+    <text x="56" y="314" fill="#287B73" font-weight="700">结论：降低峰值瞬时分配，比事后 GC.Collect 更关键</text>
+  </g>
+
+  <!-- 右栏：Boehm vs .NET CLR -->
+  <rect x="464" y="54" width="368" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="648" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">2. Unity Boehm GC vs .NET CLR 分代 GC</text>
+
+  <g font-size="12">
+    <rect x="480" y="92" width="336" height="110" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
+    <text x="492" y="112" fill="#C47743" font-weight="700">Unity Boehm-Demers-Weiser GC（Mono / IL2CPP）</text>
+    <text x="492" y="132" fill="#17343B">• 策略：标记-清除（Mark-Sweep），无分代、无压缩</text>
+    <text x="492" y="151" fill="#17343B">• 痛点：碎片化严重、堆扩容难收缩、全堆扫描耗时高</text>
+    <text x="492" y="170" fill="#17343B">• 缓解：Unity 2019+ 引入 Incremental GC 拆分标记耗时</text>
+    <text x="492" y="189" fill="#61747A">• 备注：Native 资源（纹理/网格）不归 Boehm 管理</text>
+
+    <rect x="480" y="214" width="336" height="110" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
+    <text x="492" y="234" fill="#287B73" font-weight="700">标准 .NET CLR / SGen GC（精准分代压缩）</text>
+    <text x="492" y="254" fill="#17343B">• 策略：Gen0 / Gen1 / Gen2 分代 + 标记-压缩（Compact）</text>
+    <text x="492" y="273" fill="#17343B">• 优势：短命对象在 Gen0 快速回收，移动对象消除碎片</text>
+    <text x="492" y="292" fill="#17343B">• 代价：需要精准维护对象引用表与跨代记忆集（CardTable）</text>
+    <text x="492" y="311" fill="#287B73" font-weight="700">• 未来：Unity 正推进 CoreCLR 路线以彻底取代 Boehm</text>
+  </g>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <defs>
+    <marker id="mt1-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#287B73"/>
+    </marker>
+    <marker id="mt1-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C47743"/>
+    </marker>
+  </defs>
+
+  <rect width="860" height="330" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+
+  <!-- 左栏：多核缓存与写缓冲器 -->
+  <rect x="24" y="20" width="386" height="290" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="217" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">多核 CPU 缓存与 Store Buffer</text>
+
+  <!-- Core 0 -->
+  <g transform="translate(52, 70)">
+    <rect x="0" y="0" width="132" height="34" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="66" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B">Core 0</text>
+    <line x1="66" y1="34" x2="66" y2="50" stroke="#287B73" stroke-width="1.4" marker-end="url(#mt1-t)"/>
+    <rect x="0" y="54" width="132" height="30" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.3"/>
+    <text x="66" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C47743">Store Buffer</text>
+    <line x1="66" y1="84" x2="66" y2="100" stroke="#C47743" stroke-width="1.4" marker-end="url(#mt1-o)"/>
+    <rect x="0" y="104" width="132" height="34" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="66" y="126" text-anchor="middle" font-size="12" fill="#17343B">L1 / L2 缓存</text>
+  </g>
+
+  <!-- Core 1 -->
+  <g transform="translate(250, 70)">
+    <rect x="0" y="0" width="132" height="34" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="66" y="22" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B">Core 1</text>
+    <line x1="66" y1="34" x2="66" y2="50" stroke="#287B73" stroke-width="1.4" marker-end="url(#mt1-t)"/>
+    <rect x="0" y="54" width="132" height="30" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.3"/>
+    <text x="66" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C47743">Store Buffer</text>
+    <line x1="66" y1="84" x2="66" y2="100" stroke="#C47743" stroke-width="1.4" marker-end="url(#mt1-o)"/>
+    <rect x="0" y="104" width="132" height="34" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="66" y="126" text-anchor="middle" font-size="12" fill="#17343B">L1 / L2 缓存</text>
+  </g>
+
+  <!-- 连到主存 -->
+  <line x1="118" y1="208" x2="118" y2="232" stroke="#61747A" stroke-width="1.4"/>
+  <line x1="316" y1="208" x2="316" y2="232" stroke="#61747A" stroke-width="1.4"/>
+  <rect x="52" y="232" width="330" height="34" rx="4" fill="#FAFBF8" stroke="#61747A" stroke-width="1.4"/>
+  <text x="217" y="254" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B">共享 L3 缓存 / 主存（MESI 协议同步）</text>
+
+  <text x="217" y="290" text-anchor="middle" font-size="11.5" fill="#61747A">写入先暂存 Store Buffer，导致另一核心延迟看到新值</text>
+
+  <!-- 右栏：伪共享 vs alignas(64) -->
+  <rect x="426" y="20" width="410" height="290" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="631" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">伪共享（False Sharing）与缓存行对齐</text>
+
+  <!-- 上：伪共享 -->
+  <text x="450" y="80" font-size="12" font-weight="700" fill="#C47743">未对齐：head 与 tail 挤在同一条 64B 缓存行</text>
+  <g transform="translate(450, 92)">
+    <rect x="0" y="0" width="360" height="44" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.5"/>
+    <rect x="8" y="8" width="84" height="28" rx="3" fill="#FFFFFF" stroke="#C47743" stroke-width="1.2"/>
+    <text x="50" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B" font-family="Consolas, monospace">head</text>
+    <rect x="98" y="8" width="84" height="28" rx="3" fill="#FFFFFF" stroke="#C47743" stroke-width="1.2"/>
+    <text x="140" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B" font-family="Consolas, monospace">tail</text>
+    <text x="272" y="26" text-anchor="middle" font-size="11.5" fill="#C47743">双核写入互相作废整行！</text>
+  </g>
+
+  <line x1="450" y1="158" x2="810" y2="158" stroke="#DCE4DF" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+  <!-- 下：alignas(64) 隔离 -->
+  <text x="450" y="184" font-size="12" font-weight="700" fill="#287B73">使用 alignas(64)：各自独占一条 64B 缓存行</text>
+  <g transform="translate(450, 196)">
+    <rect x="0" y="0" width="360" height="36" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <rect x="8" y="5" width="84" height="26" rx="3" fill="#FFFFFF" stroke="#287B73" stroke-width="1.2"/>
+    <text x="50" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B" font-family="Consolas, monospace">head</text>
+    <text x="226" y="22" text-anchor="middle" font-size="11.5" fill="#287B73">缓存行 0（Core 0 独占写入）</text>
+
+    <rect x="0" y="46" width="360" height="36" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <rect x="8" y="51" width="84" height="26" rx="3" fill="#FFFFFF" stroke="#287B73" stroke-width="1.2"/>
+    <text x="50" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B" font-family="Consolas, monospace">tail</text>
+    <text x="226" y="68" text-anchor="middle" font-size="11.5" fill="#287B73">缓存行 1（Core 1 独占写入）</text>
+  </g>
+</svg>
