@@ -1,58 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
-  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
-  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 1-1：单继承下的 vptr / vtable 内存布局与 RTTI 位置（Itanium C++ ABI）</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="340" viewBox="0 0 860 340" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <defs>
+    <marker id="vf-arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#287B73"/>
+    </marker>
+    <marker id="vf-arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C47743"/>
+    </marker>
+  </defs>
 
-  <!-- 左栏：Derived 对象实例 -->
-  <rect x="28" y="54" width="276" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
-  <text x="166" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">1. 堆/栈上的 Derived 对象实例</text>
+  <rect width="860" height="340" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
+  <rect x="24" y="20" width="812" height="300" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="430" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">单继承下的对象内存布局与虚函数表（Derived 继承 Base，重写 speak）</text>
 
-  <g font-size="12">
-    <rect x="48" y="96" width="236" height="44" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
-    <text x="166" y="114" text-anchor="middle" fill="#287B73" font-weight="700" font-family="Consolas, monospace">vptr (8 bytes)</text>
-    <text x="166" y="132" text-anchor="middle" fill="#17343B" font-size="11">偏移 +0，指向虚表首个函数槽</text>
+  <!-- 左侧：Derived 对象内存（堆/栈） -->
+  <text x="150" y="82" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B">Derived 对象实例</text>
+  <g transform="translate(66, 94)">
+    <rect x="0" y="0" width="168" height="44" fill="#D8E6E0" stroke="#287B73" stroke-width="1.6"/>
+    <text x="84" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#287B73" font-family="Consolas, monospace">vptr (8B)</text>
+    <text x="84" y="36" text-anchor="middle" font-size="11" fill="#61747A">偏移 +0（指向虚表）</text>
 
-    <rect x="48" y="144" width="236" height="40" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
-    <text x="166" y="168" text-anchor="middle" fill="#17343B" font-family="Consolas, monospace">Base 成员变量 (int a)</text>
+    <rect x="0" y="44" width="168" height="42" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.4"/>
+    <text x="84" y="69" text-anchor="middle" font-size="12.5" fill="#17343B">Base 成员变量</text>
 
-    <rect x="48" y="188" width="236" height="40" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
-    <text x="166" y="212" text-anchor="middle" fill="#17343B" font-family="Consolas, monospace">Derived 成员变量 (int b)</text>
-
-    <rect x="48" y="242" width="236" height="82" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
-    <text x="60" y="262" fill="#C47743" font-weight="700">运行时动态派发三步寻址：</text>
-    <text x="60" y="282" fill="#17343B">1. 读对象首部 8B 取得 <tspan font-family="Consolas, monospace">vptr</tspan></text>
-    <text x="60" y="300" fill="#17343B">2. 按固定槽位偏移查 <tspan font-family="Consolas, monospace">vptr[slot]</tspan></text>
-    <text x="60" y="318" fill="#17343B">3. 传入 <tspan font-family="Consolas, monospace">this</tspan> 间接 <tspan font-family="Consolas, monospace">call</tspan> 目标函数</text>
+    <rect x="0" y="86" width="168" height="42" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.4"/>
+    <text x="84" y="111" text-anchor="middle" font-size="12.5" fill="#17343B">Derived 成员变量</text>
   </g>
 
-  <!-- 箭头连接 vptr -> vtable[0] -->
-  <line x1="284" y1="118" x2="342" y2="196" stroke="#287B73" stroke-width="1.8"/>
-  <polygon points="336,195 344,191 345,200" fill="#287B73"/>
+  <!-- Base* p 指示 -->
+  <text x="48" y="119" text-anchor="end" font-size="12" font-weight="700" fill="#C47743" font-family="Consolas, monospace">p</text>
+  <line x1="51" y1="115" x2="62" y2="115" stroke="#C47743" stroke-width="1.6" marker-end="url(#vf-arr-o)"/>
 
-  <!-- 右栏：.rodata 虚函数表 -->
-  <rect x="332" y="54" width="500" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
-  <text x="582" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">2. 只读数据段（.rodata）中的 Derived::vtable（同类共享）</text>
+  <!-- 中间：vtable 虚函数表 -->
+  <text x="462" y="82" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B">Derived 虚函数表（.rodata 只读段，同类共享）</text>
+  <g transform="translate(332, 94)">
+    <!-- 负偏移：RTTI -->
+    <rect x="0" y="0" width="260" height="32" fill="#FAFBF8" stroke="#AABBB4" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="12" y="20" font-size="11" fill="#61747A" font-family="Consolas, monospace">[-8]</text>
+    <text x="142" y="20" text-anchor="middle" font-size="11.5" fill="#61747A">&amp;type_info（RTTI 类型信息）</text>
 
-  <g font-size="12">
-    <rect x="348" y="96" width="290" height="38" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
-    <text x="360" y="120" fill="#61747A" font-family="Consolas, monospace">[-16] offset-to-top = 0</text>
-    <text x="650" y="120" fill="#61747A">单继承为 0（多继承非 0）</text>
+    <!-- [+0] 重写 -->
+    <rect x="0" y="32" width="260" height="38" fill="#F4E6D9" stroke="#C47743" stroke-width="1.5"/>
+    <text x="12" y="55" font-size="11.5" font-weight="700" fill="#C47743" font-family="Consolas, monospace">[+0]</text>
+    <text x="142" y="55" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B" font-family="Consolas, monospace">&amp;Derived::speak()</text>
 
-    <rect x="348" y="138" width="290" height="38" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
-    <text x="360" y="162" fill="#C47743" font-weight="700" font-family="Consolas, monospace">[-8]  &amp;typeinfo(Derived)</text>
-    <text x="650" y="162" fill="#C47743" font-weight="700">RTTI（typeid / dynamic_cast）</text>
+    <!-- [+8] 沿用基类 -->
+    <rect x="0" y="70" width="260" height="38" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="12" y="93" font-size="11.5" font-weight="700" fill="#287B73" font-family="Consolas, monospace">[+8]</text>
+    <text x="142" y="93" text-anchor="middle" font-size="12.5" fill="#17343B" font-family="Consolas, monospace">&amp;Base::eat()</text>
 
-    <rect x="348" y="180" width="290" height="40" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
-    <text x="360" y="205" fill="#287B73" font-weight="700" font-family="Consolas, monospace">[+0]  &amp;Derived::speak()</text>
-    <text x="650" y="205" fill="#287B73" font-weight="700">vptr 指向此处（已重写）</text>
-
-    <rect x="348" y="224" width="290" height="40" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
-    <text x="360" y="249" fill="#17343B" font-family="Consolas, monospace">[+8]  &amp;Base::eat()</text>
-    <text x="650" y="249" fill="#61747A">未重写，沿用基类实现</text>
-
-    <rect x="348" y="268" width="290" height="40" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
-    <text x="360" y="293" fill="#17343B" font-family="Consolas, monospace">[+16] &amp;Derived::extra()</text>
-    <text x="650" y="293" fill="#61747A">派生类新增虚函数</text>
-
-    <text x="348" y="328" fill="#61747A" font-size="11">注：编译期生成于 .rodata；MSVC 将 RTTI Object Locator 指针放于 [-8]（x64）处</text>
+    <!-- [+16] 新增 -->
+    <rect x="0" y="108" width="260" height="38" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="12" y="131" font-size="11.5" fill="#61747A" font-family="Consolas, monospace">[+16]</text>
+    <text x="142" y="131" text-anchor="middle" font-size="12.5" fill="#17343B" font-family="Consolas, monospace">&amp;Derived::run()</text>
   </g>
+
+  <!-- vptr 指向 [+0] -->
+  <path d="M 234 116 C 276 116, 286 144, 327 144" fill="none" stroke="#287B73" stroke-width="1.8" marker-end="url(#vf-arr-t)"/>
+  <text x="282" y="114" text-anchor="middle" font-size="11" fill="#287B73">直接指向 [+0]</text>
+
+  <!-- 右侧：代码段函数实现 -->
+  <text x="734" y="82" text-anchor="middle" font-size="12.5" font-weight="700" fill="#17343B">代码段 (.text)</text>
+
+  <line x1="592" y1="145" x2="646" y2="145" stroke="#C47743" stroke-width="1.6" marker-end="url(#vf-arr-o)"/>
+  <rect x="652" y="128" width="164" height="34" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.4"/>
+  <text x="734" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="#17343B">Derived::speak（已重写）</text>
+
+  <line x1="592" y1="183" x2="646" y2="183" stroke="#287B73" stroke-width="1.6" marker-end="url(#vf-arr-t)"/>
+  <rect x="652" y="166" width="164" height="34" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+  <text x="734" y="187" text-anchor="middle" font-size="12" fill="#17343B">Base::eat（沿用基类）</text>
+
+  <line x1="592" y1="221" x2="646" y2="221" stroke="#61747A" stroke-width="1.4" marker-end="url(#vf-arr-t)"/>
+  <rect x="652" y="204" width="164" height="34" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+  <text x="734" y="225" text-anchor="middle" font-size="12" fill="#61747A">Derived::run（子类新增）</text>
+
+  <!-- 底部寻址步骤 -->
+  <rect x="44" y="268" width="772" height="34" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.1"/>
+  <text x="430" y="289" text-anchor="middle" font-size="12" fill="#17343B">
+    调用 p-&gt;speak() 的三步：① 从对象头部读出 vptr → ② 按槽位偏移查虚表取函数地址 → ③ 传入 this 指针跳转执行
+  </text>
 </svg>

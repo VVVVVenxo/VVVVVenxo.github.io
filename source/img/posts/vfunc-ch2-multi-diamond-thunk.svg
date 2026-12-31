@@ -1,60 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" font-family="'Microsoft YaHei', 'Noto Sans SC', sans-serif">
-  <rect width="860" height="360" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
-  <text x="430" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17343B">图 2-1：多继承双 vptr + Thunk 偏移调整 与 菱形虚继承布局</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="350" viewBox="0 0 860 350" font-family="'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', sans-serif">
+  <defs>
+    <marker id="vf2-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#287B73"/>
+    </marker>
+    <marker id="vf2-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#C47743"/>
+    </marker>
+  </defs>
 
-  <!-- 左栏：多继承与 Thunk -->
-  <rect x="28" y="54" width="400" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
-  <text x="228" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">1. 多继承：双 vptr 与 Non-virtual Thunk</text>
+  <rect width="860" height="350" rx="8" fill="#F4F6F3" stroke="#D5DDD8" stroke-width="1.5"/>
 
-  <g font-size="12">
-    <rect x="44" y="92" width="166" height="34" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
-    <text x="127" y="113" text-anchor="middle" fill="#287B73" font-weight="700" font-family="Consolas, monospace">+0:  vptr_Base1</text>
+  <!-- 左栏：多继承双 vptr 与 this 偏移调整 -->
+  <rect x="24" y="20" width="406" height="310" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="227" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">多继承：双 vptr 布局与 this 指针调整</text>
 
-    <rect x="44" y="128" width="166" height="28" rx="4" fill="#FAFBF8" stroke="#CBD7CF"/>
-    <text x="127" y="146" text-anchor="middle" fill="#17343B" font-family="Consolas, monospace">+8:  Base1::x</text>
+  <!-- Derived 内存块 -->
+  <g transform="translate(110, 74)">
+    <rect x="0" y="0" width="144" height="34" fill="#D8E6E0" stroke="#287B73" stroke-width="1.4"/>
+    <text x="72" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#287B73">vptr_Base1 (+0)</text>
 
-    <rect x="44" y="160" width="166" height="34" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.2"/>
-    <text x="127" y="181" text-anchor="middle" fill="#C47743" font-weight="700" font-family="Consolas, monospace">+16: vptr_Base2</text>
+    <rect x="0" y="34" width="144" height="32" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="72" y="55" text-anchor="middle" font-size="12" fill="#17343B">Base1 成员</text>
 
-    <rect x="44" y="196" width="166" height="28" rx="4" fill="#FAFBF8" stroke="#CBD7CF"/>
-    <text x="127" y="214" text-anchor="middle" fill="#17343B" font-family="Consolas, monospace">+24: Base2::y</text>
+    <rect x="0" y="66" width="144" height="34" fill="#F4E6D9" stroke="#C47743" stroke-width="1.5"/>
+    <text x="72" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#C47743">vptr_Base2 (+16)</text>
 
-    <rect x="44" y="228" width="166" height="28" rx="4" fill="#FAFBF8" stroke="#CBD7CF"/>
-    <text x="127" y="246" text-anchor="middle" fill="#17343B" font-family="Consolas, monospace">+32: Derived::z</text>
+    <rect x="0" y="100" width="144" height="32" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="72" y="121" text-anchor="middle" font-size="12" fill="#17343B">Base2 成员</text>
 
-    <!-- 右侧 Thunk 解释框 -->
-    <rect x="222" y="92" width="192" height="164" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
-    <text x="232" y="112" fill="#C47743" font-weight="700">通过 Base2* 调用 f2()：</text>
-    <text x="232" y="132" fill="#17343B">此时 <tspan font-family="Consolas, monospace">Base2* p</tspan> 指向 +16</text>
-    <text x="232" y="151" fill="#17343B">而 <tspan font-family="Consolas, monospace">Derived::f2</tspan> 需要 +0</text>
-    <text x="232" y="174" fill="#287B73" font-weight="700">编译器生成 Thunk 跳板：</text>
-    <text x="232" y="194" fill="#17343B" font-family="Consolas, monospace">sub rdi, 16  // this-=16</text>
-    <text x="232" y="213" fill="#17343B" font-family="Consolas, monospace">jmp Derived::f2</text>
-    <text x="232" y="236" fill="#61747A">次虚表槽位指向 Thunk 而非</text>
-    <text x="232" y="250" fill="#61747A">直接指向 Derived::f2</text>
-
-    <rect x="44" y="268" width="370" height="56" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
-    <text x="56" y="289" fill="#287B73" font-weight="700">关键结论：指针强转会自动偏移</text>
-    <text x="56" y="309" fill="#17343B"><tspan font-family="Consolas, monospace">Base2* p = &amp;d;</tspan> 时编译器自动加 16（nullptr 例外保持 0）</text>
+    <rect x="0" y="132" width="144" height="34" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="72" y="154" text-anchor="middle" font-size="12" fill="#17343B">Derived 成员</text>
   </g>
 
-  <!-- 右栏：菱形虚继承 -->
-  <rect x="444" y="54" width="388" height="284" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
-  <text x="638" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#17343B">2. 菱形虚继承（virtual public Base）布局</text>
+  <!-- 左侧指针标注 -->
+  <text x="42" y="95" font-size="11.5" font-weight="700" fill="#287B73" font-family="Consolas, monospace">Derived*</text>
+  <line x1="94" y1="91" x2="106" y2="91" stroke="#287B73" stroke-width="1.6" marker-end="url(#vf2-t)"/>
 
-  <g font-size="12">
-    <rect x="460" y="92" width="356" height="72" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.2"/>
-    <text x="472" y="112" fill="#C47743" font-weight="700">普通菱形继承的问题（B, C 各自继承 A，D 继承 B, C）：</text>
-    <text x="472" y="132" fill="#17343B">• D 内含两份完整的 A 子对象 -&gt; 数据冗余 + 访问二义性</text>
-    <text x="472" y="151" fill="#61747A">• 解决：B、C 改用 virtual public A（虚继承）</text>
+  <text x="54" y="161" font-size="11.5" font-weight="700" fill="#C47743" font-family="Consolas, monospace">Base2*</text>
+  <line x1="94" y1="157" x2="106" y2="157" stroke="#C47743" stroke-width="1.6" marker-end="url(#vf2-o)"/>
 
-    <rect x="460" y="174" width="356" height="150" rx="4" fill="#D8E6E0" stroke="#287B73" stroke-width="1.2"/>
-    <text x="472" y="194" fill="#287B73" font-weight="700">虚继承对象 D 的内存排布（虚基类 A 沉底共享）：</text>
-    <text x="472" y="216" fill="#17343B" font-family="Consolas, monospace">[B 子对象(含 vptr_B)] -&gt; [C 子对象(含 vptr_C)]</text>
-    <text x="472" y="236" fill="#17343B" font-family="Consolas, monospace">-&gt; [D 自身成员] -&gt; [唯一共享的虚基类 A 子对象]</text>
-    <text x="472" y="260" fill="#17343B">• B/C 到 A 的距离随最终派生类而变，编译期不固定</text>
-    <text x="472" y="280" fill="#17343B">• <tspan font-weight="700">Itanium ABI</tspan>：在虚表负偏移存 <tspan font-family="Consolas, monospace">vbase_offset</tspan></text>
-    <text x="472" y="300" fill="#17343B">• <tspan font-weight="700">MSVC</tspan>：额外存虚基类表指针 <tspan font-family="Consolas, monospace">vbptr</tspan> 运行期查偏移</text>
-    <text x="472" y="317" fill="#C47743" font-weight="700">代价：每次访问虚基类成员都要多一次间接寻址</text>
+  <!-- 右侧跳板调整 -->
+  <line x1="254" y1="157" x2="282" y2="157" stroke="#C47743" stroke-width="1.6" marker-end="url(#vf2-o)"/>
+  <rect x="286" y="124" width="128" height="68" rx="4" fill="#F4E6D9" stroke="#C47743" stroke-width="1.3"/>
+  <text x="350" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C47743">跳板代码 (Thunk)</text>
+  <text x="350" y="163" text-anchor="middle" font-size="11" fill="#17343B" font-family="Consolas, monospace">this -= 16</text>
+  <text x="350" y="180" text-anchor="middle" font-size="11" fill="#287B73" font-family="Consolas, monospace">jmp Derived::f2</text>
+
+  <!-- 底部说明 -->
+  <rect x="40" y="264" width="374" height="48" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.1"/>
+  <text x="54" y="284" font-size="11.5" fill="#17343B">• Base2* 指向对象中间 (+16)，不能直接传给 Derived::f2()</text>
+  <text x="54" y="302" font-size="11.5" fill="#61747A">• 编译器在次虚表插入跳板代码，先把 this 减回 +0 再执行</text>
+
+  <!-- 右栏：菱形继承 vs 菱形虚继承 -->
+  <rect x="446" y="20" width="390" height="310" rx="6" fill="#FFFFFF" stroke="#CBD7CF" stroke-width="1.5"/>
+  <text x="641" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#17343B">菱形继承 vs 虚继承（virtual public）</text>
+
+  <!-- 左侧子图：普通继承（两份 A） -->
+  <text x="540" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#C47743">普通继承：存在两份 A</text>
+  <g transform="translate(474, 92)">
+    <rect x="0" y="0" width="132" height="30" fill="#F4E6D9" stroke="#C47743" stroke-width="1.4"/>
+    <text x="66" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#C47743">A（来自 B）</text>
+    <rect x="0" y="30" width="132" height="28" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="66" y="49" text-anchor="middle" font-size="12" fill="#17343B">B 成员</text>
+    <rect x="0" y="58" width="132" height="30" fill="#F4E6D9" stroke="#C47743" stroke-width="1.4"/>
+    <text x="66" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#C47743">A（来自 C）</text>
+    <rect x="0" y="88" width="132" height="28" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="66" y="107" text-anchor="middle" font-size="12" fill="#17343B">C 成员</text>
+    <rect x="0" y="116" width="132" height="28" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="66" y="135" text-anchor="middle" font-size="12" fill="#17343B">D 成员</text>
   </g>
+
+  <!-- 右侧子图：虚继承（共享唯一 A） -->
+  <text x="742" y="78" text-anchor="middle" font-size="12" font-weight="700" fill="#287B73">虚继承：共享唯一 A</text>
+  <g transform="translate(676, 92)">
+    <rect x="0" y="0" width="132" height="32" fill="#FAFBF8" stroke="#287B73" stroke-width="1.3"/>
+    <text x="66" y="21" text-anchor="middle" font-size="12" fill="#17343B">B（含偏移信息）</text>
+    <rect x="0" y="32" width="132" height="32" fill="#FAFBF8" stroke="#287B73" stroke-width="1.3"/>
+    <text x="66" y="53" text-anchor="middle" font-size="12" fill="#17343B">C（含偏移信息）</text>
+    <rect x="0" y="64" width="132" height="32" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.3"/>
+    <text x="66" y="85" text-anchor="middle" font-size="12" fill="#17343B">D 成员</text>
+    <rect x="0" y="108" width="132" height="36" fill="#D8E6E0" stroke="#287B73" stroke-width="1.6"/>
+    <text x="66" y="131" text-anchor="middle" font-size="12.5" font-weight="700" fill="#287B73">共享基类 A</text>
+  </g>
+  <!-- 箭头从 B 和 C 指向底部共享 A -->
+  <path d="M 676 108 Q 652 162 672 214" fill="none" stroke="#287B73" stroke-width="1.4" marker-end="url(#vf2-t)"/>
+  <path d="M 808 140 Q 828 178 812 214" fill="none" stroke="#287B73" stroke-width="1.4" marker-end="url(#vf2-t)"/>
+
+  <!-- 底部说明 -->
+  <rect x="462" y="264" width="358" height="48" rx="4" fill="#FAFBF8" stroke="#CBD7CF" stroke-width="1.1"/>
+  <text x="476" y="284" font-size="11.5" fill="#17343B">• 虚继承消除了两份 A 的二义性，但访问 A 需查偏移表</text>
+  <text x="476" y="302" font-size="11.5" fill="#61747A">• 工程中优先用组合或无成员的纯虚接口类，少用虚继承</text>
 </svg>
